@@ -27,6 +27,7 @@ import * as Yup from "yup";
 import { AuthLayout } from "../../../components/auth/AuthLayout";
 import { StepDots } from "../../../components/auth/StepDots";
 import { getDefaultAuthenticatedRoute } from "../../config/utils/roleAccess";
+import { isValidPhoneNumber, normalizePhoneNumber } from "../../config/utils/phone";
 import stores from "../../store/stores";
 
 function cn(...classes: (string | undefined | null | false)[]) {
@@ -148,7 +149,7 @@ const Register = observer(() => {
     return () => clearInterval(t);
   }, [resendIn]);
 
-  const normalizedPhone = phone.trim();
+  const normalizedPhone = normalizePhoneNumber(phone);
   const normalizedOtp = otpValue.trim();
 
   const initialValues = useMemo<SignupValues>(
@@ -200,7 +201,7 @@ const Register = observer(() => {
   );
 
   const sendOtp = async () => {
-    if (!/^\d{10}$/.test(normalizedPhone)) {
+    if (!isValidPhoneNumber(normalizedPhone)) {
       openNotification({ title: "Check your phone number", message: "Enter a valid 10-digit phone number.", type: "error" });
       return;
     }
@@ -429,16 +430,17 @@ const Register = observer(() => {
                       <input
                         autoFocus
                         type="tel"
-                        maxLength={10}
+                        inputMode="numeric"
+                        autoComplete="tel-national"
                         placeholder="000 000 0000"
                         value={values.phone}
                         onChange={(e) => {
-                          const val = e.target.value.replace(/\D/g, "").slice(0, 10);
+                          const val = normalizePhoneNumber(e.target.value);
                           setPhone(val);
                           setFieldValue("phone", val);
                         }}
                         onKeyDown={(e) => {
-                          if (e.key === "Enter" && phone) {
+                          if (e.key === "Enter" && isValidPhoneNumber(phone)) {
                             e.preventDefault();
                             sendOtp();
                           }
@@ -663,7 +665,7 @@ const Register = observer(() => {
         const renderActionButton = () => {
           switch (step) {
             case "phone":
-              return <PrimaryButton loading={busy} disabled={!phone} onClick={sendOtp}>Send OTP <ArrowRight className="h-4 w-4" /></PrimaryButton>;
+              return <PrimaryButton loading={busy} disabled={!isValidPhoneNumber(phone)} onClick={sendOtp}>Send OTP <ArrowRight className="h-4 w-4" /></PrimaryButton>;
             case "otp":
               return <PrimaryButton loading={busy} disabled={otpValue.length !== 6} onClick={() => handleVerifyOtp(otpValue)}>Verify <CheckCircle2 className="h-4 w-4" /></PrimaryButton>;
             case "profile":

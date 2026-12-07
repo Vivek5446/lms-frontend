@@ -24,6 +24,7 @@ import ConfirmationModal from "../../component/common/ConfirmationModal/Confirma
 import PermissionGate from "../../component/common/PermissionGate";
 import useDebounce from "../../component/config/component/customHooks/useDebounce";
 import { getApiErrorMessage } from "../../config/utils/apiError";
+import { isValidPhoneNumber, normalizePhoneNumber } from "../../config/utils/phone";
 import { PERMISSION_KEYS, hasPermission } from "../../config/utils/permissions";
 import { readFileAsBase64 } from "../../config/utils/utils";
 import { departmentStore } from "../../store/departmentStore/departmentStore";
@@ -261,6 +262,7 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
   const borderColor = useColorModeValue("gray.200", "gray.700");
   const tableHeadBg = useColorModeValue("gray.50", "gray.900");
   const role = normalizeRole(auth.userType || auth.user?.role);
+  const isSuperadmin = role === "superadmin";
   const canViewUsers = hasPermission(auth.user, PERMISSION_KEYS.VIEW_USERS);
   const canCreateUsers = hasPermission(auth.user, PERMISSION_KEYS.CREATE_USERS);
   const canCreateManagers = hasPermission(auth.user, PERMISSION_KEYS.CREATE_MANAGERS);
@@ -268,7 +270,7 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
   const canEditUsers = hasPermission(auth.user, PERMISSION_KEYS.EDIT_USERS);
   const canAssignManagers = hasPermission(auth.user, PERMISSION_KEYS.ASSIGN_MANAGERS);
   const canDeleteUsers = canEditUsers;
-  const canOpenCreate = canCreateUsers || canCreateManagers || canCreateDepartmentHeads;
+  const canOpenCreate = isSuperadmin || canCreateUsers || canCreateManagers || canCreateDepartmentHeads;
   const canOpenBulk = canOpenCreate || canEditUsers;
   const showToast = useCallback(
     (options: any) =>
@@ -279,7 +281,6 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
       }),
     [toast]
   );
-  const isSuperadmin = role === "superadmin";
   const isDepartmentHead = role === "departmenthead";
   const scopedCompanyId = scopedCompanyIdProp || companyStore.getActiveCompanyId();
   const managedCompanies = companyStore.companies.data || [];
@@ -318,7 +319,7 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
     : accountCompany;
   const selectedUserManagerLevels = userForm.createCompany
     ? Math.max(0, Number(userForm.companyManagerLevels) || 0)
-    : getCompanyManagerLevels(selectedUserCompany || { managerLevels: currentCompanyManagerLevels });
+    : getCompanyManagerLevels(selectedUserCompany || { managerLevels: activeCompanyManagerLevels });
   const selectedBulkManagerLevels = bulkForm.createCompany
     ? Math.max(0, Number(bulkForm.companyManagerLevels) || 0)
     : getCompanyManagerLevels(selectedBulkCompany || { managerLevels: currentCompanyManagerLevels });
@@ -341,16 +342,21 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
   //   selectedUserManagerLevels,
   // ]);
 
-  const roleOptions = useMemo(() => {
-    const baseRoles = [
+  const creatableRoles = useMemo(
+    () => [
       ...(canCreateUsers ? ["user"] : []),
+      ...(isSuperadmin ? ["admin"] : []),
       ...(canCreateDepartmentHeads ? ["departmenthead"] : []),
       ...(canCreateManagers
         ? Array.from({ length: selectedUserManagerLevels }, (_, index) => `l${index + 1}-manager`)
         : []),
-    ];
-    const roleSet = new Set(baseRoles);
-    if (userForm.role) {
+    ],
+    [canCreateDepartmentHeads, canCreateManagers, canCreateUsers, isSuperadmin, selectedUserManagerLevels]
+  );
+
+  const roleOptions = useMemo(() => {
+    const roleSet = new Set(creatableRoles);
+    if (userForm.id && userForm.role) {
       roleSet.add(userForm.role);
     }
 
@@ -358,7 +364,7 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
       value: item,
       label: formatRoleLabel(item),
     }));
-  }, [canCreateManagers, canCreateUsers, selectedUserManagerLevels, userForm.role]);
+  }, [creatableRoles, userForm.id, userForm.role]);
 
   const listTabs = useMemo(() => {
     const tabs = [{ label: "Users", value: "user" }];
@@ -511,12 +517,13 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
     }
   }, [selectedUserManagerLevels, userForm.role]);
 
-  const resetForm = () =>
+  const resetForm = (nextRole = "user") =>
     setUserForm({
       ...initialForm(),
+      role: nextRole,
       companyId: isSuperadmin ? scopedCompanyId : auth.company || "",
       companyManagerLevels: isSuperadmin ? 0 : currentCompanyManagerLevels,
-      managers: reconcileManagersForRole("user", [], isSuperadmin ? 0 : currentCompanyManagerLevels),
+      managers: reconcileManagersForRole(nextRole, [], activeCompanyManagerLevels),
     });
 
   const resetBulkUploadState = useCallback(() => {
@@ -579,7 +586,7 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
       return;
     }
 
-    resetForm();
+    resetForm(creatableRoles.includes(listTab) ? listTab : creatableRoles[0]);
     setIsUserDrawerOpen(true);
   };
 
@@ -613,7 +620,7 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
       password: "",
       confirmPassword: "",
       pic: user.pic ? { ...user.pic, file: null, isAdd: 0, isDeleted: 0, url: user.pic.url || "" } : { file: null, isAdd: 0, isDeleted: 0, url: "" },
-      mobileNumber: user.mobileNumber || "",
+      mobileNumber: normalizePhoneNumber(user.mobileNumber),
       department: user.department || "",
       city: user.city || user.profileDetails?.personalInfo?.city || "",
       state: user.state || user.profileDetails?.personalInfo?.state || "",
@@ -674,7 +681,7 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
     const name = userForm.name.trim();
     const email = normalizeEmail(userForm.email);
     const roleValue = normalizeRole(userForm.role);
-    const mobileNumber = userForm.mobileNumber.trim();
+    const mobileNumber = normalizePhoneNumber(userForm.mobileNumber);
     const department = userForm.department.trim();
     const city = userForm.city.trim();
     const state = userForm.state.trim();
@@ -713,10 +720,10 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
       return;
     }
 
-    if (!/^[0-9+()\-\s]{7,20}$/.test(mobileNumber)) {
+    if (!isValidPhoneNumber(mobileNumber)) {
       showToast({
         title: "Invalid mobile number",
-        description: "Enter a valid mobile number before saving.",
+        description: "Enter a valid 10-digit mobile number before saving.",
         status: "warning",
         duration: 3000,
       });
@@ -751,6 +758,16 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
     }
 
     if (!userForm.id) {
+      if (roleValue === "admin" && !isSuperadmin) {
+        showToast({
+          title: "Permission required",
+          description: "Only superadmins can create company admins.",
+          status: "warning",
+          duration: 3000,
+        });
+        return;
+      }
+
       if (roleValue === "user" && !canCreateUsers) {
         showToast({
           title: "Permission required",

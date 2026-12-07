@@ -25,6 +25,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Building2, Image as ImageIcon, Layers, Lock, User, ArrowLeft } from "lucide-react";
 import CustomInput from "../../../component/config/component/customInput/CustomInput";
 import { genderOptions } from "../../../config/constant";
+import { isValidPhoneNumber, normalizePhoneNumber } from "../../../config/utils/phone";
 import ManagerHierarchy from "./ManagerHierarchy";
 import { Country, State, City } from "country-state-city";
 
@@ -46,7 +47,6 @@ const SectionCard = ({ title, icon, children, color }: any) => {
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_PATTERN = /^(?:\+?[0-9]{1,3})?[-.\s]?[0-9]{10}$/;
 
 const getTodayDateValue = () => {
   const today = new Date();
@@ -83,7 +83,7 @@ const buildUserFormErrors = ({
   const trimmedCode = String(userForm.code || "").trim();
   const trimmedName = String(userForm.name || "").trim();
   const trimmedEmail = String(userForm.email || "").trim().toLowerCase();
-  const trimmedMobile = String(userForm.mobileNumber || "").trim();
+  const trimmedMobile = normalizePhoneNumber(userForm.mobileNumber);
   const trimmedDesignation = String(userForm.designation || "").trim();
   const trimmedDepartment = String(userForm.department || "").trim();
   const requiresGender = !userForm.id;
@@ -102,8 +102,8 @@ const buildUserFormErrors = ({
 
   if (!trimmedMobile) {
     errors.mobileNumber = "Mobile number is required.";
-  } else if (!PHONE_PATTERN.test(trimmedMobile)) {
-    errors.mobileNumber = "Enter a valid mobile number.";
+  } else if (!isValidPhoneNumber(trimmedMobile)) {
+    errors.mobileNumber = "Enter a valid 10-digit mobile number.";
   }
 
   if (!trimmedDesignation) {
@@ -340,6 +340,7 @@ const UserDrawer = ({
                 <CustomInput
                   label="Employee Code"
                   name="code"
+                  required
                   placeholder="Enter employee code"
                   value={userForm.code}
                   error={validationErrors.code}
@@ -352,6 +353,7 @@ const UserDrawer = ({
                 <CustomInput
                   label="Full Name"
                   name="name"
+                  required
                   placeholder="Enter full name"
                   value={userForm.name}
                   error={validationErrors.name}
@@ -374,17 +376,21 @@ const UserDrawer = ({
                 <CustomInput
                   label="Phone Number"
                   name="mobileNumber"
-                  placeholder="Enter mobile number"
+                  required
+                  placeholder="Enter 10-digit mobile number"
+                  inputMode="numeric"
+                  autoComplete="tel-national"
                   value={userForm.mobileNumber}
                   error={validationErrors.mobileNumber}
                   showError={submitAttempted}
                   onChange={(e: any) =>
-                    setUserForm((p: any) => ({ ...p, mobileNumber: e.target.value }))
+                    setUserForm((p: any) => ({ ...p, mobileNumber: normalizePhoneNumber(e.target.value) }))
                   }
                 />
                 <CustomInput
                   label="Designation"
                   name="designation"
+                  required
                   placeholder="Enter designation"
                   value={userForm.designation}
                   error={validationErrors.designation}
@@ -409,6 +415,7 @@ const UserDrawer = ({
                   type="select"
                   label="Gender"
                   name="gender"
+                  required={!userForm.id}
                   placeholder="Select gender"
                   value={genderOptions.find((option: any) => option.value === userForm.gender) || null}
                   error={validationErrors.gender}
@@ -431,6 +438,7 @@ const UserDrawer = ({
                   type="select"
                   label="Role"
                   name="role"
+                  required
                   placeholder="Select role"
                   value={roleOptions.find((r: any) => r.value === userForm.role) || null}
                   error={validationErrors.role}

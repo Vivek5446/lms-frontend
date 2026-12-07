@@ -66,6 +66,7 @@ import {
 } from "react-icons/fi";
 import ConfirmationModal from "../../../component/common/ConfirmationModal/ConfirmationModal";
 import { getApiErrorMessage } from "../../../config/utils/apiError";
+import { normalizePhoneNumber } from "../../../config/utils/phone";
 import { readFileAsBase64 } from "../../../config/utils/utils";
 import stores from "../../../store/stores";
 import UsersView from "../../users/UsersView";
@@ -208,8 +209,19 @@ const CompanyAdminWorkspace = ({
   const companyRestrictionMessage = `${company?.company_name || "This company"} is inactive. Management actions are disabled until the company is reactivated. User login access depends on each account's status.`;
   const companyStatusActionLabel = isCompanyInactive ? "Activate" : "Deactivate";
   const companyStatusActionLabelLower = companyStatusActionLabel.toLowerCase();
-  const usersTabIndex = currentUser?.role === "departmenthead" ? 0 : 2;
+  const currentRole = String(currentUser?.role || currentUser?.userType || "").trim().toLowerCase();
+  const isSuperadmin = currentRole === "superadmin";
+  const isDepartmentHead = currentRole === "departmenthead";
+  const usersTabIndex = isDepartmentHead ? 0 : 2;
   const isUsersTab = activeTab === usersTabIndex;
+  const defaultMemberRole = activeTab === 1 || !isSuperadmin ? "departmenthead" : "admin";
+  const memberForm = drawerState.data || createMemberForm(company._id, defaultMemberRole);
+  const openMemberCreate = (memberRole = defaultMemberRole) =>
+    setDrawerState({
+      type: "admin-add",
+      isOpen: true,
+      data: createMemberForm(company._id, memberRole === "admin" && !isSuperadmin ? "departmenthead" : memberRole),
+    });
   const selectedStatusActionSummary =
     statusActionScope === "all_users"
       ? isCompanyInactive
@@ -237,7 +249,7 @@ const CompanyAdminWorkspace = ({
   const handleAddSubmit = async (formData: any) => {
     try {
       setLoading(true);
-      const payload = { ...formData, companyId: company._id };
+      const payload = { ...formData, mobileNumber: normalizePhoneNumber(formData.mobileNumber), companyId: company._id };
 
       if (payload.pic?.isDeleted) {
         payload.pic = {
@@ -284,7 +296,7 @@ const CompanyAdminWorkspace = ({
   const handleEditSubmit = async (values: any) => {
     try {
       setLoading(true);
-      const payload = { ...values, companyId: company._id };
+      const payload = { ...values, mobileNumber: normalizePhoneNumber(values.mobileNumber), companyId: company._id };
 
       if (payload.pic?.isDeleted) {
         payload.pic = {
@@ -328,7 +340,9 @@ const CompanyAdminWorkspace = ({
   };
 
   const memberRoleOptions = [
-    { label: "Admin", value: "admin" },
+    ...(isSuperadmin || (drawerState.type === "admin-edit" && memberForm.role === "admin")
+      ? [{ label: "Admin", value: "admin" }]
+      : []),
     { label: "Department Head", value: "departmenthead" },
   ];
 
@@ -681,7 +695,7 @@ const CompanyAdminWorkspace = ({
                 onClick={() =>
                   isUsersTab
                     ? openUsersManagement()
-                    : setDrawerState({ type: "admin-add", isOpen: true, data: null })
+                    : openMemberCreate()
                 }
                 isDisabled={isCompanyInactive}
               >
@@ -732,7 +746,7 @@ const CompanyAdminWorkspace = ({
               size="md"
             >
               <TabList borderBottom="1px solid" borderColor={borderColor} mb={4} gap={1}>
-                {currentUser?.role !== "departmenthead" && (
+                {!isDepartmentHead && (
                   <Tab
                     _selected={{ color: "blue.500", borderBottom: "2px solid", borderBottomColor: "blue.500", fontWeight: "600" }}
                     fontSize="sm"
@@ -741,7 +755,7 @@ const CompanyAdminWorkspace = ({
                     Admins
                   </Tab>
                 )}
-                {currentUser?.role !== "departmenthead" && (
+                {!isDepartmentHead && (
                   <Tab
                     _selected={{ color: "blue.500", borderBottom: "2px solid", borderBottomColor: "blue.500", fontWeight: "600" }}
                     fontSize="sm"
@@ -760,7 +774,7 @@ const CompanyAdminWorkspace = ({
               </TabList>
 
               <TabPanels>
-                {currentUser?.role !== "departmenthead" && (
+                {!isDepartmentHead && (
                   <TabPanel px={0}>
                     {activeTab === 0 && (
                       <Box>
@@ -771,13 +785,7 @@ const CompanyAdminWorkspace = ({
                           title={`${company.company_name} - Admins`}
                           filterRole="admin"
                           filterType="admin"
-                          onAdd={() =>
-                            setDrawerState({
-                              type: "admin-add",
-                              isOpen: true,
-                              data: createMemberForm(company._id, "admin"),
-                            })
-                          }
+                          onAdd={() => openMemberCreate("admin")}
                           onEdit={(entry: any) =>
                             setDrawerState({
                               type: "admin-edit",
@@ -790,7 +798,7 @@ const CompanyAdminWorkspace = ({
                                 name: entry.name || "",
                                 email: entry.email || entry.username || "",
                                 pic: entry.pic ? { ...entry.pic, file: null, isAdd: 0, isDeleted: 0, url: entry.pic.url || "" } : { file: null, isAdd: 0, isDeleted: 0, url: "" },
-                                mobileNumber: entry.mobileNumber || "",
+                                mobileNumber: normalizePhoneNumber(entry.mobileNumber),
                                 department: entry.department || "",
                                 city: entry.city || "",
                                 state: entry.state || "",
@@ -812,7 +820,7 @@ const CompanyAdminWorkspace = ({
                     )}
                   </TabPanel>
                 )}
-                {currentUser?.role !== "departmenthead" && (
+                {!isDepartmentHead && (
                   <TabPanel px={0}>
                     {activeTab === 1 && (
                       <Box>
@@ -823,13 +831,7 @@ const CompanyAdminWorkspace = ({
                           title={`${company.company_name} - Dept Heads`}
                           filterRole="departmenthead"
                           filterType="admin"
-                          onAdd={() =>
-                            setDrawerState({
-                              type: "admin-add",
-                              isOpen: true,
-                              data: createMemberForm(company._id, "departmenthead"),
-                            })
-                          }
+                          onAdd={() => openMemberCreate("departmenthead")}
                           onEdit={(entry: any) =>
                             setDrawerState({
                               type: "admin-edit",
@@ -842,7 +844,7 @@ const CompanyAdminWorkspace = ({
                                 name: entry.name || "",
                                 email: entry.email || entry.username || "",
                                 pic: entry.pic ? { ...entry.pic, file: null, isAdd: 0, isDeleted: 0, url: entry.pic.url || "" } : { file: null, isAdd: 0, isDeleted: 0, url: "" },
-                                mobileNumber: entry.mobileNumber || "",
+                                mobileNumber: normalizePhoneNumber(entry.mobileNumber),
                                 department: entry.department || "",
                                 city: entry.city || "",
                                 state: entry.state || "",
@@ -907,16 +909,13 @@ const CompanyAdminWorkspace = ({
           (drawerState.type === "admin-add" || drawerState.type === "admin-edit")
         }
         onClose={() => setDrawerState({ type: "admin-add", isOpen: false, data: null })}
-        userForm={
-          drawerState.data ||
-          createMemberForm(company._id, activeTab === 1 ? "departmenthead" : "admin")
-        }
+        userForm={memberForm}
         setUserForm={(updater: any) =>
           setDrawerState((prev: any) => ({
             ...prev,
             data:
               typeof updater === "function"
-                ? updater(prev.data || createMemberForm(company._id, activeTab === 1 ? "departmenthead" : "admin"))
+                ? updater(prev.data || createMemberForm(company._id, defaultMemberRole))
                 : updater,
           }))
         }
@@ -927,14 +926,14 @@ const CompanyAdminWorkspace = ({
         borderColor={borderColor}
         muted={mutedText}
         currentCompanyName={company.company_name}
-        currentCompanyDepartments={company.departments || []}
+        availableDepartments={company.departments || []}
         managerCompanyId={company._id}
         updateRole={updateRole}
         setManagerSelection={setManagerSelection}
         onSubmit={() =>
           drawerState.type === "admin-edit"
-            ? handleEditSubmit(drawerState.data)
-            : handleAddSubmit(drawerState.data)
+            ? handleEditSubmit(memberForm)
+            : handleAddSubmit(memberForm)
         }
         loading={loading}
       />

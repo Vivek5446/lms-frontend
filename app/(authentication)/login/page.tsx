@@ -6,6 +6,7 @@ import { AuthLayout } from "../../../components/auth/AuthLayout";
 import NextLink from "next/link";
 import { useSearchParams } from "next/navigation";
 import { getDefaultAuthenticatedRoute } from "../../config/utils/roleAccess";
+import { isValidPhoneNumber, normalizePhoneNumber } from "../../config/utils/phone";
 import stores from "../../store/stores";
 import { observer } from "mobx-react-lite";
 
@@ -27,6 +28,7 @@ const LoginPage = observer(() => {
 
   const [step, setStep] = useState<Step>("phone");
   const [phone, setPhone] = useState("");
+  const hasValidPhone = isValidPhoneNumber(phone);
   const [otpValue, setOtpValue] = useState(""); // single string e.g. "123456"
   const [token, setToken] = useState("");
   const [loading, setLoading] = useState(false);
@@ -52,9 +54,9 @@ const LoginPage = observer(() => {
   }, []);
 
   const handleRequestOtp = async () => {
-    const normalizedPhone = phone.trim();
-    if (!/^\d{10}$/.test(normalizedPhone)) {
-      setErrorText("INVALID NUMBER");
+    const normalizedPhone = normalizePhoneNumber(phone);
+    if (!isValidPhoneNumber(normalizedPhone)) {
+      setErrorText("ENTER A VALID 10-DIGIT NUMBER");
       return;
     }
     setLoading(true);
@@ -74,7 +76,7 @@ const LoginPage = observer(() => {
   };
 
   const handleVerify = async (code: string) => {
-    const normalizedPhone = phone.trim();
+    const normalizedPhone = normalizePhoneNumber(phone);
     setLoading(true);
     setErrorText("");
     try {
@@ -126,11 +128,11 @@ const LoginPage = observer(() => {
     const actionBtn = (
       <button
         onClick={handleRequestOtp}
-        disabled={phone.length !== 10 || loading}
+        disabled={!hasValidPhone || loading}
         className={cn(
           "w-full py-4 rounded-2xl font-black text-[10px] uppercase tracking-[0.25em] flex items-center justify-center gap-3 transition-all duration-300",
           "bg-gradient-to-r from-primary to-[#ff4d6d] text-white shadow-[0_10px_20px_rgba(var(--primary),0.2)] hover:shadow-[0_15px_30px_rgba(var(--primary),0.3)] hover:-translate-y-0.5",
-          phone.length === 10 ? "opacity-100" : "opacity-40 pointer-events-none"
+          hasValidPhone ? "opacity-100" : "opacity-40 pointer-events-none"
         )}
       >
         {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <>SEND OTP <CheckCircle2 className="w-3.5 h-3.5" /></>}
@@ -159,10 +161,12 @@ const LoginPage = observer(() => {
           <input
             ref={phoneInputRef}
             type="tel"
+            inputMode="numeric"
+            autoComplete="tel-national"
             value={phone}
-            onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+            onChange={(e) => setPhone(normalizePhoneNumber(e.target.value))}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && phone.length === 10) {
+              if (e.key === "Enter" && hasValidPhone) {
                 e.preventDefault();
                 handleRequestOtp();
               }
