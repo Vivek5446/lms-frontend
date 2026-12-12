@@ -8675,3 +8675,5 @@ Error: ENOENT: no such file or directory, open 'C:\Users\uknow\Desktop\my-projec
   syscall: 'open',
   path: 'C:\\Users\\uknow\\Desktop\\my-projects\\LMS\\lms-frontend\\.next\\dev\\server\\pages\\_app\\build-manifest.json'
 }
+ ○ Compiling / ...
+ ✓ Compiled in 1317ms

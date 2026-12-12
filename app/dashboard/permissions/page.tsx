@@ -91,6 +91,7 @@ const PermissionsPage = observer(() => {
   const canManagePermissions = role === "superadmin";
   const companyId = companyStore.getActiveCompanyId();
 
+  const [configScope, setConfigScope] = useState<"global" | "company">("company");
   const [selectedRole, setSelectedRole] = useState("admin");
   const [selectedUserId, setSelectedUserId] = useState("");
   const [roleDraft, setRoleDraft] = useState<Record<string, boolean>>({});
@@ -145,9 +146,16 @@ const PermissionsPage = observer(() => {
   }, [canManagePermissions, companyStore]);
 
   useEffect(() => {
-    if (!companyId || !canManagePermissions) return;
+    if (!canManagePermissions) return;
 
-    userStore.fetchPermissionConfig(companyId).catch(() => undefined);
+    if (configScope === "global") {
+      userStore.fetchPermissionConfig(undefined, "global").catch(() => undefined);
+      return;
+    }
+
+    if (!companyId) return;
+
+    userStore.fetchPermissionConfig(companyId, "company").catch(() => undefined);
     userStore
       .fetchUsers({
         page: 1,
@@ -155,7 +163,7 @@ const PermissionsPage = observer(() => {
         companyId,
       })
       .catch(() => undefined);
-  }, [canManagePermissions, companyId, userStore]);
+  }, [canManagePermissions, companyId, configScope, userStore]);
 
   const config = userStore.permissionConfig;
   const catalog = config?.catalog || [];
@@ -201,7 +209,13 @@ const PermissionsPage = observer(() => {
 
   useEffect(() => {
     setUserDraft(
-      buildPermissionDraft(catalog, selectedUser?.permissionOverrides || {})
+      buildPermissionDraft(
+        catalog,
+        selectedUser?.effectivePermissions ||
+          selectedUser?.rolePermissionDefaults ||
+          selectedUser?.permissionOverrides ||
+          {}
+      )
     );
   }, [catalog, selectedUser]);
 
@@ -221,17 +235,83 @@ const PermissionsPage = observer(() => {
 
   const saveRolePermissions = async () => {
     try {
+      if (configScope === "global") {
+        await userStore.updateGlobalRolePermissions(selectedRole, roleDraft);
+        await auth.fetchUser();
+
+        toast({
+          title: "Global default permissions updated",
+          description: "All companies without custom overrides will use these defaults.",
+          status: "success",
+          duration: 3000,
+        });
+        return;
+      }
+
       await userStore.updateRolePermissions(selectedRole, roleDraft, companyId);
       await auth.fetchUser();
 
       toast({
-        title: "Role permissions updated",
+        title: "Company role permissions updated",
         status: "success",
         duration: 3000,
       });
     } catch (error: any) {
       toast({
         title: "Unable to update role permissions",
+        description: error?.error || error?.message || "Please try again.",
+        status: "error",
+        duration: 4000,
+      });
+    }
+  };
+
+  const resetToGlobalDefaults = async () => {
+    if (!companyId) return;
+
+    try {
+      await userStore.resetCompanyPermissions(companyId);
+      await auth.fetchUser();
+
+      toast({
+        title: "Reset to global defaults",
+        description: "This company now inherits the global default permissions.",
+        status: "success",
+        duration: 3000,
+      });
+    } catch (error: any) {
+      toast({
+        title: "Unable to reset company permissions",
+        description: error?.error || error?.message || "Please try again.",
+        status: "error",
+        duration: 4000,
+      });
+    }
+  };
+
+  const hasUserOverrides = useMemo(
+    () => Object.keys(selectedUser?.permissionOverrides || {}).length > 0,
+    [selectedUser]
+  );
+
+  const resetUserOverrides = async () => {
+    if (!selectedUserId) return;
+
+    try {
+      await userStore.resetUserPermissions(selectedUserId);
+
+      if (selectedUserId === auth.user?._id) {
+        await auth.fetchUser();
+      }
+
+      toast({
+        title: "User permissions reset to role defaults",
+        status: "success",
+        duration: 3000,
+      });
+    } catch (error: any) {
+      toast({
+        title: "Unable to reset user permissions",
         description: error?.error || error?.message || "Please try again.",
         status: "error",
         duration: 4000,
@@ -349,7 +429,8 @@ const PermissionsPage = observer(() => {
 
   const renderDesktopPermissionTable = (
     draft: Record<string, boolean>,
-    onToggle: (key: string, value: boolean) => void
+    onToggle: (key: string, value: boolean) => void,
+    overrideMap?: Record<string, boolean>
   ) => (
     <Box display={{ base: "none", md: "block" }}>
       <TableContainer borderWidth="1px" borderColor={subtleBorderColor} rounded="2xl">
@@ -410,12 +491,32 @@ const PermissionsPage = observer(() => {
                     </Td>
                   </Tr>
 
-                  {permissionItems.map((permission: any) => (
+                  {permissionItems.map((permission: any) => {
+                    const isExplicitOverride =
+                      overrideMap !== undefined &&
+                      Object.prototype.hasOwnProperty.call(overrideMap, permission.key);
+                    return (
                     <Tr key={permission.key} _hover={{ bg: tableRowHoverBg }}>
                       <Td borderColor={borderColor}>
-                        <Text fontWeight="semibold" color={textColor}>
-                          {permission.label}
-                        </Text>
+                        <HStack spacing={2} flexWrap="wrap">
+                          <Text fontWeight="semibold" color={textColor}>
+                            {permission.label}
+                          </Text>
+                          {overrideMap !== undefined && (
+                            <Box
+                              as="span"
+                              px={2}
+                              py={0.5}
+                              rounded="full"
+                              fontSize="2xs"
+                              fontWeight="700"
+                              bg={isExplicitOverride ? userBadgeBgColor : badgeBgColor}
+                              color={isExplicitOverride ? userBadgeTextColor : badgeTextColor}
+                            >
+                              {isExplicitOverride ? "OVERRIDDEN" : "INHERITED"}
+                            </Box>
+                          )}
+                        </HStack>
                       </Td>
 
                       <Td borderColor={borderColor}>
@@ -438,7 +539,8 @@ const PermissionsPage = observer(() => {
                         </HStack>
                       </Td>
                     </Tr>
-                  ))}
+                    );
+                  })}
                 </Fragment>
               );
             })}
@@ -450,7 +552,8 @@ const PermissionsPage = observer(() => {
 
   const renderMobilePermissionCards = (
     draft: Record<string, boolean>,
-    onToggle: (key: string, value: boolean) => void
+    onToggle: (key: string, value: boolean) => void,
+    _overrideMap?: Record<string, boolean>
   ) => (
     <VStack display={{ base: "flex", md: "none" }} spacing={3} align="stretch">
       {Object.entries(groupedCatalog).map(([category, permissions]) => {
@@ -553,11 +656,12 @@ const PermissionsPage = observer(() => {
 
   const renderPermissions = (
     draft: Record<string, boolean>,
-    onToggle: (key: string, value: boolean) => void
+    onToggle: (key: string, value: boolean) => void,
+    overrideMap?: Record<string, boolean>
   ) => (
     <>
-      {renderMobilePermissionCards(draft, onToggle)}
-      {renderDesktopPermissionTable(draft, onToggle)}
+      {renderMobilePermissionCards(draft, onToggle, overrideMap)}
+      {renderDesktopPermissionTable(draft, onToggle, overrideMap)}
     </>
   );
 
@@ -639,23 +743,83 @@ const PermissionsPage = observer(() => {
               shadow="sm"
             >
               <Stack spacing={{ base: 4, md: 7 }}>
-                <HStack align="center" justify="space-between" spacing={3}>
-                  <Heading size={{ base: "sm", md: "md" }} color={textColor}>
-                    Role Defaults
-                  </Heading>
+                <HStack align="center" justify="space-between" spacing={3} flexWrap="wrap">
+                  <HStack spacing={3} flexWrap="wrap">
+                    <Heading size={{ base: "sm", md: "md" }} color={textColor}>
+                      {configScope === "global" ? "Global Default Role Permissions" : "Company Role Defaults"}
+                    </Heading>
+
+                    <HStack spacing={2}>
+                      <Button
+                        size="sm"
+                        rounded="full"
+                        variant={configScope === "company" ? "solid" : "outline"}
+                        colorScheme="teal"
+                        onClick={() => setConfigScope("company")}
+                      >
+                        Company Config
+                      </Button>
+                      <Button
+                        size="sm"
+                        rounded="full"
+                        variant={configScope === "global" ? "solid" : "outline"}
+                        colorScheme="purple"
+                        onClick={() => setConfigScope("global")}
+                      >
+                        Global Default
+                      </Button>
+                    </HStack>
+                  </HStack>
 
                   <Box
                     display={{ base: "none", sm: "inline-flex" }}
                     rounded="full"
-                    bg={badgeBgColor}
+                    bg={
+                      configScope === "global"
+                        ? userBadgeBgColor
+                        : config?.isCustomized
+                          ? userBadgeBgColor
+                          : badgeBgColor
+                    }
                     px={3}
                     py={1}
                   >
-                    <Text fontSize="xs" fontWeight="700" color={badgeTextColor}>
-                      COMPANY-WIDE
+                    <Text
+                      fontSize="xs"
+                      fontWeight="700"
+                      color={
+                        configScope === "global"
+                          ? userBadgeTextColor
+                          : config?.isCustomized
+                            ? userBadgeTextColor
+                            : badgeTextColor
+                      }
+                    >
+                      {configScope === "global"
+                        ? "GLOBAL DEFAULT"
+                        : config?.isCustomized
+                          ? "CUSTOM OVERRIDE"
+                          : "INHERITING GLOBAL DEFAULT"}
                     </Text>
                   </Box>
                 </HStack>
+
+                <Box
+                  rounded="xl"
+                  bgGradient={infoBoxBgGradient}
+                  borderWidth="1px"
+                  borderColor={infoBoxBorderColor}
+                  px={4}
+                  py={2.5}
+                >
+                  <Text fontSize="xs" fontWeight="600" color={infoBoxTextColor}>
+                    {configScope === "global"
+                      ? "Editing the Global Default applies automatically to all companies that do not have a custom override."
+                      : config?.isCustomized
+                        ? "This company has a custom permission override. Changes to the Global Default will not affect it unless you reset it."
+                        : "This company currently uses the Global Default configuration. Saving changes here will create a company-specific override."}
+                  </Text>
+                </Box>
 
                 <SimpleGrid columns={{ base: 1, md: 2 }} spacing={{ base: 3, md: 5 }}>
                   <FormControl>
@@ -701,19 +865,38 @@ const PermissionsPage = observer(() => {
                   renderPermissions(roleDraft, handleRoleToggle)
                 )}
 
-                <Button
-                  alignSelf={{ base: "stretch", md: "flex-start" }}
-                  colorScheme="teal"
-                  size={{ base: "md", md: "lg" }}
-                  h={{ base: 10, md: 12 }}
-                  px={{ base: 5, md: 8 }}
-                  fontSize={{ base: "sm", md: "md" }}
-                  rounded="full"
-                  onClick={saveRolePermissions}
-                  isLoading={userStore.permissionSaving}
-                >
-                  Save Role Defaults
-                </Button>
+                <HStack spacing={3} flexWrap="wrap">
+                  <Button
+                    alignSelf={{ base: "stretch", md: "flex-start" }}
+                    colorScheme={configScope === "global" ? "purple" : "teal"}
+                    size={{ base: "md", md: "lg" }}
+                    h={{ base: 10, md: 12 }}
+                    px={{ base: 5, md: 8 }}
+                    fontSize={{ base: "sm", md: "md" }}
+                    rounded="full"
+                    onClick={saveRolePermissions}
+                    isLoading={userStore.permissionSaving}
+                  >
+                    {configScope === "global" ? "Save Global Defaults" : "Save Company Defaults"}
+                  </Button>
+
+                  {configScope === "company" && config?.isCustomized && (
+                    <Button
+                      alignSelf={{ base: "stretch", md: "flex-start" }}
+                      variant="outline"
+                      colorScheme="orange"
+                      size={{ base: "md", md: "lg" }}
+                      h={{ base: 10, md: 12 }}
+                      px={{ base: 5, md: 8 }}
+                      fontSize={{ base: "sm", md: "md" }}
+                      rounded="full"
+                      onClick={resetToGlobalDefaults}
+                      isLoading={userStore.permissionSaving}
+                    >
+                      Reset to Global Default
+                    </Button>
+                  )}
+                </HStack>
               </Stack>
             </Box>
 
@@ -806,21 +989,44 @@ const PermissionsPage = observer(() => {
                       </Text>
                     </HStack>
 
-                    {renderPermissions(userDraft, handleUserToggle)}
+                    {renderPermissions(
+                      userDraft,
+                      handleUserToggle,
+                      selectedUser?.permissionOverrides || {}
+                    )}
 
-                    <Button
-                      alignSelf={{ base: "stretch", md: "flex-start" }}
-                      colorScheme="teal"
-                      size={{ base: "md", md: "lg" }}
-                      h={{ base: 10, md: 12 }}
-                      px={{ base: 5, md: 8 }}
-                      fontSize={{ base: "sm", md: "md" }}
-                      rounded="full"
-                      onClick={saveUserPermissions}
-                      isLoading={userStore.permissionSaving}
-                    >
-                      Save User Overrides
-                    </Button>
+                    <HStack spacing={3} flexWrap="wrap">
+                      <Button
+                        alignSelf={{ base: "stretch", md: "flex-start" }}
+                        colorScheme="teal"
+                        size={{ base: "md", md: "lg" }}
+                        h={{ base: 10, md: 12 }}
+                        px={{ base: 5, md: 8 }}
+                        fontSize={{ base: "sm", md: "md" }}
+                        rounded="full"
+                        onClick={saveUserPermissions}
+                        isLoading={userStore.permissionSaving}
+                      >
+                        Save User Overrides
+                      </Button>
+
+                      {hasUserOverrides && (
+                        <Button
+                          alignSelf={{ base: "stretch", md: "flex-start" }}
+                          variant="outline"
+                          colorScheme="orange"
+                          size={{ base: "md", md: "lg" }}
+                          h={{ base: 10, md: 12 }}
+                          px={{ base: 5, md: 8 }}
+                          fontSize={{ base: "sm", md: "md" }}
+                          rounded="full"
+                          onClick={resetUserOverrides}
+                          isLoading={userStore.permissionSaving}
+                        >
+                          Reset User to Role Defaults
+                        </Button>
+                      )}
+                    </HStack>
                   </>
                 ) : (
                   <Box

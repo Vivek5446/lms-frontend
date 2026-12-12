@@ -15,11 +15,15 @@ class UserStore {
   permissionLoading: boolean = false;
   permissionSaving: boolean = false;
   permissionConfig: any = {
+    scope: "company",
+    source: "global_default",
+    isCustomized: false,
     companyId: "",
     companyName: "",
     catalog: [],
     roles: [],
     rolePermissions: {},
+    globalRolePermissions: {},
   };
   user: any = {
     loading : false,
@@ -388,11 +392,20 @@ class UserStore {
     }
   };
 
-  fetchPermissionConfig = async (companyId?: string) => {
+  fetchPermissionConfig = async (
+    companyId?: string,
+    scope: "global" | "company" = "company"
+  ) => {
     this.permissionLoading = true;
     try {
+      const params =
+        scope === "global"
+          ? { scope: "global" }
+          : companyId
+            ? { companyId }
+            : undefined;
       const response = await axios.get("/admin/users/permissions/config", {
-        params: companyId ? { companyId } : undefined,
+        params,
       });
       this.permissionConfig = response?.data?.data || this.permissionConfig;
       return response?.data;
@@ -400,6 +413,32 @@ class UserStore {
       return Promise.reject(err?.response?.data || err.message);
     } finally {
       this.permissionLoading = false;
+    }
+  };
+
+  updateGlobalRolePermissions = async (
+    role: string,
+    permissions: Record<string, boolean>
+  ) => {
+    this.permissionSaving = true;
+    try {
+      const response = await axios.put(`/admin/users/permissions/global/roles/${role}`, {
+        permissions,
+      });
+      if (response?.data?.data?.rolePermissions) {
+        this.permissionConfig = {
+          ...this.permissionConfig,
+          scope: "global",
+          source: "global_default",
+          isCustomized: false,
+          rolePermissions: response.data.data.rolePermissions,
+        };
+      }
+      return response?.data;
+    } catch (err: any) {
+      return Promise.reject(err?.response?.data || err.message);
+    } finally {
+      this.permissionSaving = false;
     }
   };
 
@@ -417,9 +456,30 @@ class UserStore {
       if (response?.data?.data?.rolePermissions) {
         this.permissionConfig = {
           ...this.permissionConfig,
+          scope: "company",
+          source: response.data.data.source || "company_override",
+          isCustomized: Boolean(response.data.data.isCustomized ?? true),
           companyId: response.data.data.companyId || this.permissionConfig.companyId,
           rolePermissions: response.data.data.rolePermissions,
+          globalRolePermissions:
+            response.data.data.globalRolePermissions ||
+            this.permissionConfig.globalRolePermissions,
         };
+      }
+      return response?.data;
+    } catch (err: any) {
+      return Promise.reject(err?.response?.data || err.message);
+    } finally {
+      this.permissionSaving = false;
+    }
+  };
+
+  resetCompanyPermissions = async (companyId: string) => {
+    this.permissionSaving = true;
+    try {
+      const response = await axios.delete(`/admin/users/permissions/company/${companyId}`);
+      if (response?.data?.data) {
+        this.permissionConfig = response.data.data;
       }
       return response?.data;
     } catch (err: any) {
@@ -435,6 +495,22 @@ class UserStore {
       const response = await axios.put(`/admin/users/${id}/permissions`, {
         permissions,
       });
+      const updatedUser = response?.data?.data?.user;
+      if (updatedUser?._id) {
+        this.users = this.users.map((user) => (user._id === updatedUser._id ? updatedUser : user));
+      }
+      return response?.data;
+    } catch (err: any) {
+      return Promise.reject(err?.response?.data || err.message);
+    } finally {
+      this.permissionSaving = false;
+    }
+  };
+
+  resetUserPermissions = async (id: string) => {
+    this.permissionSaving = true;
+    try {
+      const response = await axios.delete(`/admin/users/${id}/permissions`);
       const updatedUser = response?.data?.data?.user;
       if (updatedUser?._id) {
         this.users = this.users.map((user) => (user._id === updatedUser._id ? updatedUser : user));
