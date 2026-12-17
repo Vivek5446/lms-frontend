@@ -28,6 +28,7 @@ import {
 import type { CourseLaunchSection } from "@/app/dashboard/course/scorm/sectionTracking";
 import {
   buildLaunchSection,
+  canPreviewSection,
   deriveModuleId,
   deriveSectionId,
   getFirstPlayableLaunchSection,
@@ -323,7 +324,8 @@ function resolveSectionResumeTime(
 function buildPlayableSections(
   modules: any[],
   unlockedSectionIds: ReadonlySet<string>,
-  enforceSequentialProgress: boolean
+  enforceSequentialProgress: boolean,
+  previewOnly = false
 ) {
   const items: Array<{
     launchSection: CourseLaunchSection;
@@ -333,6 +335,7 @@ function buildPlayableSections(
 
   modules.forEach((moduleRecord: any) => {
     (moduleRecord.sections || []).forEach((sectionRecord: any) => {
+      if (previewOnly && !canPreviewSection(sectionRecord)) return;
       const launchSection = buildLaunchSection(
         moduleRecord,
         sectionRecord
@@ -530,8 +533,8 @@ export default function CourseDetails({
   );
 
   const firstPlayableLaunchSection = useMemo(
-    () => getFirstPlayableLaunchSection(courseWithLoadedModules),
-    [courseWithLoadedModules]
+    () => getFirstPlayableLaunchSection(courseWithLoadedModules, canSelfEnroll),
+    [courseWithLoadedModules, canSelfEnroll]
   );
 
   const certificateReason =
@@ -584,7 +587,7 @@ export default function CourseDetails({
     setSelectedLaunchSection(null);
     setIsMobileCurriculumOpen(false);
 
-    if (!courseId || (!isAssignedCourseView && (!canSelfEnroll || !user))) {
+    if (!courseId || (!isAssignedCourseView && !canSelfEnroll && initialModules.length > 0)) {
       return () => {
         isMounted = false;
       };
@@ -595,8 +598,8 @@ export default function CourseDetails({
     courseStore
       .fetchCourseModules(courseId, {
         reset: true,
-        limit: Math.max(Number(course?.curriculum?.totalModules || 0), 5),
-        includeSections: false,
+        limit: isAssignedCourseView ? Math.max(Number(course?.curriculum?.totalModules || 0), 5) : 5,
+        includeSections: !isAssignedCourseView,
       })
       .then((loadedModules) => {
         if (!isMounted) {
@@ -605,6 +608,10 @@ export default function CourseDetails({
 
         setModuleRecords(loadedModules);
         setHasMoreModules(courseStore.hasMoreModules);
+        setSectionLoadedByModule(loadedModules.reduce((loadedByModule: Record<string, boolean>, moduleRecord: any) => {
+          if (Array.isArray(moduleRecord?.sections)) loadedByModule[deriveModuleId(moduleRecord)] = true;
+          return loadedByModule;
+        }, {}));
       })
       .catch(() => undefined)
       .finally(() => {
@@ -616,7 +623,7 @@ export default function CourseDetails({
     return () => {
       isMounted = false;
     };
-  }, [canSelfEnroll, course?.curriculum?.totalModules, courseId, courseStore, isAssignedCourseView, user]);
+  }, [canSelfEnroll, courseId, courseStore, isAssignedCourseView, user?._id]);
 
   useEffect(() => {
     if (!courseId) {
@@ -876,6 +883,7 @@ export default function CourseDetails({
     for (const moduleRecord of modules) {
       for (const sectionRecord of
         moduleRecord.sections || []) {
+        if (canSelfEnroll && !canPreviewSection(sectionRecord)) continue;
         const launchSection = buildLaunchSection(
           moduleRecord,
           sectionRecord
@@ -918,6 +926,7 @@ export default function CourseDetails({
       firstPlayableLaunchSection
     );
   }, [
+    canSelfEnroll,
     enforceSequentialProgress,
     firstPlayableLaunchSection,
     modules,
@@ -993,9 +1002,11 @@ export default function CourseDetails({
       buildPlayableSections(
         modules,
         unlockedSectionIds,
-        enforceSequentialProgress
+        enforceSequentialProgress,
+        canSelfEnroll
       ),
     [
+      canSelfEnroll,
       enforceSequentialProgress,
       modules,
       unlockedSectionIds,
@@ -1219,12 +1230,13 @@ export default function CourseDetails({
 
   const handleSelectSection = useCallback(
     (launchSection: CourseLaunchSection) => {
+      if (!playableSections.some((entry) => entry.launchSection.sectionId === launchSection.sectionId)) return;
       setSelectedLaunchSection(launchSection);
       setIsMobileCurriculumOpen(false);
       warmLaunchSection(launchSection);
       onLaunchSection(launchSection);
     },
-    [onLaunchSection, warmLaunchSection]
+    [onLaunchSection, playableSections, warmLaunchSection]
   );
 
   const handleMobileTakeQuiz = useCallback(
@@ -1617,14 +1629,22 @@ export default function CourseDetails({
                           </p> */}
                           <button
                             type="button"
-                            onClick={handlePrimaryAction}
+                            onClick={() => {
+                              if (canSelfEnroll && previewLaunchSection) {
+                                handleSelectSection(previewLaunchSection);
+                              } else {
+                                handlePrimaryAction();
+                              }
+                            }}
                             className="mt-5 inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-xs font-semibold text-slate-900 transition hover:bg-white/90 sm:mt-6 sm:h-12 sm:gap-2 sm:px-6 sm:text-sm"
                           >
                             <PlayCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                             {canSelfEnroll
-                              ? isEnrolling
-                                ? "Enrolling..."
-                                : "Enroll to Start"
+                              ? previewLaunchSection
+                                ? "Preview lesson"
+                                : isEnrolling
+                                  ? "Enrolling..."
+                                  : "Enroll to Start"
                               : nextLaunchLabel}
                           </button>
                         </div>
@@ -1638,7 +1658,7 @@ export default function CourseDetails({
                         showHeader={false}
                         showCloseButton={false}
                         courseId={courseId}
-                        userId={user?._id}
+                        userId={isAssignedCourseView ? user?._id : undefined}
                         learnerName={
                           user?.name ||
                           user?.username ||
@@ -1662,10 +1682,8 @@ export default function CourseDetails({
                         isAnswerSectionsLoading={
                           isLearnerAnswersLoading
                         }
-                        onRefreshAnswerSections={
-                          onRefreshAnswers
-                        }
-                        onRefreshProgress={onRefreshProgress}
+                        onRefreshAnswerSections={isAssignedCourseView ? onRefreshAnswers : undefined}
+                        onRefreshProgress={isAssignedCourseView ? onRefreshProgress : undefined}
                         onBack={() => undefined}
                       />
                     ) : (
@@ -1691,19 +1709,19 @@ export default function CourseDetails({
                           activeSectionTracking?.progress || 0
                         )}
                         onOpened={
-                          activeLaunchSection.contentKind ===
+                          isAssignedCourseView && activeLaunchSection.contentKind ===
                           "video"
                             ? onNonScormOpened
                             : undefined
                         }
                         onProgressUpdate={
-                          onNonScormProgressUpdate
+                          isAssignedCourseView ? onNonScormProgressUpdate : undefined
                         }
                         onCompleted={
-                          onNonScormCompleted
+                          isAssignedCourseView ? onNonScormCompleted : undefined
                         }
                         onStartOver={
-                          onNonScormStartOver
+                          isAssignedCourseView ? onNonScormStartOver : undefined
                         }
                         onBack={() => undefined}
                       />

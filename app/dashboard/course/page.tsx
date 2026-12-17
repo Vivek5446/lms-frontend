@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { observer } from "mobx-react-lite";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { useBreakpointValue, useColorModeValue, Box, Flex, HStack, Heading, Text, Icon, Button } from "@chakra-ui/react";
+import { useBreakpointValue, useColorModeValue, useToast, Box, Flex, HStack, Heading, Text, Icon, Button } from "@chakra-ui/react";
 import {
   FiBookOpen,
   FiChevronLeft,
@@ -28,6 +28,7 @@ import {
 } from "react-icons/fi";
 import CourseList from "./CourseList";
 import CourseDetails from "./CourseDetails";
+import CourseDetailsSkeleton from "./components/CourseDetailsSkeleton";
 import AssignCourseModal from "./components/AssignCourseModal";
 import CourseUsersModal from "./components/CourseUsersModal";
 import DeleteCourseModal from "./components/DeleteCourseModal";
@@ -104,6 +105,8 @@ function CoursePage() {
   const isCompact = useBreakpointValue({ base: true, xl: false }) ?? false;
   const [view, setView] = useState<"gallery" | "create" | "edit" | "details">("gallery");
   const [activeCourse, setActiveCourse] = useState<CourseListItem | null>(null);
+  const [isCoursePreviewLoading, setIsCoursePreviewLoading] = useState(false);
+  const coursePreviewRequestRef = useRef(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [playerSection, setPlayerSection] = useState<CourseLaunchSection | null>(null);
@@ -134,6 +137,7 @@ function CoursePage() {
   const rowHoverBg = useColorModeValue("#F8FAFC", "#172033");
 
   const router = useRouter();
+  const toast = useToast();
   const role = String(stores.auth.userType || stores.auth.user?.role || "").toLowerCase();
   const isLearner = isLearnerRole(role);
   const isFolderExplorerUser = role === "superadmin" || role === "admin";
@@ -192,9 +196,47 @@ function CoursePage() {
     setView("create");
   };
 
-  const handleOpenDetails = (course: CourseListItem) => {
+  useEffect(() => () => {
+    coursePreviewRequestRef.current += 1;
+  }, []);
+
+  const handleCloseDetails = () => {
+    coursePreviewRequestRef.current += 1;
+    setIsCoursePreviewLoading(false);
+    setActiveCourse(null);
+    setPlayerSection(null);
+    setView("gallery");
+  };
+
+  const handleOpenDetails = async (course: CourseListItem) => {
+    const requestId = ++coursePreviewRequestRef.current;
     setActiveCourse(course);
+    setPlayerSection(null);
+    setIsCoursePreviewLoading(true);
     setView("details");
+
+    try {
+      // Catalog rows omit curriculum; load only the selected course for preview.
+      const detail = await courseStore.fetchCourse(course._id, { includeCurriculum: true });
+      if (requestId !== coursePreviewRequestRef.current) return;
+      if (!detail) throw new Error(courseStore.error || "Failed to load course preview");
+      setActiveCourse(detail);
+    } catch (error: any) {
+      if (requestId !== coursePreviewRequestRef.current) return;
+      setActiveCourse(null);
+      setView("gallery");
+      toast({
+        title: "Unable to load course preview",
+        description: error?.message || "Please try again.",
+        status: "error",
+        duration: 4000,
+        isClosable: true,
+      });
+    } finally {
+      if (requestId === coursePreviewRequestRef.current) {
+        setIsCoursePreviewLoading(false);
+      }
+    }
   };
 
   const handleOpenEdit = (course: CourseListItem) => {
@@ -352,6 +394,10 @@ function CoursePage() {
     return null;
   }
 
+  if (!canViewCourses) {
+    return <PermissionGate allowed={false}>{null}</PermissionGate>;
+  }
+
   if (view === "create") {
     return (
       <CourseList
@@ -381,12 +427,23 @@ function CoursePage() {
   }
 
   if (view === "details" && activeCourse) {
+    if (isCoursePreviewLoading) {
+      return (
+        <Box>
+          <Button variant="ghost" leftIcon={<FiArrowLeft />} onClick={handleCloseDetails} m={4}>
+            Back to courses
+          </Button>
+          <CourseDetailsSkeleton />
+        </Box>
+      );
+    }
+
     return (
       <>
         <CourseDetails
           key={String((activeCourse as any)?.courseId || activeCourse._id || "")}
           course={activeCourse}
-          onBack={() => setView("gallery")}
+          onBack={handleCloseDetails}
           onLaunchSection={(launchSection) => setPlayerSection(launchSection)}
           onEditCourse={canEditCourses ? () => handleOpenEdit(activeCourse) : undefined}
           onAssignCourse={canAssignCourses ? () => setIsAssignModalOpen(true) : undefined}

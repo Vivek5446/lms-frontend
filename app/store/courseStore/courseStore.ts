@@ -529,6 +529,9 @@ export interface CourseSectionItem {
   order: number;
   title: string;
   description?: string;
+  isFreePreview?: boolean;
+  previewAvailable?: boolean;
+  isLocked?: boolean;
   content?: any;
   studyMaterial?: any[];
 }
@@ -769,6 +772,13 @@ class CourseStoreClass {
   sectionLoadingByModule: Record<string, boolean> = {};
   sectionLoadedByModule: Record<string, boolean> = {};
   sectionErrorByModule: Record<string, string | null> = {};
+  private curriculumCourseId: string = "";
+  private curriculumGeneration: number = 0;
+  private moduleRequestId: number = 0;
+  private sectionRequestIds: Record<string, number> = {};
+  private learningSessionGeneration: number = 0;
+  private myCoursesRequestId: number = 0;
+  private myCourseDetailRequestId: number = 0;
   courseQuizzes: CourseQuizForLearner[] = [];
   isLoading: boolean = false;
   isPublicCoursesLoading: boolean = false;
@@ -1033,40 +1043,59 @@ class CourseStoreClass {
     }
   };
 
+  private resetCurriculumCache = (courseId: string) => {
+    this.curriculumCourseId = String(courseId || "").trim();
+    this.curriculumGeneration += 1;
+    this.moduleRequestId += 1;
+    this.modules = [];
+    this.nextModuleCursor = null;
+    this.hasMoreModules = false;
+    this.loadingModules = false;
+    this.isLoading = false;
+    this.sectionsByModule = {};
+    this.sectionLoadingByModule = {};
+    this.sectionLoadedByModule = {};
+    this.sectionErrorByModule = {};
+    this.sectionRequestIds = {};
+  };
+
+  private cacheModuleSections = (modules: CourseModuleListItem[]) => {
+    modules.forEach((moduleRecord) => {
+      if (!Array.isArray(moduleRecord.sections)) return;
+      const key = String(moduleRecord.moduleId || moduleRecord._id);
+      this.sectionsByModule[key] = moduleRecord.sections;
+      this.sectionLoadedByModule[key] = true;
+    });
+  };
+
   fetchCourse = async (id: string, options: { includeCurriculum?: boolean } = {}) => {
     runInAction(() => {
-      this.isLoading = true;
       this.error = null;
-      const normalizedTargetId = String(id || "").trim();
-      const currentId = String(this.currentCourse?._id || this.currentCourse?.courseId || "").trim();
-      if (normalizedTargetId && currentId !== normalizedTargetId) {
-        this.currentCourse = null;
-        this.modules = [];
-      }
+      this.currentCourse = null;
+      this.resetCurriculumCache(id);
+      this.isLoading = true;
     });
+    const generation = this.curriculumGeneration;
     try {
       const { data } = await axios.get(`/course/${id}`, {
         params: options.includeCurriculum ? { includeCurriculum: true } : undefined,
       });
+      if (generation !== this.curriculumGeneration) return null;
       runInAction(() => {
         this.currentCourse = data.data ? this.withKnownBookmarkState(data.data) : data.data;
         this.modules = Array.isArray(data.data?.curriculum?.modules) ? data.data.curriculum.modules : [];
-        this.nextModuleCursor = null;
-        this.hasMoreModules = false;
-        this.sectionsByModule = {};
-        this.sectionLoadingByModule = {};
-        this.sectionLoadedByModule = {};
-        this.sectionErrorByModule = {};
+        this.cacheModuleSections(this.modules);
       });
       return data.data;
     } catch (err: any) {
+      if (generation !== this.curriculumGeneration) return null;
       runInAction(() => {
         this.error = err?.response?.data?.error || "Failed to fetch course";
       });
       return null;
     } finally {
       runInAction(() => {
-        this.isLoading = false;
+        if (generation === this.curriculumGeneration) this.isLoading = false;
       });
     }
   };
@@ -1075,11 +1104,15 @@ class CourseStoreClass {
     courseId: string,
     options: { reset?: boolean; limit?: number; includeSections?: boolean } = {}
   ) => {
-    if (this.loadingModules) {
+    const normalizedCourseId = String(courseId || "").trim();
+    const shouldReset = options.reset === true || this.curriculumCourseId !== normalizedCourseId;
+    if (this.loadingModules && !shouldReset) {
       return this.modules;
     }
 
-    const shouldReset = options.reset === true;
+    if (shouldReset) this.resetCurriculumCache(normalizedCourseId);
+    const generation = this.curriculumGeneration;
+    const requestId = ++this.moduleRequestId;
     this.loadingModules = true;
     try {
       const { data } = await axios.get(`/course/${courseId}/modules`, {
@@ -1089,6 +1122,7 @@ class CourseStoreClass {
           includeSections: options.includeSections === false ? false : undefined,
         },
       });
+      if (generation !== this.curriculumGeneration || requestId !== this.moduleRequestId) return [];
       const items: CourseModuleListItem[] = data?.data?.items || [];
       runInAction(() => {
         const existingById = new Map(
@@ -1103,7 +1137,7 @@ class CourseStoreClass {
           const incomingSections = Array.isArray(moduleRecord.sections)
             ? moduleRecord.sections
             : undefined;
-          const sections = cachedSections || incomingSections;
+          const sections = incomingSections || cachedSections || existingById.get(key)?.sections;
 
           existingById.set(String(moduleRecord.moduleId || moduleRecord._id), {
             ...moduleRecord,
@@ -1114,9 +1148,10 @@ class CourseStoreClass {
           const orderDelta = Number(left.order || 0) - Number(right.order || 0);
           return orderDelta || String(left._id).localeCompare(String(right._id));
         });
+        this.cacheModuleSections(this.modules);
         this.nextModuleCursor = data?.data?.pagination?.nextCursor || null;
         this.hasMoreModules = Boolean(data?.data?.pagination?.hasMore);
-        if (this.currentCourse) {
+        if (this.currentCourse && String(this.currentCourse._id || this.currentCourse.courseId || "") === normalizedCourseId) {
           this.currentCourse = {
             ...this.currentCourse,
             curriculum: {
@@ -1128,19 +1163,24 @@ class CourseStoreClass {
       });
       return this.modules;
     } catch (err: any) {
+      if (generation !== this.curriculumGeneration || requestId !== this.moduleRequestId) return [];
       runInAction(() => {
         this.error = err?.response?.data?.error || "Failed to fetch course modules";
       });
       return Promise.reject(err?.response?.data || err);
     } finally {
       runInAction(() => {
-        this.loadingModules = false;
+        if (generation === this.curriculumGeneration && requestId === this.moduleRequestId) this.loadingModules = false;
       });
     }
   };
 
   fetchCourseModule = async (courseId: string, moduleId: string) => {
+    const normalizedCourseId = String(courseId || "").trim();
+    if (this.curriculumCourseId !== normalizedCourseId) this.resetCurriculumCache(normalizedCourseId);
+    const generation = this.curriculumGeneration;
     const { data } = await axios.get(`/course/${courseId}/modules/${moduleId}`);
+    if (generation !== this.curriculumGeneration) return null;
     const moduleRecord: CourseModuleListItem | null = data?.data || null;
     if (moduleRecord) {
       runInAction(() => {
@@ -1148,10 +1188,13 @@ class CourseStoreClass {
         const nextModules = this.modules.filter((entry) => String(entry.moduleId || entry._id) !== key);
         nextModules.push({
           ...moduleRecord,
-          sections: this.sectionsByModule[key] || moduleRecord.sections || [],
+          ...(Array.isArray(moduleRecord.sections)
+            ? { sections: moduleRecord.sections }
+            : this.sectionsByModule[key] ? { sections: this.sectionsByModule[key] } : {}),
         });
         this.modules = nextModules.sort((left, right) => Number(left.order || 0) - Number(right.order || 0));
-        if (this.currentCourse) {
+        this.cacheModuleSections(this.modules);
+        if (this.currentCourse && String(this.currentCourse._id || this.currentCourse.courseId || "") === normalizedCourseId) {
           this.currentCourse = {
             ...this.currentCourse,
             curriculum: {
@@ -1166,20 +1209,26 @@ class CourseStoreClass {
   };
 
   fetchCourseSections = async (courseId: string, moduleId: string, options: { force?: boolean } = {}) => {
+    const normalizedCourseId = String(courseId || "").trim();
+    if (this.curriculumCourseId !== normalizedCourseId) this.resetCurriculumCache(normalizedCourseId);
     if (!options.force && this.sectionLoadedByModule[moduleId]) {
       return this.sectionsByModule[moduleId] || [];
     }
-    if (this.sectionLoadingByModule[moduleId]) {
+    if (!options.force && this.sectionLoadingByModule[moduleId]) {
       return this.sectionsByModule[moduleId] || [];
     }
 
+    const generation = this.curriculumGeneration;
+    const requestId = (this.sectionRequestIds[moduleId] || 0) + 1;
     runInAction(() => {
+      this.sectionRequestIds[moduleId] = requestId;
       this.sectionLoadingByModule = { ...this.sectionLoadingByModule, [moduleId]: true };
       this.sectionErrorByModule = { ...this.sectionErrorByModule, [moduleId]: null };
     });
 
     try {
       const { data } = await axios.get(`/course/${courseId}/modules/${moduleId}/sections`);
+      if (generation !== this.curriculumGeneration || requestId !== this.sectionRequestIds[moduleId]) return [];
       const sections: CourseSectionItem[] = data?.data || [];
       runInAction(() => {
         this.sectionsByModule = { ...this.sectionsByModule, [moduleId]: sections };
@@ -1189,7 +1238,7 @@ class CourseStoreClass {
             ? { ...moduleRecord, sections }
             : moduleRecord
         );
-        if (this.currentCourse) {
+        if (this.currentCourse && String(this.currentCourse._id || this.currentCourse.courseId || "") === normalizedCourseId) {
           this.currentCourse = {
             ...this.currentCourse,
             curriculum: {
@@ -1201,6 +1250,7 @@ class CourseStoreClass {
       });
       return sections;
     } catch (err: any) {
+      if (generation !== this.curriculumGeneration || requestId !== this.sectionRequestIds[moduleId]) return [];
       const message = err?.response?.data?.error || "Failed to fetch module sections";
       runInAction(() => {
         this.sectionErrorByModule = { ...this.sectionErrorByModule, [moduleId]: message };
@@ -1208,7 +1258,9 @@ class CourseStoreClass {
       return Promise.reject(err?.response?.data || err);
     } finally {
       runInAction(() => {
-        this.sectionLoadingByModule = { ...this.sectionLoadingByModule, [moduleId]: false };
+        if (generation === this.curriculumGeneration && requestId === this.sectionRequestIds[moduleId]) {
+          this.sectionLoadingByModule = { ...this.sectionLoadingByModule, [moduleId]: false };
+        }
       });
     }
   };
@@ -1557,22 +1609,26 @@ class CourseStoreClass {
   };
 
   fetchMyCourses = async () => {
+    const generation = this.learningSessionGeneration;
+    const requestId = ++this.myCoursesRequestId;
     this.isMyCoursesLoading = true;
     this.accessError = null;
     try {
       const { data } = await axios.get("/my-courses");
+      if (generation !== this.learningSessionGeneration || requestId !== this.myCoursesRequestId) return [];
       runInAction(() => {
         this.myCourses = (data.data || []).map((course: MyCourseItem) => this.withKnownBookmarkState(course));
       });
       return data.data || [];
     } catch (err: any) {
+      if (generation !== this.learningSessionGeneration || requestId !== this.myCoursesRequestId) return [];
       runInAction(() => {
         this.accessError = err?.response?.data?.message || err?.response?.data?.error || "Failed to fetch my courses";
       });
       return Promise.reject(err?.response?.data || err);
     } finally {
       runInAction(() => {
-        this.isMyCoursesLoading = false;
+        if (generation === this.learningSessionGeneration && requestId === this.myCoursesRequestId) this.isMyCoursesLoading = false;
       });
     }
   };
@@ -1608,6 +1664,8 @@ class CourseStoreClass {
   };
 
   fetchMyCourseDetail = async (courseId: string) => {
+    const generation = this.learningSessionGeneration;
+    const requestId = ++this.myCourseDetailRequestId;
     runInAction(() => {
       this.isMyCourseDetailLoading = true;
       this.accessError = null;
@@ -1619,11 +1677,13 @@ class CourseStoreClass {
     });
     try {
       const { data } = await axios.get(`/my-courses/${courseId}`);
+      if (generation !== this.learningSessionGeneration || requestId !== this.myCourseDetailRequestId) return null;
       runInAction(() => {
         this.currentCourse = data.data ? this.withKnownBookmarkState(data.data) : null;
       });
       return data.data || null;
     } catch (err: any) {
+      if (generation !== this.learningSessionGeneration || requestId !== this.myCourseDetailRequestId) return null;
       runInAction(() => {
         this.currentCourse = null;
         this.accessError = err?.response?.data?.message || err?.response?.data?.error || "Failed to fetch course details";
@@ -1631,14 +1691,27 @@ class CourseStoreClass {
       return Promise.reject(err?.response?.data || err);
     } finally {
       runInAction(() => {
-        this.isMyCourseDetailLoading = false;
+        if (generation === this.learningSessionGeneration && requestId === this.myCourseDetailRequestId) this.isMyCourseDetailLoading = false;
       });
     }
   };
 
   clearCurrentCourse = () => {
+    this.myCourseDetailRequestId += 1;
+    this.resetCurriculumCache("");
+    this.isLoading = false;
     this.currentCourse = null;
     this.courseQuizzes = [];
+  };
+
+  resetLearningSession = () => {
+    this.learningSessionGeneration += 1;
+    this.myCoursesRequestId += 1;
+    this.clearCurrentCourse();
+    this.myCourses = [];
+    this.isMyCoursesLoading = false;
+    this.isMyCourseDetailLoading = false;
+    this.accessError = null;
   };
 
   applyCertificateSnapshot = (courseId: string, certificate: CourseCertificateSummary) => {
@@ -2682,20 +2755,6 @@ class CourseStoreClass {
       runInAction(() => {
         this.isSubmitting = false;
       });
-    }
-  };
-
-  updateModuleFreePreview = async (courseId: string, moduleId: string, isFreePreview: boolean) => {
-    try {
-      const { data } = await axios.put(`/course/${courseId}/modules/${moduleId}`, {
-        isFreePreview,
-      });
-      return data.data;
-    } catch (err: any) {
-      runInAction(() => {
-        this.error = err?.response?.data?.error || "Failed to update module preview setting";
-      });
-      throw err;
     }
   };
 

@@ -206,6 +206,9 @@ export default function Step7Preview({ courseForm, onProgressChange }: Step7Prev
                               {section.description || "Section description will appear here."}
                             </p>
                           </div>
+                          {section.isFreePreview ? (
+                            <Badge className="bg-emerald-100 text-emerald-700 border-0 text-xs">Allow preview</Badge>
+                          ) : null}
                           {(section.contentFile || section.contentType === "video_url") && (
                             <Badge className="bg-step-4/10 text-step-4 border-0 text-xs">
                               {section.contentType === "video_url"

@@ -33,6 +33,7 @@ import {
   VStack,
 } from "@chakra-ui/react";
 import { observer } from "mobx-react-lite";
+import axios from "axios";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FiArrowRight, FiBookOpen, FiCheckCircle, FiClock, FiPlayCircle } from "react-icons/fi";
@@ -109,6 +110,9 @@ const MyCoursesBoard = observer(
     const router = useRouter();
     const searchParams = useSearchParams();
     const requestedCourseId = searchParams.get("courseId") || "";
+    const [publicCourseDetail, setPublicCourseDetail] = useState<any | null>(null);
+    const [isPublicCourseDetailLoading, setIsPublicCourseDetailLoading] = useState(Boolean(requestedCourseId));
+    const [publicCourseDetailError, setPublicCourseDetailError] = useState<string | null>(null);
     const [playerSection, setPlayerSection] =
       useState<CourseLaunchSection | null>(null);
     const [latestSectionProgress, setLatestSectionProgress] =
@@ -134,14 +138,14 @@ const MyCoursesBoard = observer(
     const panelBg = useColorModeValue("rgba(255,255,255,0.84)", "whiteAlpha.100");
 
     useEffect(() => {
-      courseStore.fetchMyCourses().catch(() => undefined);
       courseStore.fetchPublicCourses().catch(() => undefined);
       if (stores.auth.user) {
+        courseStore.fetchMyCourses().catch(() => undefined);
         courseStore.fetchBookmarks().catch(() => undefined);
       }
-    }, []);
+    }, [stores.auth.user?._id]);
 
-    const courses = courseStore.myCourses || [];
+    const courses = stores.auth.user ? courseStore.myCourses || [] : [];
     const nextUpCourse = useMemo(() => {
       if (courses.length === 0) return null;
       const inProgress = courses.find((c) => {
@@ -186,20 +190,29 @@ const MyCoursesBoard = observer(
 
     useEffect(() => {
       if (!requestedCourseId || isCourseEnrolled) {
+        setPublicCourseDetail(null);
+        setPublicCourseDetailError(null);
+        setIsPublicCourseDetailLoading(false);
         return;
       }
 
-      const normalizedCourseId = String(requestedCourseId).trim();
-      const hasCourseInCatalog = (courseStore.publicCourses || []).some(
-        (course) => String(course._id || "").trim() === normalizedCourseId
-      );
-
-      if (hasCourseInCatalog) {
-        return;
-      }
-
-      courseStore.fetchCourse(normalizedCourseId).catch(() => undefined);
-    }, [courseStore.publicCourses, isCourseEnrolled, requestedCourseId]);
+      let isActive = true;
+      setPublicCourseDetail(null);
+      setPublicCourseDetailError(null);
+      setIsPublicCourseDetailLoading(true);
+      axios.get(`/course/public/${encodeURIComponent(requestedCourseId.trim())}`)
+        .then(({ data }) => {
+          if (!data?.data) throw new Error("Course not found");
+          if (isActive) setPublicCourseDetail(data.data);
+        })
+        .catch((error: any) => {
+          if (isActive) setPublicCourseDetailError(error?.response?.data?.error || error?.message || "Course not found");
+        })
+        .finally(() => {
+          if (isActive) setIsPublicCourseDetailLoading(false);
+        });
+      return () => { isActive = false; };
+    }, [isCourseEnrolled, requestedCourseId, stores.auth.user?._id]);
 
     const activeCourse = useMemo(() => {
       if (!requestedCourseId) {
@@ -220,11 +233,15 @@ const MyCoursesBoard = observer(
         return null;
       }
 
+      if (publicCourseDetailError) return null;
+      if (String(publicCourseDetail?._id || "").trim() === String(requestedCourseId).trim()) {
+        return publicCourseDetail;
+      }
       const pubCourse = (courseStore.publicCourses || []).find(
         (c) => String(c._id).trim() === String(requestedCourseId).trim()
       );
       return pubCourse || null;
-    }, [requestedCourseId, courseStore.currentCourse, courseStore.publicCourses, courses]);
+    }, [requestedCourseId, courseStore.currentCourse, courseStore.publicCourses, courses, publicCourseDetail, publicCourseDetailError]);
     const role = String(stores.auth.userType || stores.auth.user?.role || "").toLowerCase();
     const isLearner = isLearnerRole(role);
 
@@ -522,10 +539,9 @@ const MyCoursesBoard = observer(
         Boolean(activeCourse) &&
         String((activeCourse as any)?.courseId || activeCourse?._id || "").trim() === String(requestedCourseId).trim();
 
-      const isLoadingCourse =
-        !isCurrentCourseLoaded ||
-        (isCourseEnrolled && courseStore.isMyCourseDetailLoading) ||
-        (!isCourseEnrolled && (courseStore.isPublicCoursesLoading || courseStore.isLoading));
+      const isLoadingCourse = isCourseEnrolled
+        ? !isCurrentCourseLoaded || courseStore.isMyCourseDetailLoading
+        : isPublicCourseDetailLoading || (!isCurrentCourseLoaded && !publicCourseDetailError);
 
       if (isLoadingCourse) {
         return <CourseDetailsSkeleton />;

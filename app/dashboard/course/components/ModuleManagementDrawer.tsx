@@ -82,7 +82,6 @@ interface FullModuleFormState {
   name: string;
   description: string;
   thumbnail: StoredFile | null;
-  isFreePreview: boolean;
   hasQuiz: boolean;
   hasTest: boolean;
   quiz: CourseQuizInput;
@@ -136,7 +135,6 @@ export default function ModuleManagementDrawer({
         name: "",
         description: "",
         thumbnail: null,
-        isFreePreview: isCourseFree,
         hasQuiz: false,
         hasTest: false,
         quiz: createEmptyQuiz("Module quiz"),
@@ -147,9 +145,10 @@ export default function ModuleManagementDrawer({
 
     const mappedSections: CourseModuleSectionInput[] = Array.isArray(mod.sections) && mod.sections.length > 0
       ? mod.sections.map((sec: any, sIdx: number) => ({
-          id: sec._id || `sec-${sIdx + 1}`,
+          id: String(sec.sectionId || sec._id || `sec-${sIdx + 1}`),
           title: sec.title || "",
           description: sec.description || "",
+          isFreePreview: sec.isFreePreview === true,
           contentType:
             sec.content?.kind === "scorm" || sec.content?.kind === "zip"
               ? "scorm_upload"
@@ -190,7 +189,6 @@ export default function ModuleManagementDrawer({
             "Module thumbnail"
           )
         : null,
-      isFreePreview: Boolean(mod.isFreePreview),
       hasQuiz: Boolean(mod.assessments?.quizEnabled || mappedQuiz.questions.length > 0),
       hasTest: Boolean(mod.assessments?.testEnabled),
       quiz: mappedQuiz,
@@ -389,6 +387,8 @@ export default function ModuleManagementDrawer({
 
     try {
       const formData = new FormData();
+      const contentUploadCounts = { scormZip: 0, contentMedia: 0 };
+      let studyMaterialUploadIndex = 0;
 
       if (formState.thumbnail?.file) {
         formData.append("moduleThumbnail", formState.thumbnail.file);
@@ -401,6 +401,7 @@ export default function ModuleManagementDrawer({
           moduleStudyMaterials.push({
             name: material.name,
             fileName: material.file.name,
+            uploadIndex: studyMaterialUploadIndex++,
             kind: material.kind,
             sourceType: "upload",
           });
@@ -420,6 +421,7 @@ export default function ModuleManagementDrawer({
       const sectionsPayload: any[] = [];
       formState.sections.forEach((sec, idx) => {
         let contentFileName = "";
+        let contentUpload: { field: "scormZip" | "contentMedia"; index: number } | undefined;
         let contentPayload: any = null;
         if (sec.contentFile?.file) {
           contentFileName = sec.contentFile.file.name;
@@ -427,6 +429,7 @@ export default function ModuleManagementDrawer({
           const isScorm = ext === "zip";
           const fieldName = isScorm ? "scormZip" : "contentMedia";
           formData.append(fieldName, sec.contentFile.file);
+          contentUpload = { field: fieldName, index: contentUploadCounts[fieldName]++ };
         } else if (sec.contentType === "video_url" && sec.videoUrl.trim()) {
           contentPayload = {
             name: sec.title || `Section ${idx + 1} video URL`,
@@ -453,7 +456,7 @@ export default function ModuleManagementDrawer({
         sec.studyMaterials.forEach((mat) => {
           if (mat.file) {
             formData.append("studyMaterial", mat.file);
-            sectionStudyMaterials.push({ name: mat.name, fileName: mat.file.name, kind: mat.kind });
+            sectionStudyMaterials.push({ name: mat.name, fileName: mat.file.name, uploadIndex: studyMaterialUploadIndex++, kind: mat.kind });
           } else if (mat.previewUrl) {
             sectionStudyMaterials.push({
               name: mat.name,
@@ -471,8 +474,10 @@ export default function ModuleManagementDrawer({
           sectionId: sec.id,
           title: sec.title || `Section ${idx + 1}`,
           description: sec.description || "",
+          isFreePreview: sec.isFreePreview === true,
           order: idx + 1,
           contentFileName,
+          ...(contentUpload ? { contentUpload } : {}),
           content: contentPayload,
           studyMaterials: sectionStudyMaterials,
         });
@@ -483,7 +488,6 @@ export default function ModuleManagementDrawer({
         name: formState.name,
         description: formState.description,
         thumbnailUrl: formState.thumbnail?.file ? "" : formState.thumbnail?.previewUrl || "",
-        isFreePreview: formState.isFreePreview,
         hasQuiz: formState.hasQuiz,
         hasTest: formState.hasTest,
         quiz: formState.hasQuiz ? summarizeQuiz(formState.quiz, `${formState.name || "Module"} quiz`) : null,
@@ -664,10 +668,10 @@ export default function ModuleManagementDrawer({
               icon={<FiBookOpen size={18} />}
               eyebrow="Step 1"
               title="Module information"
-              description="Add the module identity, learner access, and a short overview."
+              description="Add the module identity and a short overview."
             />
 
-            <SimpleGrid columns={{ base: 1, lg: 2 }} spacing={5}>
+            <Box>
               <Box>
                 <Text fontSize="xs" fontWeight="semibold" color={textColor}>
                   Module Name <Text as="span" color="red.500">*</Text>
@@ -682,85 +686,7 @@ export default function ModuleManagementDrawer({
                   focusBorderColor="blue.400"
                 />
               </Box>
-
-
-<Box>
-  <Flex
-    align="center"
-    justify="space-between"
-    gap={4}
-    minH="58px"
-    px={4}
-    py={3}
-    borderRadius="xl"
-    border="1px solid"
-    borderColor={borderColor}
-    bg={sectionBg}
-  >
-    <HStack spacing={3}>
-      <Flex
-        w="34px"
-        h="34px"
-        align="center"
-        justify="center"
-        flexShrink={0}
-        borderRadius="lg"
-        bg={formState.isFreePreview ? "green.50" : "yellow.50"}
-        color={formState.isFreePreview ? "green.600" : "yellow.600"}
-      >
-        {formState.isFreePreview ? <FiUnlock /> : <FiLock />}
-      </Flex>
-
-      <Box>
-        <Text fontSize="sm" fontWeight="semibold" color={textColor}>
-          {formState.isFreePreview
-            ? "Available as a free preview"
-            : "Available after purchase"}
-        </Text>
-
-        <Text fontSize="10px" color={mutedText} mt={0.5}>
-          {formState.isFreePreview
-            ? "Learners can open this module without purchasing the course."
-            : "Learners must purchase the course to access this module."}
-        </Text>
-      </Box>
-    </HStack>
-
-    <Switch
-      size="lg"
-      colorScheme="green"
-      isChecked={formState.isFreePreview}
-      isDisabled={isCourseFree}
-      onChange={(event) =>
-        updateModuleForm(key, {
-          isFreePreview: event.target.checked,
-        })
-      }
-      aria-label="Enable free module preview"
-      flexShrink={0}
-    />
-  </Flex>
-
-  {isCourseFree && (
-    <HStack
-      spacing={2}
-      mt={2}
-      px={3}
-      py={2}
-      borderRadius="lg"
-      bg="green.50"
-      color="green.700"
-    >
-      <FiUnlock size={13} />
-
-      <Text fontSize="10px" fontWeight="medium">
-        This is a free course, so every module is accessible to learners.
-      </Text>
-    </HStack>
-  )}
-</Box>
-              
-            </SimpleGrid>
+            </Box>
 
             <Box mt={5}>
               <Text fontSize="xs" fontWeight="semibold" color={textColor} mb={1.5}>
@@ -1000,6 +926,34 @@ export default function ModuleManagementDrawer({
                   </Flex>
 
                   <Box p={{ base: 4, md: 5 }}>
+                    <Flex
+                      align="center"
+                      justify="space-between"
+                      gap={4}
+                      p={3}
+                      mb={5}
+                      borderRadius="xl"
+                      border="1px solid"
+                      borderColor={borderColor}
+                      bg={cardBg}
+                    >
+                      <HStack spacing={3}>
+                        {section.isFreePreview ? <FiUnlock /> : <FiLock />}
+                        <Box>
+                          <Text fontSize="sm" fontWeight="semibold" color={textColor}>Allow preview</Text>
+                          <Text fontSize="xs" color={mutedText} mt={0.5}>
+                            Let public visitors preview this section before enrolling in a public course.
+                          </Text>
+                        </Box>
+                      </HStack>
+                      <Switch
+                        colorScheme="green"
+                        isChecked={section.isFreePreview}
+                        onChange={(event) => updateSection(key, section.id, { isFreePreview: event.target.checked })}
+                        aria-label={`Allow preview for section ${sIdx + 1}`}
+                        flexShrink={0}
+                      />
+                    </Flex>
                     <SimpleGrid columns={{ base: 1, xl: 2 }} spacing={5}>
                       <Box>
                         <Text fontSize="xs" fontWeight="semibold" color={textColor} mb={1.5}>
@@ -1873,17 +1827,6 @@ return (
                             >
                               {formState?.name || mod.title}
                             </Text>
-
-                            <Badge
-                              colorScheme={formState?.isFreePreview ? "green" : "yellow"}
-                              variant="subtle"
-                              borderRadius="full"
-                              px={2.5}
-                              py={0.5}
-                              fontSize="9px"
-                            >
-                              {formState?.isFreePreview ? "Free Preview" : "Paid Access"}
-                            </Badge>
                           </HStack>
 
                           <HStack spacing={2} mt={1} color={mutedText}>

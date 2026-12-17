@@ -6,6 +6,7 @@ import {
 } from "@/app/dashboard/course/scorm/progressPresentation";
 import {
   buildLaunchSection,
+  canPreviewSection,
   type CourseLaunchSection,
   deriveModuleId,
   deriveSectionId,
@@ -408,12 +409,6 @@ export default function CourseCurriculumPanel({
                         {sectionCount} lesson
                         {sectionCount === 1 ? "" : "s"}
                       </span>
-                      {moduleRecord?.isFreePreview &&
-                      !hidePreviewAvailableBadge ? (
-                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
-                          Preview available
-                        </span>
-                      ) : null}
                       {moduleQuizzes.length > 0 ? (
                         <span>
                           {moduleQuizzes.length} quiz
@@ -493,7 +488,7 @@ export default function CourseCurriculumPanel({
                             !unlockedSectionIds.has(sectionId)
                         );
                         const previewLocked = Boolean(
-                          canSelfEnroll && !moduleRecord?.isFreePreview
+                          canSelfEnroll && !canPreviewSection(sectionRecord)
                         );
                         const sectionLocked = locked || previewLocked;
                         const kind = String(
@@ -581,6 +576,11 @@ export default function CourseCurriculumPanel({
                                 <span className="rounded-full bg-muted px-2 py-0.5 text-[9px] font-semibold text-muted-foreground">
                                   {getSectionTypeLabel(kind, sourceType)}
                                 </span>
+                                {sectionRecord?.isFreePreview && !hidePreviewAvailableBadge ? (
+                                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                                    Free preview
+                                  </span>
+                                ) : null}
                                 <span
                                   className={joinClasses(
                                     "rounded-full px-2 py-0.5 text-[9px] font-semibold",
@@ -602,7 +602,7 @@ export default function CourseCurriculumPanel({
                                 >
                                   {sectionLocked
                                     ? "Locked"
-                                    : progressMeta.label}
+                                    : !isAssignedCourseView && launchSection ? "Preview" : progressMeta.label}
                                 </span>
                               </span>
 

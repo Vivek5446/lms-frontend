@@ -43,6 +43,7 @@ export interface CourseModuleSectionInput {
   id: string;
   title: string;
   description: string;
+  isFreePreview: boolean;
   contentType: "video_upload" | "video_url" | "scorm_upload";
   videoUrl: string;
   contentFile: StoredFile | null;
@@ -326,6 +327,7 @@ export function createEmptyModuleSection(): CourseModuleSectionInput {
     id: createClientId(),
     title: "",
     description: "",
+    isFreePreview: false,
     contentType: "video_upload",
     videoUrl: "",
     contentFile: null,
@@ -692,6 +694,7 @@ export function courseToFormState(course: any): CourseFormState {
             id: String(section?.sectionId || section?.id || createClientId()),
             title: String(section?.title || ""),
             description: String(section?.description || ""),
+            isFreePreview: section?.isFreePreview === true,
             contentType: getExistingSectionContentType(section?.content),
             videoUrl:
               section?.content?.sourceType === "url"
@@ -797,6 +800,7 @@ export function buildCoursePayload(courseForm: CourseFormState, action: "draft" 
           order: sectionIndex + 1,
           title: section.title.trim(),
           description: section.description.trim(),
+          isFreePreview: section.isFreePreview === true,
           content:
             section.contentType === "video_url"
               ? summarizeFile(

@@ -6,6 +6,7 @@ import {
 } from "@/app/dashboard/course/scorm/progressPresentation";
 import {
   buildLaunchSection,
+  canPreviewSection,
   CourseLaunchSection,
   deriveModuleId,
   deriveSectionId,
@@ -497,11 +498,6 @@ export default function CourseContentSection({
                         {moduleProgressMeta.label}
                       </span>
                     ) : null}
-                    {moduleRecord?.isFreePreview && !hidePreviewAvailableBadge ? (
-                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 sm:text-[10px]">
-                        Preview available
-                      </span>
-                    ) : null}
                   </span>
 
                   <span className="mt-1 block line-clamp-2 text-xs font-semibold leading-5 text-foreground sm:text-sm">
@@ -605,7 +601,7 @@ export default function CourseContentSection({
                             !unlockedSectionIds.has(sectionId)
                         );
                         const previewLocked = Boolean(
-                          canSelfEnroll && !moduleRecord?.isFreePreview
+                          canSelfEnroll && !canPreviewSection(sectionRecord)
                         );
                         const sectionLocked = isSectionLocked || previewLocked;
                         const sectionTracking = sectionProgressMap.get(sectionId);
@@ -637,6 +633,8 @@ export default function CourseContentSection({
                           ? "Locked"
                           : isSectionLocked
                           ? "Complete the previous lesson"
+                          : !isAssignedCourseView && launchSection
+                          ? "Preview"
                           : getSectionActionLabel(
                               launchSection,
                               sectionTracking?.lessonStatus,
@@ -649,9 +647,9 @@ export default function CourseContentSection({
                             type="button"
                             disabled={!launchSection || sectionLocked}
                             onMouseEnter={() =>
-                              onWarmLaunchSection?.(launchSection)
+                              !sectionLocked && onWarmLaunchSection?.(launchSection)
                             }
-                            onFocus={() => onWarmLaunchSection?.(launchSection)}
+                            onFocus={() => !sectionLocked && onWarmLaunchSection?.(launchSection)}
                             onClick={() => {
                               if (sectionLocked) return;
 
@@ -702,6 +700,11 @@ export default function CourseContentSection({
                                   <FileBox className="h-3 w-3" />
                                   {contentTypeLabel}
                                 </span>
+                                {sectionRecord?.isFreePreview && !hidePreviewAvailableBadge ? (
+                                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                                    Free preview
+                                  </span>
+                                ) : null}
                                 {isAssignedCourseView ? (
                                   <span
                                     className={joinClasses(

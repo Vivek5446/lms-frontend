@@ -413,6 +413,7 @@ class AuthStore {
 
   // Logout user
   logout = () => {
+    stores.courseStore.resetLearningSession();
     this.token = null;
     this.user = null;
     this.userType = null;

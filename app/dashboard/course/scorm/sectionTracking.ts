@@ -302,12 +302,18 @@ export function getCourseSectionProgress(course: any, sectionId?: string | null)
   return null;
 }
 
-export function getFirstPlayableLaunchSection(course: any) {
+export function canPreviewSection(sectionRecord: any) {
+  return sectionRecord?.isLocked !== true &&
+    (sectionRecord?.isFreePreview === true || sectionRecord?.isLocked === false);
+}
+
+export function getFirstPlayableLaunchSection(course: any, previewOnly = false) {
   const modules = Array.isArray(course?.curriculum?.modules) ? course.curriculum.modules : [];
 
   for (const moduleRecord of modules) {
     const sections = Array.isArray(moduleRecord?.sections) ? moduleRecord.sections : [];
     for (const sectionRecord of sections) {
+      if (previewOnly && !canPreviewSection(sectionRecord)) continue;
       const launchSection = buildLaunchSection(moduleRecord, sectionRecord);
       if (launchSection) {
         return launchSection;

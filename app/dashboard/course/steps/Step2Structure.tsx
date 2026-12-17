@@ -437,6 +437,20 @@ export default function Step2Structure({ value, onChange, onProgressChange }: St
                                     </button>
                                   </div>
 
+                                  <label className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-3">
+                                    <span>
+                                      <span className="block text-sm font-semibold text-foreground">Allow preview</span>
+                                      <span className="mt-1 block text-xs text-muted-foreground">
+                                        Let public visitors preview this section before enrolling in a public course.
+                                      </span>
+                                    </span>
+                                    <Switch
+                                      checked={section.isFreePreview}
+                                      onCheckedChange={(isFreePreview) => updateSection(module.id, section.id, { isFreePreview })}
+                                      aria-label={`Allow preview for section ${sectionIndex + 1}`}
+                                    />
+                                  </label>
+
                                   <div className="grid md:grid-cols-2 gap-4">
                                     <FormField label="Section Title" required>
                                       <Input
