@@ -101,11 +101,12 @@ const CoursesPage = observer(function CoursesPage() {
   const catalogSectionRef = useRef<HTMLDivElement | null>(null);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
-  const pageBg = useColorModeValue("white", "gray.900");
+  const pageBg = useColorModeValue("gray.50", "gray.900");
   const cardBg = useColorModeValue("white", "gray.800");
-  const borderColor = useColorModeValue("gray.200", "gray.700");
+  const raisedBg = useColorModeValue("gray.100", "whiteAlpha.100");
+  const borderColor = useColorModeValue("gray.200", "whiteAlpha.100");
   const mutedText = useColorModeValue("gray.600", "gray.300");
-  const softText = useColorModeValue("gray.500", "gray.400");
+  const softText = useColorModeValue("gray.600", "gray.400");
   const drawerBg = useColorModeValue("white", "gray.800");
   const heroBg = useColorModeValue(
     "linear-gradient(118deg, var(--chakra-colors-brand-50) 0%, var(--chakra-colors-white) 48%, var(--chakra-colors-brand-100) 100%)",
@@ -116,8 +117,8 @@ const CoursesPage = observer(function CoursesPage() {
     "linear(to-r, brand.200, brand.400)"
   );
   const softShadow = useColorModeValue(
-    "0 16px 45px rgba(15, 23, 42, 0.07)",
-    "0 20px 50px rgba(0, 0, 0, 0.24)"
+    "0 1px 2px rgba(0, 0, 0, 0.05)",
+    "none"
   );
   const floatingShadow = useColorModeValue(
     "0 18px 38px rgba(15, 23, 42, 0.11)",
@@ -385,16 +386,16 @@ const CoursesPage = observer(function CoursesPage() {
   const searchInputStyles = {
     bg: cardBg,
     borderColor,
-    borderRadius: "xl",
-    h: "42px",
+    borderRadius: "lg",
+    h: "40px",
     fontSize: "sm",
-    transition: "border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease",
+    transition: "border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1)",
     _hover: {
-      borderColor: "brand.300",
+      borderColor: "brand.400",
     },
     _focusVisible: {
-      borderColor: "brand.400",
-      boxShadow: `0 0 0 3px ${brand100}`,
+      borderColor: "brand.500",
+      boxShadow: "0 0 0 1px var(--chakra-colors-brand-500)",
     },
   };
 
@@ -698,26 +699,28 @@ const CoursesPage = observer(function CoursesPage() {
             <Flex justify="space-between" align="center" mb={{ base: 4, md: 5 }} gap={3}>
               <Box minW={0}>
                 <HStack spacing={2} mb={1}>
-                  <Box w="18px" h="3px" borderRadius="full" bg="brand.500" />
+                  <Box w="16px" h="2px" borderRadius="full" bg="brand.500" />
                   <Text
                     fontSize="xs"
-                    fontWeight="800"
-                    color="brand.600"
-                    textTransform="uppercase"
-                    letterSpacing="0.1em"
+                    fontWeight="500"
+                    color={softText}
+                    letterSpacing="0"
                   >
                     Your learning
                   </Text>
                 </HStack>
-                <Heading size={{ base: "md", md: "lg" }}>Continue learning</Heading>
+                <Heading size={{ base: "md", md: "lg" }} fontWeight="500" letterSpacing="-0.015em">
+                  Continue learning
+                </Heading>
               </Box>
 
               <Button
                 size="sm"
                 variant="ghost"
                 colorScheme="brand"
-                borderRadius="full"
-                rightIcon={<FiArrowRight />}
+                borderRadius="lg"
+                fontWeight="500"
+                rightIcon={<FiArrowRight size={16} />}
                 onClick={() => router.push(`/course?courseId=${featuredAssignedCourses[0].courseId}`)}
                 flexShrink={0}
               >
@@ -727,11 +730,7 @@ const CoursesPage = observer(function CoursesPage() {
 
             <SimpleGrid columns={{ base: 1, md: 2, lg: 4 }} spacing={{ base: 4, md: 5 }}>
               {featuredAssignedCourses.map((course) => (
-                <Box
-                  key={course.courseId}
-                  transition="transform 0.22s ease"
-                  _hover={{ transform: "translateY(-3px)" }}
-                >
+                <Box key={course.courseId}>
                   <CourseCard
                     course={{
                       ...course,
@@ -775,53 +774,53 @@ const CoursesPage = observer(function CoursesPage() {
           >
             <Box minW={0}>
               <HStack spacing={2} mb={1}>
-                <Box w="18px" h="3px" borderRadius="full" bg="brand.500" />
+                <Box w="16px" h="2px" borderRadius="full" bg="brand.500" />
                 <Text
                   fontSize="xs"
-                  fontWeight="900"
-                  color="brand.600"
-                  textTransform="uppercase"
-                  letterSpacing="0.12em"
+                  fontWeight="500"
+                  color={softText}
+                  letterSpacing="0"
                 >
                   Explore
                 </Text>
               </HStack>
-              <Heading fontSize={{ base: "2xl", md: "3xl" }} fontWeight="900" letterSpacing="tight">
-                Public{" "}
-                <Box as="span" bgGradient="linear(to-r, brand.500, brand.700)" bgClip="text">
-                  Learning Catalog
-                </Box>
+              <Heading fontSize={{ base: "2xl", md: "3xl" }} fontWeight="500" letterSpacing="-0.02em">
+                Public Learning Catalog
               </Heading>
-              <Text mt={1.5} color={mutedText} fontSize="sm" fontWeight="700">
-                {publicCoursesMeta.total} course{publicCoursesMeta.total === 1 ? "" : "s"} match your current view.
+              <Text
+                mt={1.5}
+                color={mutedText}
+                fontSize="sm"
+                fontWeight="400"
+                sx={{ fontVariantNumeric: "tabular-nums" }}
+              >
+                {publicCoursesMeta.total} course{publicCoursesMeta.total === 1 ? "" : "s"} match your current view
               </Text>
             </Box>
 
             <HStack
               display={{ base: "none", md: "flex" }}
               spacing={2}
-              color="brand.500"
-              cursor="pointer"
-              _hover={{ color: "brand.600" }}
-              transition="color 0.2s"
+              color={softText}
             >
-              <Icon as={FiGlobe} />
-              <Text fontSize="sm" fontWeight="800">
+              <Icon as={FiGlobe} boxSize={4} />
+              <Text fontSize="sm" fontWeight="500">
                 Browse the complete catalog
               </Text>
-              <Icon as={FiArrowRight} />
             </HStack>
           </Flex>
 
           <Flex display={{ base: "flex", lg: "none" }} gap={2.5} mb={4} align="center">
             <InputGroup flex="1" minW={0}>
-              <InputLeftElement h="42px" pointerEvents="none">
-                <Icon as={FiSearch} color={softText} />
+              <InputLeftElement h="40px" pointerEvents="none">
+                <Icon as={FiSearch} boxSize={4} color={softText} />
               </InputLeftElement>
               <Input
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder="Search courses..."
+                placeholder="Search"
+                h="40px"
+                borderRadius="lg"
                 pl={10}
                 {...searchInputStyles}
               />
@@ -829,19 +828,18 @@ const CoursesPage = observer(function CoursesPage() {
 
             <IconButton
               aria-label="Open course filters"
-              icon={<FiFilter size={18} />}
+              icon={<FiFilter size={16} />}
               onClick={onOpen}
-              h="42px"
-              w="42px"
-              borderRadius="xl"
+              h="40px"
+              w="40px"
+              borderRadius="lg"
               variant={activeFilterCount > 0 ? "solid" : "outline"}
               colorScheme="brand"
-              bg={activeFilterCount > 0 ? "brand.500" : useColorModeValue("brand.50", "whiteAlpha.100")}
-              color={activeFilterCount > 0 ? "white" : "brand.600"}
-              borderColor={activeFilterCount > 0 ? "brand.500" : useColorModeValue("brand.100", "whiteAlpha.200")}
-              _hover={{ transform: "scale(1.05)" }}
-              _active={{ transform: "scale(0.95)" }}
-              transition="all 0.2s"
+              bg={activeFilterCount > 0 ? "brand.500" : cardBg}
+              color={activeFilterCount > 0 ? "white" : mutedText}
+              borderColor={activeFilterCount > 0 ? "brand.500" : borderColor}
+              _active={{ transform: "scale(0.98)" }}
+              transition="background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 120ms cubic-bezier(0.22, 1, 0.36, 1)"
               position="relative"
             >
               {activeFilterCount > 0 && (
@@ -855,10 +853,10 @@ const CoursesPage = observer(function CoursesPage() {
                   w="18px"
                   h="18px"
                   fontSize="10px"
-                  fontWeight="900"
+                  fontWeight="600"
                   display="grid"
                   placeItems="center"
-                  boxShadow="md"
+                  sx={{ fontVariantNumeric: "tabular-nums" }}
                 >
                   {activeFilterCount}
                 </Box>
@@ -881,8 +879,9 @@ const CoursesPage = observer(function CoursesPage() {
                   h="28px"
                   variant="outline"
                   colorScheme="brand"
-                  borderRadius="full"
-                  rightIcon={<FiX />}
+                  borderRadius="lg"
+                  fontWeight="500"
+                  rightIcon={<FiX size={14} />}
                   onClick={filter.clear}
                   maxW="180px"
                 >
@@ -907,7 +906,7 @@ const CoursesPage = observer(function CoursesPage() {
               p={5}
               borderWidth="1px"
               borderColor={borderColor}
-              borderRadius="3xl"
+              borderRadius="2xl"
               bg={cardBg}
               boxShadow={softShadow}
             >
@@ -941,38 +940,28 @@ const CoursesPage = observer(function CoursesPage() {
                 gap={3}
               >
                 <HStack spacing={2.5} minW={0}>
-                  <Box
-                    w="34px"
-                    h="34px"
-                    display="grid"
-                    placeItems="center"
-                    flexShrink={0}
-                    borderRadius="xl"
-                    bg="brand.50"
-                    color="brand.700"
-                    borderWidth="1px"
-                    borderColor="brand.100"
-                  >
-                    <Icon as={FiBookOpen} />
-                  </Box>
+                  <Icon as={FiBookOpen} boxSize={4} color={softText} flexShrink={0} />
                   <Box minW={0}>
-                    <Text fontSize="sm" fontWeight="800" lineHeight="1.2">
+                    <Text fontSize="sm" fontWeight="600" lineHeight="1.2">
                       Course collection
                     </Text>
-                    <Text fontSize="xs" color={softText} noOfLines={1}>
+                    <Text fontSize="xs" color={softText} noOfLines={1} fontWeight="400">
                       Showing the best matches for your selection
                     </Text>
                   </Box>
                 </HStack>
 
                 <Badge
-                  borderRadius="full"
-                  bg="brand.50"
-                  color="brand.700"
-                  px={3}
-                  py={1.5}
+                  borderRadius="md"
+                  bg={raisedBg}
+                  color={mutedText}
+                  px={2.5}
+                  py={1}
                   textTransform="none"
+                  fontWeight="500"
+                  fontSize="xs"
                   flexShrink={0}
+                  sx={{ fontVariantNumeric: "tabular-nums" }}
                 >
                   {publicCoursesMeta.total} results
                 </Badge>
@@ -989,28 +978,28 @@ const CoursesPage = observer(function CoursesPage() {
                   textAlign="center"
                   py={{ base: 12, md: 16 }}
                   px={5}
-                  borderRadius="3xl"
+                  borderRadius="2xl"
                   bg={cardBg}
                   borderWidth="1px"
                   borderColor={borderColor}
                   boxShadow={softShadow}
                 >
                   <Box
-                    w="54px"
-                    h="54px"
+                    w="48px"
+                    h="48px"
                     mx="auto"
                     display="grid"
                     placeItems="center"
-                    borderRadius="2xl"
-                    bg="brand.50"
-                    color="brand.600"
+                    borderRadius="xl"
+                    bg={raisedBg}
+                    color={mutedText}
                   >
-                    <Icon as={FiBookOpen} boxSize={6} />
+                    <Icon as={FiBookOpen} boxSize={5} />
                   </Box>
-                  <Heading size="md" mt={4}>
+                  <Heading size="md" mt={4} fontWeight="500" letterSpacing="-0.015em">
                     No courses found
                   </Heading>
-                  <Text mt={2} color={mutedText} fontSize="sm">
+                  <Text mt={2} color={mutedText} fontSize="sm" fontWeight="400">
                     Try a different search or clear some filters to see more courses.
                   </Text>
                   <Button
@@ -1018,7 +1007,8 @@ const CoursesPage = observer(function CoursesPage() {
                     size="sm"
                     colorScheme="brand"
                     variant="outline"
-                    borderRadius="full"
+                    borderRadius="lg"
+                    fontWeight="500"
                     onClick={resetFilters}
                   >
                     Clear filters
@@ -1028,11 +1018,7 @@ const CoursesPage = observer(function CoursesPage() {
                 <>
                   <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={{ base: 4, md: 5 }}>
                     {publicCourses.map((course) => (
-                      <Box
-                        key={course._id}
-                        transition="transform 0.22s ease"
-                        _hover={{ transform: "translateY(-3px)" }}
-                      >
+                      <Box key={course._id}>
                         <CourseCard
                           course={course}
                           enrolled={enrolledCourseIds.has(String(course._id))}
@@ -1057,7 +1043,7 @@ const CoursesPage = observer(function CoursesPage() {
                   {!publicCoursesMeta.hasMore && publicCourses.length > 0 ? (
                     <HStack mt={7} justify="center" color={softText} spacing={2}>
                       <Box w="28px" h="1px" bg={borderColor} />
-                      <Text fontSize="sm">You&apos;ve reached the end of the catalog.</Text>
+                      <Text fontSize="sm" fontWeight="400">You&apos;ve reached the end of the catalog</Text>
                       <Box w="28px" h="1px" bg={borderColor} />
                     </HStack>
                   ) : null}
@@ -1072,30 +1058,25 @@ const CoursesPage = observer(function CoursesPage() {
         <DrawerOverlay backdropFilter="blur(8px)" />
         <DrawerContent borderTopRadius="none" bg={drawerBg} h="100vh">
           <DrawerHeader borderBottomWidth="1px" borderColor={borderColor} py={4} px={5}>
-            <HStack spacing={4} align="center">
+            <HStack spacing={3} align="center">
               <IconButton
                 aria-label="Back"
-                icon={<FiArrowLeft size={18} />}
+                icon={<FiArrowLeft size={16} />}
                 onClick={onClose}
-                variant="solid"
-                borderRadius="full"
-                w="38px"
-                h="38px"
-                bg={useColorModeValue("brand.50", "whiteAlpha.100")}
-                color="brand.600"
-                _hover={{ bg: useColorModeValue("brand.100", "whiteAlpha.200"), transform: "scale(1.05)" }}
-                _active={{ transform: "scale(0.95)" }}
-                border="none"
-                transition="all 0.2s"
+                variant="outline"
+                borderRadius="lg"
+                w="36px"
+                h="36px"
+                color={mutedText}
+                borderColor={borderColor}
+                _active={{ transform: "scale(0.98)" }}
+                transition="background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 120ms cubic-bezier(0.22, 1, 0.36, 1)"
               />
               <Box>
-                <Text fontSize="lg" fontWeight="900" letterSpacing="tight" lineHeight="1.2">
-                  <Box as="span" color={useColorModeValue("gray.800", "white")}>FILTER </Box>
-                  <Box as="span" bgGradient={useColorModeValue("linear(to-r, brand.500, brand.700)", "linear(to-r, brand.300, brand.500)")} bgClip="text">
-                    COURSES
-                  </Box>
+                <Text fontSize="md" fontWeight="600" letterSpacing="0" lineHeight="1.2">
+                  Filter courses
                 </Text>
-                <Text fontSize="9px" color={softText} fontWeight="700" letterSpacing="0.2em" mt={0.5} textTransform="uppercase">
+                <Text fontSize="xs" color={softText} fontWeight="400" letterSpacing="0" mt={0.5}>
                   Refine learning catalog
                 </Text>
               </Box>
@@ -1138,16 +1119,14 @@ const CoursesPage = observer(function CoursesPage() {
           >
             <Button
               w="full"
-              h="52px"
+              h="44px"
               colorScheme="brand"
-              bgGradient="linear(to-r, brand.500, brand.600)"
-              borderRadius="xl"
-              fontWeight="900"
+              borderRadius="lg"
+              fontWeight="500"
               fontSize="sm"
-              letterSpacing="0.05em"
               onClick={onClose}
-              _hover={{ bgGradient: "linear(to-r, brand.600, brand.700)" }}
-              transition="all 0.2s"
+              transition="background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 120ms cubic-bezier(0.22, 1, 0.36, 1)"
+              _active={{ transform: "scale(0.98)" }}
             >
               Show matching courses
             </Button>
