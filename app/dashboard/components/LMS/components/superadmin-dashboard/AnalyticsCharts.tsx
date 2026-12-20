@@ -83,16 +83,16 @@ function ChartCard({
       bg={bg}
       borderWidth="1px"
       borderColor={borderColor}
-      borderRadius="2xl"
-      p={{ base: 4, md: 6 }}
+      borderRadius={{ base: "xl", md: "2xl" }}
+      p={{ base: 3, md: 6 }}
       boxShadow="sm"
       minW={0}
       transition="all 0.2s"
       _hover={{ boxShadow: "md" }}
     >
-      <Flex justify="space-between" align="center" gap={3} mb={6}>
-        <Box>
-          <Heading size="sm" fontWeight="900" letterSpacing="tight" textTransform="uppercase">
+      <Flex justify="space-between" align="flex-start" gap={2} mb={{ base: 3, md: 5 }}>
+        <Box minW={0} flex={1}>
+          <Heading fontSize={{ base: "xs", md: "sm" }} fontWeight="900" letterSpacing="tight" textTransform="uppercase">
             <Box as="span" color={useColorModeValue("gray.900", "white")}>{firstWord} </Box>
             {restTitle && (
               <Box as="span" bgGradient={useColorModeValue("linear(to-r, purple.500, purple.700)", "linear(to-r, purple.300, purple.500)")} bgClip="text">

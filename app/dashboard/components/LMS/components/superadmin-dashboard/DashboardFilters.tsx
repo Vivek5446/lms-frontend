@@ -1,29 +1,23 @@
 "use client";
 
 import {
+  Badge,
   Box,
   Button,
   Drawer,
   DrawerBody,
-  DrawerCloseButton,
   DrawerContent,
-  DrawerFooter,
-  DrawerHeader,
   DrawerOverlay,
-  FormControl,
-  FormLabel,
   Grid,
   HStack,
-  Icon,
-  Input,
-  Select,
+  IconButton,
   Text,
+  useBreakpointValue,
   useColorModeValue,
   useDisclosure,
-  IconButton,
 } from "@chakra-ui/react";
+import { ArrowLeft, Filter, RotateCcw } from "lucide-react";
 import CustomInput from "../../../../../component/config/component/customInput/CustomInput";
-import { Filter, RotateCcw, SlidersHorizontal, ArrowLeft } from "lucide-react";
 import {
   DashboardFiltersValue,
   FilterOption,
@@ -47,7 +41,7 @@ function FilterField({
       type="select"
       name={label}
       label={label}
-      value={value ? options.find(o => o.value === value) || null : null}
+      value={value ? options.find((o) => o.value === value) || null : null}
       onChange={(selected: any) => onChange(selected ? selected.value : "")}
       options={options}
       placeholder={placeholder}
@@ -78,11 +72,6 @@ type DashboardFiltersProps = {
   onReset: () => void;
 };
 
-const filterFields = [
-  { key: "from", label: "From", type: "date" },
-  { key: "to", label: "To", type: "date" },
-] as const;
-
 export function DashboardFilters({
   value,
   companies,
@@ -94,9 +83,27 @@ export function DashboardFilters({
   onReset,
 }: DashboardFiltersProps) {
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const drawerPlacement = useBreakpointValue<"bottom" | "right">({
+    base: "bottom",
+    md: "right",
+  }) ?? "bottom";
+  const drawerSize = useBreakpointValue({
+    base: "full",
+    md: "md",
+  }) ?? "full";
+
   const bg = useColorModeValue("white", "gray.800");
   const borderColor = useColorModeValue("gray.200", "gray.700");
-  const muted = useColorModeValue("gray.600", "gray.400");
+  const headingColor = useColorModeValue("gray.900", "white");
+  const mutedColor = useColorModeValue("gray.600", "gray.400");
+  const triggerBg = useColorModeValue("white", "gray.750");
+  const triggerHoverBg = useColorModeValue("purple.50", "whiteAlpha.100");
+  const closeBtnBg = useColorModeValue("gray.100", "gray.750");
+  const closeBtnColor = useColorModeValue("gray.700", "gray.200");
+  const closeBtnBorder = useColorModeValue("gray.200", "gray.600");
+  const closeBtnHoverBg = useColorModeValue("gray.200", "gray.700");
+
+  const activeCount = Object.values(value).filter(Boolean).length;
 
   const setField = (key: keyof DashboardFiltersValue, fieldValue: string) => {
     onChange({ ...value, [key]: fieldValue });
@@ -104,8 +111,14 @@ export function DashboardFilters({
 
   const fields = (
     <Grid
-      templateColumns={{ base: "1fr", md: "repeat(2, minmax(0, 1fr))", xl: "repeat(4, minmax(0, 1fr))" }}
-      gap={4}
+      templateColumns={{ base: "1fr", sm: "repeat(2, minmax(0, 1fr))" }}
+      gap={3}
+      sx={{
+        "& label": {
+          fontSize: "12px",
+          fontWeight: "700",
+        },
+      }}
     >
       <CustomInput
         type="date"
@@ -163,21 +176,28 @@ export function DashboardFilters({
 
   const actions = (
     <HStack w="100%" spacing={3} justify={{ base: "space-between", md: "flex-end" }}>
-      <Button flex={{ base: 1, md: "none" }} variant="outline" size={{ base: "lg", md: "md" }} borderRadius="xl" onClick={onReset} leftIcon={<RotateCcw size={18} />}>
+      <Button
+        flex={{ base: 1, md: "none" }}
+        variant="outline"
+        size="md"
+        borderRadius="xl"
+        onClick={onReset}
+        isDisabled={!activeCount || isLoading}
+        leftIcon={<RotateCcw size={16} />}
+      >
         Reset
       </Button>
       <Button
         flex={{ base: 1, md: "none" }}
         colorScheme="purple"
-        size={{ base: "lg", md: "md" }}
+        size="md"
         borderRadius="xl"
         isLoading={isLoading}
         onClick={() => {
           onApply();
           onClose();
         }}
-        boxShadow="0 4px 14px 0 rgba(98, 105, 255, 0.39)"
-        _hover={{ transform: "translateY(-1px)", boxShadow: "0 6px 20px rgba(98, 105, 255, 0.23)" }}
+        boxShadow="0 4px 14px 0 rgba(98, 105, 255, 0.32)"
       >
         Apply filters
       </Button>
@@ -186,43 +206,49 @@ export function DashboardFilters({
 
   return (
     <>
-      <Box
-        bg={bg}
-        borderWidth="1px"
-        borderColor={borderColor}
-        borderRadius="2xl"
-        p={4}
-        boxShadow="sm"
+      <Button
+        size="sm"
+        h={{ base: "32px", md: "36px" }}
+        px={{ base: 2.5, md: 3.5 }}
+        variant="outline"
+        borderRadius="full"
+        bg={triggerBg}
+        borderColor={activeCount > 0 ? "purple.400" : borderColor}
+        color={activeCount > 0 ? "purple.600" : headingColor}
+        _hover={{ bg: triggerHoverBg }}
+        leftIcon={<Filter size={14} />}
+        onClick={onOpen}
+        fontSize="xs"
+        fontWeight="700"
+        flexShrink={0}
       >
-        <HStack justify="space-between">
-          <HStack spacing={2}>
-            <Icon as={SlidersHorizontal} color="purple.500" boxSize={4} />
-            <Text fontSize="sm" fontWeight="semibold">
-              Analytics filters
-            </Text>
-          </HStack>
-          <Button
-            display={{ base: "inline-flex", xl: "none" }}
-            size="sm"
-            variant="outline"
-            leftIcon={<Filter size={15} />}
-            onClick={onOpen}
+        Filters
+        {activeCount > 0 && (
+          <Badge
+            ml={1.5}
+            colorScheme="purple"
+            variant="solid"
+            borderRadius="full"
+            fontSize="10px"
+            px={1.5}
           >
-            Filters
-          </Button>
-        </HStack>
+            {activeCount}
+          </Badge>
+        )}
+      </Button>
 
-        <Box display={{ base: "none", xl: "block" }} mt={3}>
-          {fields}
-          <HStack justify="flex-end" mt={3}>
-            {actions}
-          </HStack>
-        </Box>
-      </Box>
-
-      <Drawer isOpen={isOpen} placement="bottom" onClose={onClose} size="full">
+      <Drawer
+        isOpen={isOpen}
+        placement={drawerPlacement}
+        onClose={onClose}
+        size={drawerSize}
+      >
         <DrawerOverlay bg="blackAlpha.600" backdropFilter="blur(4px)" />
-        <DrawerContent borderTopRadius="none" h="100vh" position="relative" bg={bg}>
+        <DrawerContent
+          borderTopRadius={{ base: "2xl", md: "none" }}
+          maxH={{ base: "90vh", md: "100vh" }}
+          bg={bg}
+        >
           <Box
             position="sticky"
             top={0}
@@ -230,60 +256,49 @@ export function DashboardFilters({
             bg={bg}
             borderBottomWidth="1px"
             borderColor={borderColor}
-            px={{ base: 5, md: 8 }}
-            pt={{ base: 6, md: 10 }}
-            pb={{ base: 4, md: 6 }}
+            px={{ base: 4, md: 6 }}
+            py={{ base: 3.5, md: 5 }}
           >
-            <HStack spacing={4} align="center">
+            <HStack spacing={3} align="center">
               <IconButton
                 aria-label="Close"
-                icon={<ArrowLeft size={17} />}
+                icon={<ArrowLeft size={16} />}
                 onClick={onClose}
                 variant="solid"
                 borderRadius="full"
-                w={{ base: "36px", md: "42px" }} h={{ base: "36px", md: "42px" }}
-                bg={useColorModeValue("gray.100", "gray.750")}
-                color={useColorModeValue("gray.700", "gray.200")}
+                w="34px"
+                h="34px"
+                bg={closeBtnBg}
+                color={closeBtnColor}
                 border="1px solid"
-                borderColor={useColorModeValue("gray.200", "gray.600")}
-                boxShadow="sm"
-                _hover={{ bg: useColorModeValue("gray.200", "gray.700"), transform: "scale(1.05)" }}
-                _active={{ transform: "scale(0.95)" }}
-                transition="all 0.2s"
+                borderColor={closeBtnBorder}
+                _hover={{ bg: closeBtnHoverBg }}
                 flexShrink={0}
               />
               <Box>
-                <Text fontSize={{ base: "xl", md: "2xl" }} fontWeight="900" letterSpacing="tight" lineHeight="1.2">
-                  <Box as="span" color={useColorModeValue("gray.900", "white")}>DASHBOARD </Box>
-                  <Box as="span" bgGradient={useColorModeValue("linear(to-r, purple.500, purple.700)", "linear(to-r, purple.300, purple.500)")} bgClip="text">
-                    FILTERS
-                  </Box>
+                <Text fontSize={{ base: "md", md: "lg" }} fontWeight="800" color={headingColor}>
+                  Filters
                 </Text>
-                <Text fontSize="10px" color={useColorModeValue("gray.600", "gray.400")} fontWeight="700" letterSpacing="0.2em" mt={0.5}>
-                  REFINE YOUR DATA
+                <Text fontSize="xs" color={mutedColor} fontWeight="500">
+                  Refine dashboard data
                 </Text>
               </Box>
             </HStack>
           </Box>
-          <DrawerBody pb="130px" px={{ base: 5, md: 8 }} pt={{ base: 6, md: 8 }}>
+          <DrawerBody px={{ base: 4, md: 6 }} py={{ base: 4, md: 5 }} overflowY="auto">
             {fields}
           </DrawerBody>
           <Box
-            position="absolute"
+            position="sticky"
             bottom={0}
-            left={0}
-            right={0}
-            bg={useColorModeValue(
-              "linear-gradient(to top, #ffffff 70%, transparent)",
-              "linear-gradient(to top, #1a202c 70%, transparent)"
-            )}
-            px={5}
-            pb={{ base: "64px", md: 6 }}
-            pt={8}
+            zIndex={10}
+            bg={bg}
+            borderTopWidth="1px"
+            borderColor={borderColor}
+            px={{ base: 4, md: 6 }}
+            py={{ base: 3, md: 4 }}
           >
-            <Box maxW={{ base: "100%", md: "600px", lg: "680px" }} mx="auto">
-              {actions}
-            </Box>
+            {actions}
           </Box>
         </DrawerContent>
       </Drawer>

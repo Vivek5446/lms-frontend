@@ -179,7 +179,7 @@ export function DailyRegistrationChart({
       borderWidth="1px"
       borderColor={borderColor}
       borderRadius={{ base: "xl", md: "2xl" }}
-      p={{ base: 4, md: 6 }}
+      p={{ base: 3, md: 6 }}
       boxShadow={useColorModeValue(
         "0 4px 20px rgba(99, 102, 241, 0.05)",
         "0 4px 20px rgba(0, 0, 0, 0.2)"
@@ -193,40 +193,39 @@ export function DailyRegistrationChart({
         ),
       }}
     >
-      <Stack spacing={5}>
+      <Stack spacing={{ base: 3, md: 5 }}>
         {/* Header Row */}
         <Flex
           direction={{ base: "column", md: "row" }}
           justify="space-between"
           align={{ base: "stretch", md: "center" }}
-          gap={4}
+          gap={{ base: 2.5, md: 4 }}
         >
-          <HStack spacing={3.5} align="center">
+          <HStack spacing={{ base: 2.5, md: 3.5 }} align="center">
             <Flex
-              w="42px"
-              h="42px"
+              w={{ base: "34px", md: "42px" }}
+              h={{ base: "34px", md: "42px" }}
               align="center"
               justify="center"
-              borderRadius="xl"
+              borderRadius={{ base: "lg", md: "xl" }}
               bg={themeColor}
-              // bgGradient={`linear(to-br, ${themeColor})`}
               color="white"
               boxShadow={`0 4px 12px ${themeColor}44`}
               flexShrink={0}
             >
-              <Icon as={FiBookOpen} boxSize={5} />
+              <Icon as={FiBookOpen} boxSize={{ base: 4, md: 5 }} />
             </Flex>
 
             <Box minW={0}>
-              <HStack spacing={2} align="center">
-                <Heading fontSize={{ base: "md", md: "lg" }} color={titleColor}>
+              <HStack spacing={2} align="center" flexWrap="wrap">
+                <Heading fontSize={{ base: "sm", md: "lg" }} color={titleColor}>
                   Daily Course Enrollments
                 </Heading>
                 <Badge
                   colorScheme="purple"
                   variant="subtle"
                   borderRadius="full"
-                  px={2.5}
+                  px={2}
                   fontSize="10px"
                   fontWeight="700"
                   letterSpacing="0.03em"
@@ -234,7 +233,7 @@ export function DailyRegistrationChart({
                   DAILY TREND
                 </Badge>
               </HStack>
-              <Text fontSize="xs" color={subtitleColor} mt={0.5}>
+              <Text fontSize={{ base: "11px", md: "xs" }} color={subtitleColor} mt={0.5} noOfLines={{ base: 1, md: 2 }}>
                 {role === "admin"
                   ? "Track daily learner course purchases and enrollments across company courses."
                   : "Track daily course enrollments within your department."}
@@ -245,12 +244,12 @@ export function DailyRegistrationChart({
 
         {/* Chart Canvas area */}
         {hasData ? (
-          <Box h={{ base: "230px", md: "270px" }} w="100%">
+          <Box h={{ base: "190px", md: "270px" }} w="100%">
             <Bar data={chartData} options={chartOptions as any} />
           </Box>
         ) : (
           <Box
-            h={{ base: "180px", md: "240px" }}
+            h={{ base: "145px", md: "240px" }}
             display="flex"
             flexDirection="column"
             alignItems="center"

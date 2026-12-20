@@ -54,16 +54,16 @@ function Panel({
       bg={bg}
       borderWidth="1px"
       borderColor={borderColor}
-      borderRadius="2xl"
-      p={{ base: 4, md: 6 }}
+      borderRadius={{ base: "xl", md: "2xl" }}
+      p={{ base: 3, md: 6 }}
       boxShadow="sm"
       minW={0}
       transition="all 0.2s"
       _hover={{ boxShadow: "md" }}
     >
-      <Flex justify="space-between" align="center" gap={3} mb={6}>
-        <Box>
-          <Heading size="sm" fontWeight="900" letterSpacing="tight" textTransform="uppercase">
+      <Flex justify="space-between" align="flex-start" gap={2} mb={{ base: 3, md: 5 }}>
+        <Box minW={0} flex={1}>
+          <Heading fontSize={{ base: "xs", md: "sm" }} fontWeight="900" letterSpacing="tight" textTransform="uppercase">
             <Box as="span" color={useColorModeValue("gray.900", "white")}>{firstWord} </Box>
             {restTitle && (
               <Box as="span" bgGradient={useColorModeValue("linear(to-r, purple.500, purple.700)", "linear(to-r, purple.300, purple.500)")} bgClip="text">
@@ -71,22 +71,22 @@ function Panel({
               </Box>
             )}
           </Heading>
-          <Text fontSize="10px" fontWeight="700" color="gray.500" mt={0.5} letterSpacing="wider" textTransform="uppercase">
+          <Text fontSize="10px" fontWeight="600" color="gray.500" mt={0.5} letterSpacing={{ base: "0.02em", md: "wider" }} textTransform="uppercase" lineHeight="1.35">
             {subtitle}
           </Text>
         </Box>
-        <HStack>
-          {href ? <Button as={Link} href={href} size="xs" variant="ghost" colorScheme="purple">View details</Button> : null}
+        <HStack spacing={1.5} flexShrink={0}>
+          {href ? <Button as={Link} href={href} size="xs" px={2} variant="ghost" colorScheme="purple">View details</Button> : null}
           <Flex
             align="center"
             justify="center"
-            boxSize="38px"
-            borderRadius="xl"
+            boxSize={{ base: "28px", md: "38px" }}
+            borderRadius={{ base: "lg", md: "xl" }}
             bg={useColorModeValue("purple.50", "purple.900")}
             color={useColorModeValue("purple.600", "purple.300")}
             flexShrink={0}
           >
-            <Icon as={icon} boxSize={5} />
+            <Icon as={icon} boxSize={{ base: 3.5, md: 5 }} />
           </Flex>
         </HStack>
       </Flex>
@@ -121,7 +121,7 @@ export function DashboardInsights({ highlights }: DashboardInsightsProps) {
   const coursesNeedingAttention = highlights.coursesNeedingAttention || [];
 
   return (
-    <Grid templateColumns={{ base: "1fr", xl: "repeat(2, minmax(0, 1fr))" }} gap={4}>
+    <Grid templateColumns={{ base: "1fr", xl: "repeat(2, minmax(0, 1fr))" }} gap={{ base: 2.5, md: 4 }}>
       <Panel title="Recent portal activity" subtitle="Latest companies, users, courses, batches, and certificates" icon={Clock3}>
         <Stack spacing={2}>
           {activity.length ? (
@@ -309,14 +309,14 @@ export function DashboardInsights({ highlights }: DashboardInsightsProps) {
       </Panel>
 
       <Panel title="Company performance" subtitle="Highest and lowest completion rates with real enrollments" icon={Building2} href="/dashboard/admins">
-        <Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap={4}>
+        <Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap={{ base: 2.5, md: 4 }}>
           <Box>
             <Text fontSize="xs" fontWeight="bold" color="gray.500" textTransform="uppercase" mb={2}>Performing well</Text>
             <Stack spacing={2}>
               {topPerformingCompanies.slice(0, 4).map((company) => (
-                <Flex key={company.companyId} justify="space-between" gap={3} p={3} bg={surface} borderRadius="xl">
+                <Flex key={company.companyId} justify="space-between" align="center" gap={2} p={{ base: 2.5, md: 3 }} bg={surface} borderRadius="xl">
                   <Box minW={0}><Text fontSize="sm" fontWeight="700" noOfLines={1}>{company.name}</Text><Text fontSize="xs" color="gray.500">{company.enrollments} enrollments</Text></Box>
-                  <Badge colorScheme="green" borderRadius="full">{company.completionRate ?? 0}%</Badge>
+                  <Badge colorScheme="green" borderRadius="full" flexShrink={0}>{company.completionRate ?? 0}%</Badge>
                 </Flex>
               ))}
             </Stack>
@@ -325,9 +325,9 @@ export function DashboardInsights({ highlights }: DashboardInsightsProps) {
             <Text fontSize="xs" fontWeight="bold" color="gray.500" textTransform="uppercase" mb={2}>Needs attention</Text>
             <Stack spacing={2}>
               {companiesNeedingAttention.slice(0, 4).map((company) => (
-                <Flex key={company.companyId} justify="space-between" gap={3} p={3} bg={surface} borderRadius="xl">
+                <Flex key={company.companyId} justify="space-between" align="center" gap={2} p={{ base: 2.5, md: 3 }} bg={surface} borderRadius="xl">
                   <Box minW={0}><Text fontSize="sm" fontWeight="700" noOfLines={1}>{company.name}</Text><Text fontSize="xs" color="gray.500">{company.averageProgress ?? 0}% avg progress</Text></Box>
-                  <Badge colorScheme="orange" borderRadius="full">{company.completionRate ?? 0}%</Badge>
+                  <Badge colorScheme="orange" borderRadius="full" flexShrink={0}>{company.completionRate ?? 0}%</Badge>
                 </Flex>
               ))}
             </Stack>

@@ -128,8 +128,9 @@ const HeaderContainer = styled.div<{
   $backgroundColor: string;
   $isMobile: boolean;
 }>`
-  z-index: 99;
-  height: ${headerHeight};
+  z-index: 950;
+  min-height: ${headerHeight};
+  height: auto;
   position: fixed;
   top: 0;
   right: 0;
@@ -144,7 +145,13 @@ const ContentContainer = styled.div<{ $isMobile: boolean }>`
   width: ${({ $isMobile }) =>
     $isMobile ? '100vw' : `calc(100vw - ${mediumSidebarWidth})`};
   overflow-x: hidden;
-  height: calc(100vh - ${headerHeight});
+  height: ${({ $isMobile }) =>
+    $isMobile
+      ? `calc(100vh - ${headerHeight} - var(--safe-area-top, env(safe-area-inset-top, 0px)))`
+      : `calc(100vh - ${headerHeight})`};
   transition: all 0.3s ease-in-out;
-  margin-top: ${headerHeight};
+  margin-top: ${({ $isMobile }) =>
+    $isMobile
+      ? `calc(${headerHeight} + var(--safe-area-top, env(safe-area-inset-top, 0px)))`
+      : headerHeight};
 `;

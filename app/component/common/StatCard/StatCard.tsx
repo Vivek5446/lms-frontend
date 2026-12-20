@@ -73,8 +73,8 @@ export default function StatCard({
       borderWidth="1px"
       borderColor={borderColor}
       borderRadius={{ base: "xl", md: "2xl" }}
-      px={{ base: 4, md: 5 }}
-      py={{ base: 4, md: 4 }}
+      px={{ base: 3, md: 5 }}
+      py={{ base: 2.5, md: 4 }}
       boxShadow={useColorModeValue(
         "0 2px 10px rgba(15, 23, 42, 0.05)",
         "0 2px 10px rgba(0, 0, 0, 0.18)"
@@ -114,10 +114,10 @@ export default function StatCard({
       _after={{
         content: '""',
         position: "absolute",
-        top: "-40px",
-        right: "-40px",
-        w: "100px",
-        h: "100px",
+        top: "-36px",
+        right: "-36px",
+        w: { base: "64px", md: "100px" },
+        h: { base: "64px", md: "100px" },
         borderRadius: "full",
         bg: iconBg,
         opacity: useColorModeValue(0.6, 0.16),
@@ -129,12 +129,12 @@ export default function StatCard({
         zIndex={1}
         align="flex-start"
         justify="space-between"
-        gap={4}
+        gap={{ base: 2, md: 4 }}
       >
         <Stat minW={0}>
           <StatLabel
             color={labelColor}
-            fontSize={{ base: "11px", md: "xs" }}
+            fontSize={{ base: "10px", md: "xs" }}
             fontWeight="700"
             letterSpacing="0.04em"
             textTransform="uppercase"
@@ -144,12 +144,12 @@ export default function StatCard({
           </StatLabel>
 
           <StatNumber
-            mt={2}
+            mt={{ base: 1, md: 2 }}
             color={valueColor}
-            fontSize={{ base: "2xl", md: "3xl" }}
+            fontSize={{ base: "xl", md: "3xl" }}
             fontWeight="800"
             letterSpacing="-0.04em"
-            lineHeight="1"
+            lineHeight="1.05"
           >
             {typeof value === "number"
               ? value.toLocaleString()
@@ -158,19 +158,19 @@ export default function StatCard({
 
           {helper && (
             <Flex
-              mt={3}
+              mt={{ base: 1.5, md: 3 }}
               display="inline-flex"
               align="center"
               maxW="100%"
-              px={2.5}
-              py={1}
+              px={{ base: 2, md: 2.5 }}
+              py={{ base: 0.5, md: 1 }}
               bg={helperBg}
               borderRadius="full"
             >
               <Box
                 w="5px"
                 h="5px"
-                mr={2}
+                mr={1.5}
                 flexShrink={0}
                 borderRadius="full"
                 bg={accentColor}
@@ -178,7 +178,7 @@ export default function StatCard({
 
               <Text
                 color={helperColor}
-                fontSize="11px"
+                fontSize={{ base: "10px", md: "11px" }}
                 fontWeight="500"
                 noOfLines={1}
               >
@@ -191,10 +191,10 @@ export default function StatCard({
         <Flex
           align="center"
           justify="center"
-          w={{ base: "40px", md: "44px" }}
-          h={{ base: "40px", md: "44px" }}
+          w={{ base: "30px", md: "44px" }}
+          h={{ base: "30px", md: "44px" }}
           flexShrink={0}
-          borderRadius="xl"
+          borderRadius={{ base: "lg", md: "xl" }}
           bg={iconBg}
           color={iconColor}
           borderWidth="1px"
@@ -209,7 +209,7 @@ export default function StatCard({
         >
           <Icon
             as={icon}
-            boxSize={{ base: 4, md: 5 }}
+            boxSize={{ base: 3.5, md: 5 }}
           />
         </Flex>
       </Flex>

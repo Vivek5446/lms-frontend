@@ -24,11 +24,12 @@ const HeaderLayout = observer(() => {
       direction="row"
       alignItems="center"
       justifyContent="space-between"
-      minH={{ base: "64px", md: headerHeight }}
-      h={{ base: "64px", md: headerHeight }}
-      px={{ base: 4, md: 5, xl: 8 }}
-      py={{ base: 2, md: 3 }}
-      gap={{ base: 3, md: 4 }}
+      minH={{ base: "56px", md: headerHeight }}
+      h={{ base: "auto", md: headerHeight }}
+      px={{ base: 3, md: 5, xl: 8 }}
+      pt={{ base: "calc(var(--safe-area-top, env(safe-area-inset-top, 0px)) + 8px)", md: 3 }}
+      pb={{ base: 2, md: 3 }}
+      gap={{ base: 2, md: 4 }}
       bg={isDark
         ? "#111827"
         : "#ffffff"

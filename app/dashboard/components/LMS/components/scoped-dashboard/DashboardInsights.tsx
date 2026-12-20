@@ -58,14 +58,14 @@ function Panel({
       borderWidth="1px"
       borderColor={borderColor}
       borderRadius="xl"
-      p={{ base: 4, md: 5 }}
+      p={{ base: 3, md: 5 }}
       boxShadow="sm"
       minW={0}
     >
-      <Flex mb={4} justify="space-between" align="center" gap={3}>
-        <HStack>
+      <Flex mb={{ base: 2.5, md: 4 }} justify="space-between" align="center" gap={2}>
+        <HStack spacing={2}>
           <Box color={primaryThemeColor}>{icon}</Box>
-          <Heading size="sm">{title}</Heading>
+          <Heading size={{ base: "xs", md: "sm" }}>{title}</Heading>
         </HStack>
         {href ? (
           <Button as={Link} href={href} size="xs" variant="ghost" color={primaryThemeColor}>
@@ -80,8 +80,8 @@ function Panel({
 
 function EmptyState({ children }: { children: React.ReactNode }) {
   return (
-    <Box py={8} textAlign="center">
-      <Text fontSize="sm" color="gray.500">
+    <Box py={{ base: 5, md: 8 }} textAlign="center">
+      <Text fontSize={{ base: "xs", md: "sm" }} color="gray.500">
         {children}
       </Text>
     </Box>
@@ -108,7 +108,7 @@ export function DashboardInsights({
   const recentlyActiveLearners = highlights?.recentlyActiveLearners || [];
 
   return (
-    <Stack spacing={4}>
+    <Stack spacing={{ base: 2.5, md: 4 }}>
       <Panel title="Learner progress" icon={<FiUsers />} href="/dashboard/learner-progress" primaryThemeColor={primaryThemeColor}>
         {learnerProgress.length ? (
           <TableContainer>
@@ -142,7 +142,7 @@ export function DashboardInsights({
                     <Td display={{ base: "none", md: "table-cell" }}>
                       <Text fontSize="sm">{learner.department}</Text>
                     </Td>
-                    <Td minW="130px">
+                    <Td minW={{ base: "90px", md: "130px" }} pr={0}>
                       <HStack>
                         <Progress
                           value={learner.progress || 0}

@@ -59,28 +59,28 @@ function ChartCard({
       borderWidth="1px"
       borderColor={borderColor}
       borderRadius="xl"
-      p={{ base: 4, md: 5 }}
+      p={{ base: 3, md: 5 }}
       boxShadow="sm"
       minW={0}
     >
-      <HStack align="flex-start" mb={4}>
-        <Box color={themeColor} pt={1}>
-          <FiBarChart2 size={16} />
+      <HStack align="flex-start" mb={{ base: 2.5, md: 4 }}>
+        <Box color={themeColor} pt={0.5}>
+          <FiBarChart2 size={15} />
         </Box>
         <Box minW={0}>
-          <Heading size="sm">{title}</Heading>
-          <Text mt={1} fontSize="xs" color="gray.500" noOfLines={1}>
+          <Heading size={{ base: "xs", md: "sm" }}>{title}</Heading>
+          <Text mt={0.5} fontSize={{ base: "11px", md: "xs" }} color="gray.500" noOfLines={1}>
             {subtitle}
           </Text>
         </Box>
       </HStack>
       {entries.some((entry) => entry.value > 0) ? (
-        <Box h={{ base: "220px", md: "245px" }} minW={0}>
+        <Box h={{ base: "185px", md: "245px" }} minW={0}>
           {children}
         </Box>
       ) : (
         <Box
-          h={{ base: "180px", md: "245px" }}
+          h={{ base: "140px", md: "245px" }}
           display="grid"
           placeItems="center"
           borderRadius="lg"
@@ -153,7 +153,7 @@ export function DashboardCharts({
   };
 
   return (
-    <Grid templateColumns={{ base: "1fr", xl: "repeat(2, minmax(0, 1fr))" }} gap={4}>
+    <Grid templateColumns={{ base: "1fr", xl: "repeat(2, minmax(0, 1fr))" }} gap={{ base: 2.5, md: 4 }}>
       <ChartCard
         title="Course completion"
         subtitle="Completed, in-progress, and not-started enrollments"
