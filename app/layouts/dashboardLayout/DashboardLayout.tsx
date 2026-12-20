@@ -12,6 +12,7 @@ import HeaderLayout from './HeaderLayout/HeaderLayout';
 import { contentLargeBodyPadding, contentSmallBodyPadding, headerHeight, mediumSidebarWidth } from '../../component/config/utils/variable';
 import ThemeChangeContainer from '../../component/common/ThemeChangeContainer/ThemeChangeContainer';
 import PageLoader from '../../component/common/Loader/PageLoader';
+import DashboardBottomNav from './MobileBottomNav/DashboardBottomNav';
 
 
 const DashboardLayout = observer(({ children }: { children: React.ReactNode }) => {
@@ -100,6 +101,7 @@ const DashboardLayout = observer(({ children }: { children: React.ReactNode }) =
         </Container>
       </MainContainer>
       <ThemeChangeContainer />
+      <DashboardBottomNav />
     </Box>
   ) : (
     <PageLoader loading={true}>
@@ -142,6 +144,10 @@ const HeaderContainer = styled.div<{
 const ContentContainer = styled.div<{ $isMobile: boolean }>`
   padding: ${({ $isMobile }) =>
     $isMobile ? `${contentSmallBodyPadding}` : `${contentLargeBodyPadding}`};
+  padding-bottom: ${({ $isMobile }) =>
+    $isMobile
+      ? 'calc(76px + var(--safe-area-bottom, env(safe-area-inset-bottom, 0px)))'
+      : `${contentLargeBodyPadding}`};
   width: ${({ $isMobile }) =>
     $isMobile ? '100vw' : `calc(100vw - ${mediumSidebarWidth})`};
   overflow-x: hidden;
