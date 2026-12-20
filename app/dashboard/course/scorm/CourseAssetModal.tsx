@@ -2,7 +2,14 @@ import { motion } from "framer-motion";
 import { Download, ExternalLink, FileText, RotateCcw, Video, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import PdfDocumentViewer from "./PdfDocumentViewer";
 import { LaunchContentKind, useProtectedCourseAssetUrl } from "./sectionTracking";
+
+function isPdfAssetUrl(url: string, title: string) {
+  const normalizedUrl = String(url || "").trim();
+  const normalizedTitle = String(title || "").trim();
+  return /\.pdf(\?|#|$)/i.test(normalizedUrl) || /\.pdf$/i.test(normalizedTitle);
+}
 
 const VIDEO_PROGRESS_SYNC_INTERVAL_MS = 30000;
 
@@ -64,11 +71,31 @@ export default function CourseAssetModal({
   });
   const [showStartOver, setShowStartOver] = useState(initialProgress >= 100);
   const [isPortalMounted, setIsPortalMounted] = useState(false);
+  const [isCompactViewport, setIsCompactViewport] = useState(false);
+  const [pdfFallbackToIframe, setPdfFallbackToIframe] = useState(false);
   const isInline = displayMode === "inline";
 
   useEffect(() => {
     setIsPortalMounted(true);
+
+    const widthQuery = window.matchMedia("(max-width: 1023px)");
+    const pointerQuery = window.matchMedia("(pointer: coarse)");
+    const updateViewport = () => {
+      setIsCompactViewport(widthQuery.matches || pointerQuery.matches);
+    };
+
+    updateViewport();
+    widthQuery.addEventListener("change", updateViewport);
+    pointerQuery.addEventListener("change", updateViewport);
+    return () => {
+      widthQuery.removeEventListener("change", updateViewport);
+      pointerQuery.removeEventListener("change", updateViewport);
+    };
   }, []);
+
+  useEffect(() => {
+    setPdfFallbackToIframe(false);
+  }, [protectedAssetUrl]);
 
   useEffect(() => {
     if (isInline) return;
@@ -365,6 +392,19 @@ export default function CourseAssetModal({
     }
 
     if (assetKind === "document") {
+      const isPdfDocument =
+        isPdfAssetUrl(assetUrl, title) || isPdfAssetUrl(protectedAssetUrl, title);
+
+      if (isCompactViewport && isPdfDocument && !pdfFallbackToIframe) {
+        return (
+          <PdfDocumentViewer
+            url={protectedAssetUrl}
+            title={title}
+            onErrorFallback={() => setPdfFallbackToIframe(true)}
+          />
+        );
+      }
+
       return (
         <iframe
           src={protectedAssetUrl}

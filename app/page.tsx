@@ -14,7 +14,7 @@ const RootPage = observer(() => {
   if (!sessionReady) {
     return (
       <Center minH="55vh">
-        <Spinner size="lg" color="purple.500" />
+        <Spinner size="lg" color="brand.500" />
       </Center>
     );
   }
