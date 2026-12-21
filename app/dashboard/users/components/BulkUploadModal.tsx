@@ -1,30 +1,19 @@
 "use client";
 
 import {
-  Badge,
   Box,
   Button,
+  Flex,
   FormControl,
   FormLabel,
-  Modal,
-  ModalBody,
-  ModalCloseButton,
-  ModalContent,
-  ModalFooter,
-  ModalHeader,
-  ModalOverlay,
-  Table,
-  TableContainer,
-  Tbody,
-  Td,
-  Text,
-  VStack,
-  HStack,
   Icon,
+  Text,
   useColorModeValue,
+  VStack,
 } from "@chakra-ui/react";
+import { FiDownload, FiFileText, FiLock, FiUploadCloud } from "react-icons/fi";
 import ReactSelect from "react-select";
-import { FiDownload, FiUploadCloud, FiFileText } from "react-icons/fi";
+import CommonDrawer from "../../../component/common/Drawer/CommonDrawer";
 
 type Props = {
   isOpen: boolean;
@@ -57,6 +46,58 @@ type Props = {
   onUpload: () => void;
 };
 
+const StepCard = ({
+  step,
+  title,
+  description,
+  children,
+}: {
+  step: number;
+  title: string;
+  description: string;
+  children: React.ReactNode;
+}) => {
+  const bg = useColorModeValue("white", "gray.800");
+  const border = useColorModeValue("blackAlpha.100", "whiteAlpha.100");
+  const shadow = useColorModeValue(
+    "0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.04)",
+    "0 1px 2px rgba(0, 0, 0, 0.24)"
+  );
+  const stepBg = useColorModeValue("blue.50", "whiteAlpha.100");
+  const stepColor = useColorModeValue("blue.600", "blue.200");
+  const titleColor = useColorModeValue("gray.800", "white");
+  const descColor = useColorModeValue("gray.500", "gray.400");
+
+  return (
+    <Box bg={bg} borderWidth="1px" borderColor={border} borderRadius="2xl" boxShadow={shadow} p={{ base: 4, md: 5 }}>
+      <Flex gap={3} mb={4}>
+        <Flex
+          boxSize="28px"
+          flexShrink={0}
+          align="center"
+          justify="center"
+          borderRadius="full"
+          bg={stepBg}
+          color={stepColor}
+          fontSize="sm"
+          fontWeight="700"
+        >
+          {step}
+        </Flex>
+        <Box minW={0}>
+          <Text fontSize="sm" fontWeight="600" lineHeight="28px" color={titleColor}>
+            {title}
+          </Text>
+          <Text fontSize="sm" color={descColor}>
+            {description}
+          </Text>
+        </Box>
+      </Flex>
+      {children}
+    </Box>
+  );
+};
+
 const BulkUploadModal = ({
   isOpen,
   onClose,
@@ -64,11 +105,7 @@ const BulkUploadModal = ({
   setBulkForm,
   isSuperadmin,
   filteredCompanies,
-  borderColor,
-  tableHeadBg,
   muted,
-  selectedBulkManagerLevels,
-  uploadRoleOptions,
   getRootProps,
   getInputProps,
   isDragActive,
@@ -78,19 +115,42 @@ const BulkUploadModal = ({
   onDownloadTemplate,
   onUpload,
 }: Props) => {
+  const zoneBorder = useColorModeValue("gray.300", "whiteAlpha.300");
+  const zoneBg = useColorModeValue("gray.50", "whiteAlpha.50");
+  const zoneActiveBg = useColorModeValue("blue.50", "whiteAlpha.100");
+  const iconBg = useColorModeValue("white", "whiteAlpha.100");
+  const titleColor = useColorModeValue("gray.800", "white");
+
+  const selectBg = useColorModeValue("#FFFFFF", "#1A202C");
+  const selectText = useColorModeValue("#1A202C", "#F7FAFC");
+  const selectBorder = useColorModeValue("#E2E8F0", "#4A5568");
+  const selectHover = useColorModeValue("#EBF8FF", "#2D3748");
+
   const selectStyles = {
-    control: (base: any) => ({
+    control: (base: any, state: any) => ({
       ...base,
+      minHeight: "42px",
       borderRadius: "12px",
-      borderColor: "inherit",
+      backgroundColor: selectBg,
+      borderColor: state.isFocused ? "#4299E1" : selectBorder,
+      boxShadow: state.isFocused ? "0 0 0 1px #4299E1" : "none",
       "&:hover": {
-        borderColor: "inherit",
+        borderColor: state.isFocused ? "#4299E1" : selectBorder,
       },
     }),
+    singleValue: (base: any) => ({ ...base, color: selectText }),
+    input: (base: any) => ({ ...base, color: selectText }),
     menu: (base: any) => ({
       ...base,
       borderRadius: "12px",
+      overflow: "hidden",
+      backgroundColor: selectBg,
       zIndex: 9999,
+    }),
+    option: (base: any, state: any) => ({
+      ...base,
+      backgroundColor: state.isSelected ? "#3182CE" : state.isFocused ? selectHover : "transparent",
+      color: state.isSelected ? "#FFFFFF" : selectText,
     }),
   };
 
@@ -102,195 +162,144 @@ const BulkUploadModal = ({
   const selectedOption = companyOptions.find(
     (opt) => opt.value === bulkForm.companyId
   );
-  const selectedUploadOption = uploadRoleOptions.find(
-    (opt) => opt.value === bulkForm.uploadRole
-  );
-  const parseManagerLevel = (role: string) => {
-    const match = String(role || "").trim().toLowerCase().match(/^l(\d+)-manager$/);
-    return match ? Number(match[1]) : null;
-  };
-  const managerLevel = parseManagerLevel(bulkForm.uploadRole);
-  const expectedManagerLevels =
-    bulkForm.uploadRole === "user"
-      ? Array.from({ length: selectedBulkManagerLevels }, (_, index) => index + 1)
-      : managerLevel
-        ? Array.from(
-            { length: Math.max(0, selectedBulkManagerLevels - managerLevel) },
-            (_, index) => managerLevel + index + 1
-          )
-        : [];
-  const expectedColumns = [
-    "Employee Code",
-    "Employee Name",
-    "Phone Number",
-    "Email ID (Optional)",
-    bulkForm.uploadRole === "user" ? "Branch (Optional)" : "Branch",
-    "City",
-    "State",
-    ...(bulkForm.uploadRole === "user" ? ["Designation", "Joining Date"] : []),
-    ...expectedManagerLevels.map((level) => `L${level} Manager Phone Number (Name)`),
-  ];
   const companyReady = Boolean(bulkForm.companyId);
-  const showManagerColumns = selectedBulkManagerLevels > 0;
-  const previewColumnCount = showManagerColumns ? 12 : 11;
-  const getUniqueManagers = (managers: any[] = []) => {
-    const seen = new Set<string>();
-    return managers.filter((manager) => {
-      const key = `${manager?.level || ""}:${String(manager?.managerEmail || "").trim().toLowerCase()}`;
-      if (!key || seen.has(key)) {
-        return false;
-      }
+  const uploadUnlocked = !isSuperadmin || companyReady;
+  const stepOffset = isSuperadmin ? 1 : 0;
 
-      seen.add(key);
-      return true;
-    });
+  const handleClose = () => {
+    onClose();
+    setSelectedFile(null);
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="6xl">
-      <ModalOverlay backdropFilter="blur(6px)" />
-
-      <ModalContent borderRadius="2xl">
-        <ModalHeader>Bulk Upload Users</ModalHeader>
-        <ModalCloseButton />
-
-        <ModalBody>
-          <VStack align="stretch" spacing={5}>
-            {/* ================= COMPANY SELECTION ================= */}
-            {isSuperadmin && (
-              <Box
-                borderWidth="1px"
-                borderColor={borderColor}
-                p={4}
-                borderRadius="xl"
-              >
-                <FormControl isRequired>
-                  <FormLabel fontWeight="bold">Select Company</FormLabel>
-                  <ReactSelect
-                    placeholder="Search and choose company..."
-                    options={companyOptions}
-                    value={selectedOption}
-                    onChange={(opt: any) =>
-                      setBulkForm((p: any) => ({
-                        ...p,
-                        companyId: opt?.value || "",
-                        createCompany: false,
-                      }))
-                    }
-                    styles={selectStyles}
-                  />
-                </FormControl>
-              </Box>
-            )}
-
-            <Box
-              borderWidth="1px"
-              borderColor={useColorModeValue("blue.100", "blue.800")}
-              bg={useColorModeValue("blue.50", "blue.900")}
-              p={5}
-              borderRadius="xl"
-            >
-              <HStack spacing={4} align="center" justify="space-between">
-                <VStack align="start" spacing={1}>
-                  <Text fontSize="md" fontWeight="bold" color={useColorModeValue("blue.800", "blue.200")}>
-                    Bulk Upload Template
-                  </Text>
-                  <Text fontSize="sm" color={useColorModeValue("blue.600", "blue.300")}>
-                    Start by downloading our standardized template. Fill in the user details and upload it below.
-                  </Text>
-                </VStack>
-                <Button
-                  colorScheme="blue"
-                  leftIcon={<Icon as={FiDownload} />}
-                  onClick={onDownloadTemplate}
-                  isDisabled={isSuperadmin && !companyReady}
-                  shadow="sm"
-                >
-                  Download Template
-                </Button>
-              </HStack>
-            </Box>
-
-            {/* ================= DROPZONE ================= */}            
-            {(!isSuperadmin || companyReady) ? (
-              <Box
-                {...getRootProps()}
-                borderWidth="2px"
-                borderStyle="dashed"
-                borderColor={isDragActive ? "blue.400" : useColorModeValue("gray.300", "gray.600")}
-                borderRadius="xl"
-                p={10}
-                textAlign="center"
-                cursor="pointer"
-                bg={isDragActive ? useColorModeValue("blue.50", "blue.900") : useColorModeValue("gray.50", "gray.800")}
-                _hover={{ bg: useColorModeValue("gray.100", "gray.700"), borderColor: "blue.300" }}
-                transition="all 0.2s"
-              >
-                <input {...getInputProps()} />
-                <VStack spacing={3}>
-                  <Icon 
-                    as={selectedFile ? FiFileText : FiUploadCloud} 
-                    w={10} 
-                    h={10} 
-                    color={selectedFile ? "blue.500" : "gray.400"} 
-                  />
-                  <Text fontWeight="bold" fontSize="lg">
-                    {selectedFile ? "File ready to upload" : "Drag & drop your Excel file here"}
-                  </Text>
-                  <Text fontSize="sm" color={muted}>
-                    {selectedFile ? "Click or drag a different file to replace it." : "Supports .xlsx and .xls formats"}
-                  </Text>
-                  
-                  {selectedFile && (
-                    <Badge colorScheme="blue" p={2} borderRadius="md" mt={2}>
-                      {selectedFile.name}
-                    </Badge>
-                  )}
-                </VStack>
-              </Box>
-            ) : (
-              <Box
-                borderWidth="1px"
-                borderColor={borderColor}
-                borderRadius="xl"
-                p={10}
-                textAlign="center"
-                bg={useColorModeValue("gray.50", "gray.900")}
-              >
-                <Text color={muted} fontSize="md">
-                  Please select a company above to unlock the upload area.
-                </Text>
-              </Box>
-            )}
-
-
-          </VStack>
-        </ModalBody>
-
-        <ModalFooter>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              onClose();
-              setSelectedFile(null);
-            }}
-          >
+    <CommonDrawer
+      isOpen={isOpen}
+      isFullHeight
+      onClose={handleClose}
+      title="Bulk Upload Users"
+      subtitle="Download the Excel template and upload your user list"
+      size="lg"
+      bodyProps={{ p: { base: 3, md: 6 } }}
+      footer={
+        <>
+          <Button variant="ghost" borderRadius="xl" onClick={handleClose}>
             Cancel
           </Button>
-
           <Button
             colorScheme="blue"
+            borderRadius="xl"
+            leftIcon={<Icon as={FiUploadCloud} />}
             onClick={onUpload}
             isDisabled={!selectedFile || (isSuperadmin && !companyReady)}
             isLoading={loading}
             loadingText="Uploading..."
-            ml={3}
           >
             Upload Users
           </Button>
-        </ModalFooter>
-      </ModalContent>
-    </Modal>
+        </>
+      }
+    >
+      <VStack align="stretch" spacing={{ base: 3, md: 4 }}>
+        {/* ================= COMPANY SELECTION ================= */}
+        {isSuperadmin && (
+          <StepCard step={1} title="Choose a company" description="Users will be added to this company.">
+            <FormControl isRequired>
+              <FormLabel fontSize="sm" fontWeight="500">
+                Company
+              </FormLabel>
+              <ReactSelect
+                placeholder="Search and choose company..."
+                options={companyOptions}
+                value={selectedOption}
+                onChange={(opt: any) =>
+                  setBulkForm((p: any) => ({
+                    ...p,
+                    companyId: opt?.value || "",
+                    createCompany: false,
+                  }))
+                }
+                styles={selectStyles}
+              />
+            </FormControl>
+          </StepCard>
+        )}
+
+        {/* ================= TEMPLATE ================= */}
+        <StepCard
+          step={1 + stepOffset}
+          title="Get the template"
+          description="Download it and fill in your user details."
+        >
+          <Button
+            w={{ base: "100%", sm: "auto" }}
+            variant="outline"
+            colorScheme="blue"
+            borderRadius="xl"
+            leftIcon={<Icon as={FiDownload} />}
+            onClick={onDownloadTemplate}
+            isDisabled={isSuperadmin && !companyReady}
+          >
+            Download Template
+          </Button>
+        </StepCard>
+
+        {/* ================= DROPZONE ================= */}
+        <StepCard step={2 + stepOffset} title="Upload your file" description="Supports .xlsx and .xls formats.">
+          {uploadUnlocked ? (
+            <Box
+              {...getRootProps()}
+              borderWidth="1px"
+              borderStyle="dashed"
+              borderColor={isDragActive || selectedFile ? "blue.400" : zoneBorder}
+              borderRadius="xl"
+              px={4}
+              py={{ base: 6, md: 9 }}
+              textAlign="center"
+              cursor="pointer"
+              bg={isDragActive ? zoneActiveBg : zoneBg}
+              _hover={{ bg: zoneActiveBg, borderColor: "blue.300" }}
+              _focusVisible={{ outline: "none", boxShadow: "outline" }}
+              transition="all 0.2s"
+            >
+              <input {...getInputProps()} />
+              <VStack spacing={3}>
+                <Flex boxSize="52px" align="center" justify="center" borderRadius="2xl" bg={iconBg} boxShadow="sm">
+                  <Icon
+                    as={selectedFile ? FiFileText : FiUploadCloud}
+                    boxSize={6}
+                    color="blue.500"
+                  />
+                </Flex>
+                <Text fontSize="sm" fontWeight="600" color={titleColor} wordBreak="break-all">
+                  {selectedFile ? selectedFile.name : "Drag and drop your Excel file here"}
+                </Text>
+                <Text fontSize="xs" color={muted}>
+                  {selectedFile
+                    ? "Ready to upload. Click or drag another file to replace it."
+                    : "or click to browse"}
+                </Text>
+              </VStack>
+            </Box>
+          ) : (
+            <Flex
+              direction="column"
+              align="center"
+              gap={2}
+              borderRadius="xl"
+              px={4}
+              py={{ base: 6, md: 9 }}
+              bg={zoneBg}
+              textAlign="center"
+            >
+              <Icon as={FiLock} boxSize={5} color={muted} />
+              <Text fontSize="sm" color={muted}>
+                Select a company above to unlock the upload area.
+              </Text>
+            </Flex>
+          )}
+        </StepCard>
+      </VStack>
+    </CommonDrawer>
   );
 };
 

@@ -24,8 +24,8 @@ import ConfirmationModal from "../../component/common/ConfirmationModal/Confirma
 import PermissionGate from "../../component/common/PermissionGate";
 import useDebounce from "../../component/config/component/customHooks/useDebounce";
 import { getApiErrorMessage } from "../../config/utils/apiError";
-import { isValidPhoneNumber, normalizePhoneNumber } from "../../config/utils/phone";
 import { PERMISSION_KEYS, hasPermission } from "../../config/utils/permissions";
+import { isValidPhoneNumber, normalizePhoneNumber } from "../../config/utils/phone";
 import { readFileAsBase64 } from "../../config/utils/utils";
 import { departmentStore } from "../../store/departmentStore/departmentStore";
 import stores from "../../store/stores";
@@ -328,20 +328,6 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
     [selectedBulkManagerLevels]
   );
 
-  // const visibleManagerLevels = useMemo(() => {
-  //   const companyLevels = isSuperadmin
-  //     ? managedCompanies.map((company: any) => getCompanyManagerLevels(company))
-  //     : [currentCompanyManagerLevels];
-  //   const maxConfiguredLevel = Math.max(0, ...companyLevels, selectedUserManagerLevels, selectedBulkManagerLevels);
-  //   return Array.from({ length: maxConfiguredLevel }, (_, index) => index + 1);
-  // }, [
-  //   currentCompanyManagerLevels,
-  //   isSuperadmin,
-  //   managedCompanies,
-  //   selectedBulkManagerLevels,
-  //   selectedUserManagerLevels,
-  // ]);
-
   const creatableRoles = useMemo(
     () => [
       ...(canCreateUsers ? ["user"] : []),
@@ -378,12 +364,8 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
       });
     }
 
-    if (isSuperadmin) {
-      tabs.push({ label: "Admins", value: "admin" });
-    }
-
     return tabs;
-  }, [activeCompanyManagerLevels, isManagerHierarchyEnabled, isSuperadmin]);
+  }, [activeCompanyManagerLevels, isManagerHierarchyEnabled]);
 
   const activeTabIndex = Math.max(0, listTabs.findIndex((item) => item.value === listTab));
 
@@ -1118,8 +1100,8 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
       description="This account does not currently have access to the users workspace."
       fallbackHref="/dashboard/profile"
     >
-    <Box bg="transparent" p={{ base: 3, md: 0 }}>
-      <VStack align="stretch" spacing={6}>
+    <Box bg="transparent" w="100%">
+      <VStack align="stretch" spacing={{ base: 3.5, md: 5 }}>
 
         {isManagementBlocked ? (
           <Alert status="warning" borderRadius="2xl" alignItems="start">

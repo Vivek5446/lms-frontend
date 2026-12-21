@@ -4,10 +4,6 @@ import {
   Badge,
   Box,
   Button,
-  Drawer,
-  DrawerBody,
-  DrawerContent,
-  DrawerOverlay,
   Flex,
   HStack,
   Icon,
@@ -15,12 +11,12 @@ import {
   SimpleGrid,
   Text,
   VStack,
-  useBreakpointValue,
   useColorModeValue
 } from "@chakra-ui/react";
 import { City, Country, State } from "country-state-city";
 import { ArrowLeft, Image as ImageIcon, User } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import CommonDrawer from "../../../component/common/Drawer/CommonDrawer";
 import CustomInput from "../../../component/config/component/customInput/CustomInput";
 import { genderOptions } from "../../../config/constant";
 import { isValidPhoneNumber, normalizePhoneNumber } from "../../../config/utils/phone";
@@ -207,35 +203,63 @@ const UserDrawer = ({
     await onSubmit();
   };
 
-  const placement = useBreakpointValue({ base: "bottom", md: "right" }) as "bottom" | "right";
+  const footerBg = useColorModeValue(
+    "linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,1) 30%)",
+    "linear-gradient(180deg, rgba(23,25,35,0) 0%, rgba(23,25,35,1) 30%)"
+  );
 
   return (
-    <Drawer isOpen={isOpen} placement={placement} size="full" onClose={onClose} blockScrollOnMount={false}>
-      <DrawerOverlay bg="blackAlpha.600" backdropFilter="blur(4px)" />
-      <DrawerContent maxW={{ base: "100%", md: "85%" }} w={{ base: "100%", md: "85%" }} h="100vh" overflow="hidden" bg={useColorModeValue("white", "gray.900")} borderTopRadius={{ base: "2xl", md: "none" }}>
-
-        {/* BODY */}
-        <DrawerBody
-          p={0}
-          overflowY="auto"
-          sx={{
-            "&::-webkit-scrollbar": { width: "4px" },
-            "&::-webkit-scrollbar-track": { background: "transparent" },
-            "&::-webkit-scrollbar-thumb": { background: "#cbd5e1", borderRadius: "4px" },
-          }}
-        >
-          <Box w="100%" px={{ base: 5, md: 8 }} pt={{ base: 4, md: 5 }} pb="130px">
+    <CommonDrawer
+      isOpen={isOpen}
+      onClose={onClose}
+      width="65%"
+      isFullHeight
+      footer={
+        <Box>
+          <Button
+            // w="full" h={{ base: "52px", md: "56px" }}
+            borderRadius={{base:"2xl"}}
+            size={{base:"md",md:"lg"}}
+            bgGradient="linear(to-r, #6269FF, #4F46E5)"
+            color="white"
+            // fontSize={{ base: "sm", md: "md" }} fontWeight="900" letterSpacing="0.1em"
+            _hover={{ transform: "translateY(-2px)", boxShadow: "0 10px 30px rgba(98,105,255,0.5)", bgGradient: "linear(to-r, #4F46E5, #6269FF)" }}
+            _active={{ transform: "translateY(0)" }}
+            transition="all 0.25s cubic-bezier(0.4, 0, 0.2, 1)"
+            onClick={handleValidatedSubmit}
+            isLoading={loading}
+            // border="1px solid"
+            // borderColor="rgba(255,255,255,0.1)"
+          >
+            {userForm.id ? "Update User" : "Create User"}
+          </Button>
+        </Box>
+      }
+      footerProps={{
+        position: "absolute",
+        bottom: 0,
+        left: 0,
+        justifyContent:"flex-end",
+        right: 0,
+        borderTopWidth: 0,
+        bg: footerBg,
+        px: { base: 4, md: 8 },
+        pb: { base: "calc(env(safe-area-inset-bottom, 20px) + 16px)", md: 4 },
+        pt: 6,
+      }}
+    >
+      <Box w="100%" px={{ base: 3, md: 6 }} pt={{ base: 4, md: 5 }} pb="130px">
 
             {/* HEADER */}
-            <HStack mb={{ base: 4, md: 5 }} spacing={4} align="center" justify="space-between">
+            <HStack mb={{ base: 4, md: 4 }} spacing={4} align="center" justify="space-between">
               <HStack spacing={4}>
                 <IconButton
                   aria-label="Close"
-                  icon={<ArrowLeft size={17} />}
+                  icon={<ArrowLeft size={14} />}
                   onClick={onClose}
                   variant="solid"
                   borderRadius="full"
-                  w={{ base: "36px", md: "42px" }} h={{ base: "36px", md: "42px" }}
+                  w={{ base: "36px", md: "36px" }} h={{ base: "36px", md: "36px" }}
                   bg={useColorModeValue("gray.100", "gray.800")}
                   color={useColorModeValue("gray.700", "gray.200")}
                   border="1px solid"
@@ -247,7 +271,7 @@ const UserDrawer = ({
                   flexShrink={0}
                 />
                 <Box>
-                  <Text fontSize={{ base: "xl", md: "2xl" }} fontWeight="900" letterSpacing="tight" lineHeight="1.2">
+                  <Text fontSize={{ base: "lg", md: "xl" }} fontWeight="900" letterSpacing="tight" lineHeight="1.2">
                     <Box as="span" color={useColorModeValue("gray.800", "white")}>{userForm.id ? "EDIT " : "ADD "}</Box>
                     <Box as="span" bgGradient="linear(to-r, #6269FF, #8A2BE2)" bgClip="text">
                       USER
@@ -527,39 +551,8 @@ const UserDrawer = ({
             </SectionCard>
 
             </VStack>
-          </Box>
-        </DrawerBody>
-
-        {/* FOOTER */}
-        <Box
-          position="absolute" bottom={0} left={0} right={0}
-          bg={useColorModeValue("linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,1) 30%)", "linear-gradient(180deg, rgba(23,25,35,0) 0%, rgba(23,25,35,1) 30%)")}
-          px={{ base: 5, md: 8 }}
-          pb={{ base: "calc(env(safe-area-inset-bottom, 20px) + 32px)", md: 8 }}
-          pt={8}
-          zIndex={10}
-        >
-          <Box w="100%">
-            <Button
-              w="full" h={{ base: "52px", md: "56px" }}
-              borderRadius="xl"
-              bgGradient="linear(to-r, #6269FF, #4F46E5)"
-              color="white"
-              fontSize={{ base: "sm", md: "md" }} fontWeight="900" letterSpacing="0.1em"
-              _hover={{ transform: "translateY(-2px)", boxShadow: "0 10px 30px rgba(98,105,255,0.5)", bgGradient: "linear(to-r, #4F46E5, #6269FF)" }}
-              _active={{ transform: "translateY(0)" }}
-              transition="all 0.25s cubic-bezier(0.4, 0, 0.2, 1)"
-              onClick={handleValidatedSubmit}
-              isLoading={loading}
-              border="1px solid"
-              borderColor="rgba(255,255,255,0.1)"
-            >
-              {userForm.id ? "UPDATE USER" : "CREATE USER"}
-            </Button>
-          </Box>
-        </Box>
-      </DrawerContent>
-    </Drawer>
+      </Box>
+    </CommonDrawer>
   );
 };
 

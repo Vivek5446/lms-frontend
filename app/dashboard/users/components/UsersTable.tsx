@@ -10,14 +10,7 @@ import {
   Flex,
   HStack,
   Icon,
-  IconButton,
-  Input,
-  InputGroup,
-  InputLeftElement,
   SimpleGrid,
-  Skeleton,
-  SkeletonCircle,
-  Stack,
   Tab,
   TabList,
   Tabs,
@@ -31,19 +24,13 @@ import {
   FiAward,
   FiCheckCircle,
   FiClock,
-  FiEdit2,
-  FiEye,
   FiMail,
   FiMapPin,
-  FiSearch,
-  FiShield,
-  FiTrash2,
   FiTrendingUp,
-  FiUpload,
-  FiUserPlus,
   FiUsers
 } from "react-icons/fi";
 import CustomTable from "../../../component/config/component/CustomTable/CustomTable";
+import MobileUsersList from "./MobileUsersList";
 
 const COLORS = ["blue", "purple", "orange", "green", "pink", "cyan", "teal", "red"];
 
@@ -208,20 +195,12 @@ const UsersTable = ({
       width: "200px",
       metaData: {
         component: (user: any) => (
-          <VStack align="start" spacing={0.5}>
-            {/* <HStack spacing={1} fontSize="sm">
-              <Icon as={FiBriefcase} boxSize={3} color="purple.500" />
-              <Text fontWeight="medium" color={useColorModeValue("gray.700", "gray.200")}>
-                {user.department || "--"}
-              </Text>
-            </HStack> */}
-            <HStack spacing={1}>
-              <Icon as={FiMapPin} boxSize={3} color={muted} />
-              <Text>
-                {[user.city, user.state].filter(Boolean).join(", ") || "No location"}
-              </Text>
-            </HStack>
-          </VStack>
+          <HStack spacing={1.5} color={muted}>
+            <Icon as={FiMapPin} boxSize={3.5} flexShrink={0} />
+            <Text fontSize="xs" noOfLines={1}>
+              {[user.city, user.state].filter(Boolean).join(", ") || "No location"}
+            </Text>
+          </HStack>
         ),
       },
     },
@@ -234,13 +213,12 @@ const UsersTable = ({
       metaData: {
         component: (user: any) => (
           <Badge
-            variant="solid"
-            bgGradient="linear(to-r, blue.500, purple.600)"
-            color="white"
-            px={3}
-            py={1.5}
+            variant="subtle"
+            colorScheme="purple"
+            px={2.5}
+            py={1}
             borderRadius="full"
-            fontWeight="medium"
+            fontWeight="600"
             fontSize="xs"
             textTransform="capitalize"
           >
@@ -440,9 +418,9 @@ const UsersTable = ({
     : columns.filter((column) => column.key !== "managers");
 
   return (
-    <VStack spacing={{ base: 4, md: 6 }} align="stretch">
+    <VStack spacing={{ base: 3.5, md: 5 }} align="stretch">
       {/* Statistics Cards */}
-      <SimpleGrid columns={{ base: 1, md: 3 }} spacing={{ base: 3, md: 4 }}>
+      <SimpleGrid columns={{ base: 2, md: 3 }} spacing={{ base: 2.5, md: 4 }}>
         <StatCard
           label="Total Users"
           value={stats?.total || 0}
@@ -457,163 +435,98 @@ const UsersTable = ({
           icon={FiCheckCircle}
           colorScheme="green"
         />
-        <StatCard
-          label="Pending / Inactive"
-          value={(stats?.pending || 0) + (stats?.inactive || 0)}
-          helper={stats?.inactive > 0 ? `${stats.inactive} deactivated, ${stats.pending} pending` : "Awaiting activation"}
-          icon={FiClock}
-          colorScheme="orange"
-        />
+        <Box gridColumn={{ base: "span 2", md: "auto" }}>
+          <StatCard
+            label="Pending / Inactive"
+            value={(stats?.pending || 0) + (stats?.inactive || 0)}
+            helper={stats?.inactive > 0 ? `${stats.inactive} deactivated, ${stats.pending} pending` : "Awaiting activation"}
+            icon={FiClock}
+            colorScheme="orange"
+          />
+        </Box>
       </SimpleGrid>
 
-      {/* Tabs Section */}
-      <Box
-        bg={cardBg}
-        borderWidth="1px"
-        borderColor={borderColorLight}
-        borderRadius="2xl"
-        p={{ base: 5, md: 6 }}
-        mb={6}
-        boxShadow="sm"
-      >
-        <Flex
-          justify="space-between"
-          align={{ base: "stretch", sm: "center" }}
-          w="100%"
-          direction={{ base: "column", sm: "row" }}
-          gap={{ base: 5, sm: 4 }}
+      {/* Tabs & Count Bar */}
+      {(listTabs.length > 1 || showUserSourceTabs) && (
+        <Box
+          bg={cardBg}
+          borderWidth="1px"
+          borderColor={borderColorLight}
+          borderRadius={{ base: "xl", md: "2xl" }}
+          px={{ base: 3, md: 4 }}
+          py={{ base: 2.5, md: 3 }}
+          boxShadow="xs"
         >
-          {listTabs.length > 1 ? (
-            <Tabs
-              variant="soft-rounded"
-              colorScheme="blue"
-              size="sm"
-              index={activeTabIndex}
-              onChange={(index) => {
-                setListTab(listTabs[index]?.value || "user");
-                setPage(1);
-              }}
-            >
-              <TabList gap={2} flexWrap="nowrap" overflowX="auto" bg={tabListBg} p={1} borderRadius="full">
-                {listTabs.map((tab, idx) => (
-                  <Tab
-                    key={tab.value}
-                    _selected={{
-                      bgGradient: "linear(to-r, blue.500, purple.600)",
-                      color: "white",
-                      boxShadow: "md",
-                    }}
-                    borderRadius="full"
-                    px={{ base: 4, md: 6 }}
-                    fontSize="sm"
-                    fontWeight="medium"
-                    transition="all 0.2s"
-                    color={useColorModeValue("gray.600", "gray.300")}
-                    whiteSpace="nowrap"
-                  >
-                    {tab.label}
-                  </Tab>
-                ))}
-              </TabList>
-            </Tabs>
-          ) : (
-            <HStack spacing={3} align="center" alignSelf={{ base: "flex-start", sm: "center" }} mb={{ base: 5, sm: 0 }}>
-              <Flex 
-                w="40px" 
-                h="40px" 
-                borderRadius="full" 
-                bgGradient="linear(to-br, #6269FF, #8A2BE2)" 
-                align="center" 
-                justify="center" 
-                boxShadow="0 4px 10px rgba(98,105,255,0.3)"
-                flexShrink={0}
+          <Flex
+            justify="space-between"
+            align={{ base: "stretch", sm: "center" }}
+            w="100%"
+            direction={{ base: "column", sm: "row" }}
+            gap={3}
+          >
+            {listTabs.length > 1 ? (
+              <Tabs
+                variant="soft-rounded"
+                colorScheme="blue"
+                size="sm"
+                index={activeTabIndex}
+                onChange={(index) => {
+                  setListTab(listTabs[index]?.value || "user");
+                  setPage(1);
+                }}
               >
-                <Icon as={FiUsers} boxSize="20px" color="white" />
-              </Flex>
-              <Box>
-                <Text fontSize="sm" fontWeight="900" letterSpacing="tight" lineHeight="1.2">
-                  <Box as="span" color={useColorModeValue("gray.900", "white")}>USER </Box>
-                  <Box as="span" bgGradient="linear(to-r, #6269FF, #8A2BE2)" bgClip="text">DIRECTORY</Box>
-                </Text>
-                <Text fontSize="9px" color={useColorModeValue("gray.500", "gray.400")} fontWeight="700" letterSpacing="0.05em" mt={0.5} textTransform="uppercase">
-                  ACTIVE DIRECTORY ROLL
-                </Text>
-              </Box>
-            </HStack>
-          )}
+                <TabList
+                  gap={1.5}
+                  flexWrap="nowrap"
+                  overflowX="auto"
+                  bg={tabListBg}
+                  p={1}
+                  borderRadius="xl"
+                  sx={{
+                    scrollbarWidth: "none",
+                    "&::-webkit-scrollbar": { display: "none" },
+                  }}
+                >
+                  {listTabs.map((tab) => (
+                    <Tab
+                      key={tab.value}
+                      _selected={{
+                        bg: "#4F46E5",
+                        color: "white",
+                        boxShadow: "xs",
+                      }}
+                      borderRadius="lg"
+                      px={{ base: 3, md: 4 }}
+                      py={1.5}
+                      fontSize={{ base: "xs", md: "sm" }}
+                      fontWeight="600"
+                      transition="all 0.15s"
+                      color={useColorModeValue("gray.600", "gray.300")}
+                      whiteSpace="nowrap"
+                    >
+                      {tab.label}
+                    </Tab>
+                  ))}
+                </TabList>
+              </Tabs>
+            ) : (
+              <Box />
+            )}
 
-          <HStack spacing={3} w={{ base: "100%", sm: "auto" }} justify={{ base: "stretch", sm: "flex-end" }}>
             <Box
               bg={statsBg}
-              px={4}
-              py={2}
+              px={3}
+              py={1}
               borderRadius="full"
-              display={{ base: "none", md: "block" }}
+              alignSelf={{ base: "flex-start", sm: "center" }}
             >
-              <Text fontSize="sm" fontWeight="semibold" color={statsTextColor}>
-                {pagination.total} total {activeTabLabel.toLowerCase().replace(/s$/, pagination.total === 1 ? '' : 's')}
+              <Text fontSize="xs" fontWeight="600" color={statsTextColor}>
+                {pagination.total} {activeTabLabel.toLowerCase().replace(/s$/, pagination.total === 1 ? "" : "s")}
               </Text>
             </Box>
-
-            {canOpenBulk && (
-              <Button
-                leftIcon={<Icon as={FiUpload} />}
-                iconSpacing={2}
-                variant="outline"
-                onClick={onOpenBulk}
-                size="md"
-                px={{ base: 3, sm: 5 }}
-                fontSize={{ base: "xs", sm: "sm", md: "md" }}
-                flex={{ base: 1, sm: "initial" }}
-                borderRadius="full"
-                borderWidth="1px"
-                borderColor={useColorModeValue("gray.200", "whiteAlpha.300")}
-                bg={useColorModeValue("white", "whiteAlpha.100")}
-                color={useColorModeValue("gray.700", "gray.100")}
-                fontWeight="600"
-                boxShadow="sm"
-                _hover={{
-                  bg: useColorModeValue("gray.50", "whiteAlpha.200"),
-                  borderColor: useColorModeValue("blue.300", "blue.400"),
-                  color: useColorModeValue("blue.600", "blue.200"),
-                  transform: "translateY(-1px)",
-                  boxShadow: "md",
-                }}
-                _active={{ transform: "translateY(0)" }}
-                transition="all 0.2s"
-              >
-                Excel Upload
-              </Button>
-            )}
-
-            {canOpenCreate && (
-              <Button
-                leftIcon={<Icon as={FiUserPlus} />}
-                iconSpacing={2}
-                onClick={onOpenCreate}
-                size="md"
-                px={{ base: 3, sm: 6 }}
-                fontSize={{ base: "xs", sm: "sm", md: "md" }}
-                flex={{ base: 1, sm: "initial" }}
-                borderRadius="full"
-                bgGradient={`linear(to-r, ${gradientFrom}, ${gradientTo})`}
-                color="white"
-                fontWeight="600"
-                _hover={{
-                  bgGradient: `linear(to-r, ${useColorModeValue("blue.600", "blue.500")}, ${useColorModeValue("purple.700", "purple.600")})`,
-                  transform: "translateY(-1px)",
-                  boxShadow: "md",
-                }}
-                _active={{ transform: "translateY(0)" }}
-                transition="all 0.2s"
-                boxShadow="sm"
-              >
-                Add User
-              </Button>
-            )}
-          </HStack>
           </Flex>
         </Box>
+      )}
 
         {/* User Source Sub-filter for Admin (Manually Created vs Public Enrolled) */}
         {showUserSourceTabs && (
@@ -697,7 +610,7 @@ const UsersTable = ({
               },
               search: {
                 show: true,
-                placeholder: "Search by name, email, role, or creator...",
+                placeholder: "Search...",
                 searchValue: search,
                 onSearchChange: (event: any) => {
                   setSearch(event.target.value);
@@ -721,203 +634,27 @@ const UsersTable = ({
             }}
           />
         ) : (
-          <Stack spacing={3}>
-            <InputGroup>
-              <InputLeftElement pointerEvents="none">
-                <Icon as={FiSearch} color={muted} />
-              </InputLeftElement>
-              <Input
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  setPage(1);
-                }}
-                placeholder="Search users"
-                bg={cardBg}
-                borderColor={borderColorLight}
-                borderRadius="xl"
-              />
-            </InputGroup>
-
-            {loading ? (
-              <VStack spacing={3} align="stretch" w="100%">
-                {[1, 2, 3].map((i) => (
-                  <Box key={i} bg={cardBg} borderWidth="1px" borderColor={useColorModeValue("gray.200", "whiteAlpha.200")} borderRadius="2xl" p={4} boxShadow="sm">
-                    <HStack align="center" spacing={3} mb={3}>
-                      <SkeletonCircle size="8" />
-                      <Box flex="1">
-                        <Skeleton height="14px" width="60%" mb={2} />
-                        <Skeleton height="10px" width="80%" />
-                      </Box>
-                      <Skeleton height="16px" width="40px" borderRadius="full" />
-                    </HStack>
-                    <HStack spacing={2} mb={4}>
-                      <Skeleton height="20px" width="50px" borderRadius="md" />
-                      <Skeleton height="20px" width="70px" borderRadius="md" />
-                    </HStack>
-                    <Divider borderColor={borderColorLight} mb={3} />
-                    <HStack spacing={2} w="100%">
-                      <Skeleton height="32px" flex={1} borderRadius="lg" />
-                      <Skeleton height="32px" width="32px" borderRadius="lg" />
-                    </HStack>
-                  </Box>
-                ))}
-              </VStack>
-            ) : users.length === 0 ? (
-              <Box bg={cardBg} borderWidth="1px" borderColor={borderColorLight} borderRadius="xl" p={5}>
-                <Text fontSize="sm" color={muted}>No users found for this filter.</Text>
-              </Box>
-            ) : <VStack spacing={3} align="stretch" w="100%">
-                {users.map((user: any) => {
-                  const statusMeta = getUserStatusMeta(user);
-                  const statusColor = statusMeta.colorScheme === "green" ? "green.400" : statusMeta.colorScheme === "red" ? "red.400" : "orange.400";
-                  return (
-                    <Box 
-                      key={user._id} 
-                      bg={cardBg} 
-                      borderWidth="1px" 
-                      borderColor={useColorModeValue("gray.200", "whiteAlpha.200")} 
-                      borderRadius="2xl" 
-                      p={4} 
-                      boxShadow="sm"
-                      transition="all 0.25s cubic-bezier(0.4, 0, 0.2, 1)"
-                      _hover={{
-                        transform: "translateY(-2px)",
-                        boxShadow: "md",
-                        borderColor: useColorModeValue("blue.200", "blue.700"),
-                        bg: useColorModeValue("blue.50", "whiteAlpha.50"),
-                      }}
-                      _active={{ transform: "scale(0.98)" }}
-                    >
-                      {/* Card Header */}
-                      <HStack align="center" spacing={3} mb={2.5}>
-                        <Avatar
-                          size="sm"
-                          name={user.name || "User"}
-                          src={user.pic?.url}
-                          bgGradient="linear(to-br, blue.400, purple.500)"
-                          color="white"
-                          fontWeight="bold"
-                        />
-                        <Box flex="1" minW={0}>
-                          <Text fontWeight="800" fontSize="sm" color={useColorModeValue("gray.800", "white")} noOfLines={1}>
-                            {user.name || "--"}
-                          </Text>
-                          <Text fontSize="xs" color={muted} noOfLines={1}>
-                            {user.email || "No email address"}
-                          </Text>
-                        </Box>
-                        <Badge colorScheme={statusMeta.colorScheme} variant="subtle" borderRadius="full" px={2.5} py={0.5} fontSize="9px" fontWeight="800">
-                          {statusMeta.label.toUpperCase()}
-                        </Badge>
-                      </HStack>
-
-                      {/* Card Body - Horizontal rounded metadata tags */}
-                      <Flex flexWrap="wrap" gap={1.5} mb={3}>
-                        <Badge colorScheme="blue" variant="subtle" borderRadius="md" px={2} py={0.5} fontSize="10px" fontWeight="700">
-                          {formatRoleLabel(user.role).toUpperCase()}
-                        </Badge>
-                        {user.department && (
-                          <Badge colorScheme="purple" variant="subtle" borderRadius="md" px={2} py={0.5} fontSize="10px" fontWeight="700">
-                            {user.department.toUpperCase()}
-                          </Badge>
-                        )}
-                        <Badge colorScheme="teal" variant="subtle" borderRadius="md" px={2} py={0.5} fontSize="10px" fontWeight="700">
-                          {(user.company?.name || user.company?.company_name || "Unassigned").toUpperCase()}
-                        </Badge>
-                        <Badge colorScheme="green" variant="subtle" borderRadius="md" px={2} py={0.5} fontSize="10px" fontWeight="700">
-                          PHONE OTP
-                        </Badge>
-                      </Flex>
-
-                      <Divider borderColor={borderColorLight} mb={3} />
-
-                      {/* Card Footer Actions */}
-                      <HStack spacing={2} w="100%">
-                        <Button 
-                          size="xs" 
-                          colorScheme="blue" 
-                          variant="solid" 
-                          leftIcon={<Icon as={FiEye} boxSize={3} />} 
-                          onClick={() => onView(user)}
-                          borderRadius="lg"
-                          flex={1}
-                          py={3}
-                          fontSize="xs"
-                          fontWeight="700"
-                        >
-                          View Details
-                        </Button>
-                        
-                        {canEdit && (
-                          <IconButton
-                            aria-label="Edit User"
-                            icon={<Icon as={FiEdit2} boxSize={3.5} />}
-                            size="sm"
-                            variant="outline"
-                            borderColor={borderColorLight}
-                            colorScheme="purple"
-                            borderRadius="lg"
-                            w="32px"
-                            h="32px"
-                            onClick={() => onEdit(user)}
-                          />
-                        )}
-
-                        {canToggleStatus && (
-                          <IconButton
-                            aria-label={statusMeta.label !== "Inactive" ? "Deactivate" : "Activate"}
-                            icon={<Icon as={FiShield} boxSize={3.5} />}
-                            size="sm"
-                            variant="outline"
-                            borderColor={borderColorLight}
-                            colorScheme={statusMeta.label !== "Inactive" ? "red" : "green"}
-                            borderRadius="lg"
-                            w="32px"
-                            h="32px"
-                            onClick={() => onToggleStatus?.(user)}
-                            isLoading={statusUpdatingId === user._id}
-                          />
-                        )}
-
-                        {canDelete && (
-                          <IconButton
-                            aria-label="Delete User"
-                            icon={<Icon as={FiTrash2} boxSize={3.5} />}
-                            size="sm"
-                            variant="outline"
-                            borderColor={borderColorLight}
-                            colorScheme="red"
-                            borderRadius="lg"
-                            w="32px"
-                            h="32px"
-                            onClick={() => onDelete?.(user)}
-                          />
-                        )}
-                      </HStack>
-                    </Box>
-                  );
-                })}
-              </VStack>
-            }
-
-            <HStack justify="space-between">
-              <Button size="sm" variant="outline" onClick={() => setPage(Math.max(1, page - 1))} isDisabled={page <= 1}>
-                Prev
-              </Button>
-              <Text fontSize="xs" color={muted}>
-                Page {page} of {pagination.totalPages || 1}
-              </Text>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setPage(Math.min(pagination.totalPages || 1, page + 1))}
-                isDisabled={page >= (pagination.totalPages || 1)}
-              >
-                Next
-              </Button>
-            </HStack>
-          </Stack>
+          <MobileUsersList
+            users={users}
+            loading={loading}
+            search={search}
+            setSearch={setSearch}
+            page={page}
+            setPage={setPage}
+            pagination={pagination}
+            muted={muted}
+            formatRoleLabel={formatRoleLabel}
+            getUserStatusMeta={getUserStatusMeta}
+            onView={onView}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            onToggleStatus={onToggleStatus}
+            statusUpdatingId={statusUpdatingId}
+            canEdit={canEdit}
+            canDelete={canDelete}
+            canToggleStatus={canToggleStatus}
+            isPublicEnrolledUser={isPublicEnrolledUser}
+          />
         )}
     </VStack>
   );

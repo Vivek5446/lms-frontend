@@ -1,7 +1,18 @@
 "use client";
 
-import { Box, Button, Flex, HStack, Text, Icon, Badge, useColorModeValue, Heading } from "@chakra-ui/react";
-import { FiUpload, FiUserPlus, FiUsers, FiShield, FiBriefcase, FiArrowLeft } from "react-icons/fi";
+import {
+  Box,
+  Button,
+  Flex,
+  Heading,
+  HStack,
+  Icon,
+  IconButton,
+  Text,
+  Tooltip,
+  useColorModeValue,
+} from "@chakra-ui/react";
+import { FiArrowLeft, FiUpload, FiUserPlus } from "react-icons/fi";
 
 type Props = {
   onOpenBulk: () => void;
@@ -21,52 +32,155 @@ const UsersHeader = ({
   muted,
   canOpenBulk = true,
   canOpenCreate = true,
-  totalUsers = 0,
-  activeUsers = 0,
 }: Props) => {
-  const bg = useColorModeValue("white", "gray.800");
+  const cardBg = useColorModeValue("white", "gray.800");
+  const titleColor = useColorModeValue("gray.900", "white");
+  const backBg = useColorModeValue("gray.50", "whiteAlpha.100");
+  const backHoverBg = useColorModeValue("gray.100", "whiteAlpha.200");
+  const backColor = useColorModeValue("gray.600", "gray.300");
+  const outlineBg = useColorModeValue("white", "whiteAlpha.50");
+  const outlineHoverBg = useColorModeValue("gray.50", "whiteAlpha.100");
+  const outlineColor = useColorModeValue("gray.700", "gray.100");
 
   return (
-    <Box bg={bg} borderWidth="1px" borderColor={borderColor} rounded={{ base: "xl", md: "2xl" }} px={{ base: 4, md: 6 }} py={{ base: 4, md: 5 }} shadow="sm">
-      <Flex direction={{ base: "column", md: "row" }} justify="space-between" align={{ base: "flex-start", md: "center" }} gap={4}>
-        <HStack spacing={{ base: 3, md: 4 }} align="center">
-          <Box 
-            as="button"
+    <Box
+      bg={cardBg}
+      borderWidth="1px"
+      borderColor={borderColor}
+      borderRadius={{ base: "xl", md: "2xl" }}
+      px={{ base: 3, md: 5 }}
+      py={{ base: 2.5, md: 4 }}
+      boxShadow="xs"
+    >
+      <Flex
+        direction="row"
+        justify="space-between"
+        align="center"
+        gap={{ base: 2, sm: 4 }}
+      >
+        <HStack spacing={{ base: 2.5, md: 3 }} align="center" minW={0}>
+          <IconButton
+            aria-label="Go back"
+            icon={<FiArrowLeft size={16} />}
             onClick={() => window.history.back()}
-            color={useColorModeValue("gray.500", "gray.400")}
-            bg={useColorModeValue("gray.100", "whiteAlpha.100")}
-            w={{ base: "36px", md: "40px" }} h={{ base: "36px", md: "40px" }}
-            rounded="full"
+            size="sm"
+            w={{ base: "32px", md: "36px" }}
+            h={{ base: "32px", md: "36px" }}
+            borderRadius="lg"
+            bg={backBg}
+            color={backColor}
+            borderWidth="1px"
+            borderColor={borderColor}
+            _hover={{ bg: backHoverBg }}
             flexShrink={0}
-            display="flex"
-            alignItems="center"
-            justifyContent="center"
-            _hover={{ bg: useColorModeValue("gray.200", "whiteAlpha.200"), color: "#6269FF", transform: "translateX(-3px)" }}
-            transition="all 0.2s"
-          >
-            <FiArrowLeft size={18} />
-          </Box>
-          <Box display={{ base: "none", md: "flex" }} p={{ base: 2.5, md: 3 }} bgGradient="linear(to-br, #6269FF, #8A2BE2)" rounded="full" alignItems="center" justifyContent="center" boxShadow="0 4px 15px rgba(98,105,255,0.4)" border="1px solid" borderColor="rgba(255,255,255,0.2)">
-            <Icon as={FiUsers} boxSize={{ base: 4, md: 5 }} color="white" />
-          </Box>
-          <Box>
-            <Heading size={{ base: "sm", md: "lg" }} fontWeight="900" letterSpacing="tight" lineHeight="1.2">
-              <Box as="span" color={useColorModeValue("gray.900", "white")}>USERS </Box>
-              <Box as="span" bgGradient={useColorModeValue("linear(to-r, purple.500, purple.700)", "linear(to-r, purple.300, purple.500)")} bgClip="text">
-                MANAGEMENT
-              </Box>
+          />
+          <Box minW={0}>
+            <Heading
+              as="h1"
+              fontSize={{ base: "md", md: "xl" }}
+              fontWeight="700"
+              color={titleColor}
+              letterSpacing="-0.01em"
+              lineHeight="1.2"
+              noOfLines={1}
+            >
+              Users
             </Heading>
-            <Text mt={1} fontSize={{ base: "2xs", md: "xs" }} fontWeight="700" color={useColorModeValue("gray.500", "gray.400")} letterSpacing="0.1em" textTransform="uppercase" noOfLines={1}>
-              Manage users, managers, hierarchy and onboarding
+            <Text
+              display={{ base: "none", sm: "block" }}
+              fontSize="13px"
+              color={muted}
+              mt={0.5}
+              noOfLines={1}
+            >
+              Manage team members, roles, and onboarding
             </Text>
           </Box>
         </HStack>
-        <Badge bg={useColorModeValue("blue.50", "rgba(98,105,255,0.15)")} color="#6269FF" borderRadius="full" px={4} py={2} fontSize="xs" fontWeight="800">
-          <Flex align="center" gap={1.5}>
-            <Icon as={FiShield} boxSize={3.5} />
-            ADMINISTRATION SCOPE
-          </Flex>
-        </Badge>
+
+        {(canOpenBulk || canOpenCreate) && (
+          <HStack spacing={2} flexShrink={0}>
+            {canOpenBulk && (
+              <>
+                <Tooltip label="Excel Upload" hasArrow>
+                  <IconButton
+                    display={{ base: "inline-flex", sm: "none" }}
+                    aria-label="Excel Upload"
+                    icon={<Icon as={FiUpload} boxSize={4} />}
+                    onClick={onOpenBulk}
+                    size="sm"
+                    w="34px"
+                    h="34px"
+                    borderRadius="lg"
+                    variant="outline"
+                    borderColor={borderColor}
+                    bg={outlineBg}
+                    color={outlineColor}
+                    _hover={{ bg: outlineHoverBg }}
+                  />
+                </Tooltip>
+                <Button
+                  display={{ base: "none", sm: "inline-flex" }}
+                  leftIcon={<Icon as={FiUpload} boxSize={3.5} />}
+                  variant="outline"
+                  onClick={onOpenBulk}
+                  size="sm"
+                  h="38px"
+                  px={4}
+                  borderRadius="lg"
+                  borderColor={borderColor}
+                  bg={outlineBg}
+                  color={outlineColor}
+                  fontWeight="600"
+                  fontSize="sm"
+                  _hover={{ bg: outlineHoverBg }}
+                >
+                  Excel Upload
+                </Button>
+              </>
+            )}
+
+            {canOpenCreate && (
+              <>
+                <Tooltip label="Add User" hasArrow>
+                  <IconButton
+                    display={{ base: "inline-flex", sm: "none" }}
+                    aria-label="Add User"
+                    icon={<Icon as={FiUserPlus} boxSize={4} />}
+                    onClick={onOpenCreate}
+                    size="sm"
+                    w="34px"
+                    h="34px"
+                    borderRadius="lg"
+                    bg="#4F46E5"
+                    color="white"
+                    _hover={{ bg: "#4338CA" }}
+                    _active={{ bg: "#3730A3" }}
+                    boxShadow="xs"
+                  />
+                </Tooltip>
+                <Button
+                  display={{ base: "none", sm: "inline-flex" }}
+                  leftIcon={<Icon as={FiUserPlus} boxSize={3.5} />}
+                  onClick={onOpenCreate}
+                  size="sm"
+                  h="38px"
+                  px={4}
+                  borderRadius="lg"
+                  bg="#4F46E5"
+                  color="white"
+                  fontWeight="600"
+                  fontSize="sm"
+                  _hover={{ bg: "#4338CA" }}
+                  _active={{ bg: "#3730A3" }}
+                  boxShadow="xs"
+                >
+                  Add User
+                </Button>
+              </>
+            )}
+          </HStack>
+        )}
       </Flex>
     </Box>
   );

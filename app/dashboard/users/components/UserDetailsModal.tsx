@@ -4,19 +4,17 @@ import {
   Avatar,
   Badge,
   Box,
-  Drawer,
-  DrawerBody,
-  DrawerContent,
-  DrawerOverlay,
   Flex,
-  HStack,
+  Heading,
   Icon,
   IconButton,
   SimpleGrid,
   Text,
   useBreakpointValue,
   useColorModeValue,
-  VStack
+  VStack,
+  Wrap,
+  WrapItem,
 } from "@chakra-ui/react";
 import {
   ArrowLeft,
@@ -24,11 +22,15 @@ import {
   Briefcase,
   Building2,
   Calendar,
+  Globe,
+  Hash,
   Layers,
+  Mail,
+  Map,
   MapPin,
   Phone,
-  User,
 } from "lucide-react";
+import CommonDrawer from "../../../component/common/Drawer/CommonDrawer";
 
 const getUserStatusMeta = (user: any) => {
   if (user?.status === "INACTIVE" || user?.isEnabled === false || user?.is_enabled === false) {
@@ -42,67 +44,68 @@ const getUserStatusMeta = (user: any) => {
   return { label: "Pending", colorScheme: "orange" };
 };
 
-/* ================= SECTION CARD ================= */
-const SectionCard = ({ title, icon, color, children }: any) => {
-  const labelColor = useColorModeValue("gray.500", "gray.400");
-  const cardBg = useColorModeValue("white", "gray.900");
-  const cardBorder = useColorModeValue("gray.100", "gray.800");
+const useSurface = () => ({
+  bg: useColorModeValue("white", "gray.800"),
+  border: useColorModeValue("blackAlpha.100", "whiteAlpha.100"),
+  shadow: useColorModeValue(
+    "0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.04)",
+    "0 1px 2px rgba(0, 0, 0, 0.24)"
+  ),
+});
+
+const SectionCard = ({ title, children }: { title: string; children: React.ReactNode }) => {
+  const surface = useSurface();
+  const titleColor = useColorModeValue("gray.800", "gray.100");
 
   return (
-    <Box mb={{ base: 5, md: 6 }}>
-      <Flex align="center" mb={3} gap={2} px={1}>
-        <Flex
-          w="24px"
-          h="24px"
-          borderRadius="lg"
-          bg={useColorModeValue(`${color}.50`, `${color}.950/20`)}
-          align="center"
-          justify="center"
-        >
-          <Icon as={icon} color={`${color}.500`} boxSize={3.5} />
-        </Flex>
-        <Text fontSize="11px" fontWeight="800" color={labelColor} letterSpacing="0.15em" textTransform="uppercase">
-          {title}
-        </Text>
-      </Flex>
-      <Box
-        p={{ base: 5, md: 6 }}
-        borderRadius="2xl"
-        border="1px solid"
-        borderColor={cardBorder}
-        bg={cardBg}
-        boxShadow="sm"
-      >
-        {children}
-      </Box>
+    <Box
+      as="section"
+      p={{ base: 4, md: 6 }}
+      bg={surface.bg}
+      borderWidth="1px"
+      borderColor={surface.border}
+      borderRadius="2xl"
+      boxShadow={surface.shadow}
+    >
+      <Heading as="h3" fontSize="sm" fontWeight="600" color={titleColor} mb={{ base: 4, md: 5 }}>
+        {title}
+      </Heading>
+      {children}
     </Box>
   );
 };
 
 /* ================= DETAIL ROW FIELD ================= */
-const DetailField = ({ label, value, icon, color }: { label: string; value?: string | null; icon: any; color: string }) => {
+const DetailField = ({
+  label,
+  value,
+  icon,
+  color,
+}: {
+  label: string;
+  value?: string | null;
+  icon: React.ElementType;
+  color: string;
+}) => {
+  const iconBg = useColorModeValue(`${color}.50`, "whiteAlpha.100");
+  const iconColor = useColorModeValue(`${color}.600`, `${color}.200`);
+  const labelColor = useColorModeValue("gray.500", "gray.400");
+  const valueColor = useColorModeValue("gray.800", "white");
+
   return (
-    <HStack spacing={3.5} align="center" minW={0} py={1}>
-      <Flex
-        w="34px"
-        h="34px"
-        borderRadius="xl"
-        bg={useColorModeValue(`${color}.50`, `${color}.950/20`)}
-        align="center"
-        justify="center"
-        flexShrink={0}
-      >
-        <Icon as={icon} color={`${color}.500`} boxSize={4} />
+    <Flex align="center" gap={3} minW={0}>
+      <Flex boxSize="36px" flexShrink={0} align="center" justify="center" borderRadius="xl" bg={iconBg} color={iconColor}>
+        <Icon as={icon} boxSize={4} />
       </Flex>
-      <Box minW={0} flex={1}>
-        <Text fontSize="9px" color={useColorModeValue("gray.450", "gray.500")} fontWeight="800" textTransform="uppercase" letterSpacing="0.05em" mb={0.5}>
+      <Box minW={0}>
+        <Text fontSize="xs" color={labelColor}>
           {label}
         </Text>
-        <Text fontSize="sm" fontWeight="700" color={useColorModeValue("gray.800", "white")} noOfLines={1}>
+        <Text fontSize="sm" fontWeight="600" color={valueColor} wordBreak="break-word">
           {value || "--"}
         </Text>
       </Box>
-    </HStack>
+    </Flex>
   );
 };
 
@@ -117,143 +120,142 @@ const UserDetailsModal = ({
   user: any;
   formatRoleLabel: (role: string) => string;
 }) => {
-  const muted = useColorModeValue("gray.600", "gray.400");
+  const surface = useSurface();
   const statusMeta = getUserStatusMeta(user);
-  const placement = useBreakpointValue({ base: "bottom", md: "right" }) as "bottom" | "right";
-  const headerBg = useColorModeValue("rgba(255, 255, 255, 0.9)", "rgba(10, 10, 10, 0.9)");
+  const drawerWidth = useBreakpointValue({ base: "100%", md: "75%" }) ?? "100%";
+  const pageBg = useColorModeValue("gray.50", "gray.900");
+  const headerBg = useColorModeValue("rgba(255, 255, 255, 0.85)", "rgba(23, 25, 35, 0.85)");
+  const titleColor = useColorModeValue("gray.900", "white");
+  const muted = useColorModeValue("gray.500", "gray.400");
+  const hoverBg = useColorModeValue("gray.100", "whiteAlpha.100");
+  const coverBg = useColorModeValue(
+    "linear(to-r, blue.50, purple.50)",
+    "linear(to-r, whiteAlpha.100, whiteAlpha.50)"
+  );
 
   return (
-    <Drawer isOpen={isOpen} placement={placement} size="full" onClose={onClose} blockScrollOnMount={false}>
-      <DrawerOverlay bg="blackAlpha.600" backdropFilter="blur(4px)" />
-      <DrawerContent
-        maxW={{ base: "100%", md: "85%" }}
-        w={{ base: "100%", md: "85%" }}
-        h="100vh"
-        overflow="hidden"
-        bg={useColorModeValue("white", "gray.900")}
-        borderRadius="none"
+    <CommonDrawer isOpen={isOpen} onClose={onClose} width={drawerWidth} isFullHeight>
+      <Flex
+        position="sticky"
+        top={0}
+        zIndex={10}
+        align="center"
+        gap={3}
+        px={{ base: 3, md: 6 }}
+        py={3}
+        bg={headerBg}
+        backdropFilter="blur(12px)"
+        borderBottomWidth="1px"
+        borderColor={surface.border}
       >
-        {/* PREMIUM STICKY HEADER WITH GLASS EFFECT */}
-        <Box
-          position="sticky"
-          top={0}
-          bg={headerBg}
-          backdropFilter="blur(15px)"
-          zIndex={10}
-          borderBottom="1px solid"
-          borderColor={useColorModeValue("gray.100", "gray.850")}
-          py={4}
-          px={{ base: 4, md: 8 }}
-        >
-          <HStack spacing={4} align="center" justify="space-between" w="100%">
-            <HStack spacing={3} align="center" minW={0} flex={1}>
-              <IconButton
-                aria-label="Close"
-                icon={<ArrowLeft size={17} />}
-                onClick={onClose}
-                variant="solid"
-                borderRadius="full"
-                w={{ base: "36px", md: "42px" }} h={{ base: "36px", md: "42px" }}
-                bg={useColorModeValue("gray.100", "gray.800")}
-                color={useColorModeValue("gray.700", "gray.200")}
-                border="1px solid"
-                borderColor={useColorModeValue("gray.200", "gray.700")}
-                boxShadow="sm"
-                _hover={{ bg: useColorModeValue("gray.200", "gray.700"), transform: "scale(1.05)" }}
-                _active={{ transform: "scale(0.95)" }}
-                transition="all 0.2s"
-                flexShrink={0}
+        <IconButton
+          aria-label="Close"
+          icon={<ArrowLeft size={18} />}
+          onClick={onClose}
+          variant="ghost"
+          borderRadius="full"
+          _hover={{ bg: hoverBg }}
+        />
+        <Heading as="h2" fontSize={{ base: "md", md: "lg" }} fontWeight="700" color={titleColor}>
+          User details
+        </Heading>
+      </Flex>
+
+      <Box minH="100%" bg={pageBg} px={{ base: 3, md: 6 }} pt={{ base: 3, md: 6 }} pb={24}>
+        <VStack align="stretch" spacing={{ base: 3, md: 5 }} maxW="1040px" mx="auto">
+          {/* Profile */}
+          <Box
+            overflow="hidden"
+            bg={surface.bg}
+            borderWidth="1px"
+            borderColor={surface.border}
+            borderRadius="2xl"
+            boxShadow={surface.shadow}
+          >
+            <Box h={{ base: "64px", md: "88px" }} bgGradient={coverBg} />
+            <Flex
+              direction={{ base: "column", sm: "row" }}
+              align={{ base: "center", sm: "flex-start" }}
+              gap={{ base: 3, md: 5 }}
+              px={{ base: 4, md: 6 }}
+              pb={{ base: 5, md: 6 }}
+              textAlign={{ base: "center", sm: "left" }}
+            >
+              <Avatar
+                size="xl"
+                mt="-40px"
+                name={user?.name || "User"}
+                src={user?.pic?.url}
+                bg="blue.500"
+                color="white"
+                borderWidth="4px"
+                borderColor={surface.bg}
               />
-
-              <Box minW={0}>
-                <Text fontSize={{ base: "xl", md: "2xl" }} fontWeight="900" letterSpacing="tight" lineHeight="1.2">
-                  <Box as="span" color={useColorModeValue("gray.800", "white")}>VIEW </Box>
-                  <Box as="span" bgGradient="linear(to-r, #6269FF, #8A2BE2)" bgClip="text">
-                    USER
-                  </Box>
+              <Box minW={0} flex={1} pt={{ sm: 3 }}>
+                <Text fontSize={{ base: "lg", md: "xl" }} fontWeight="700" color={titleColor} wordBreak="break-word">
+                  {user?.name || "User"}
                 </Text>
-                {/* <Text fontSize="10px" color={useColorModeValue("gray.500", "gray.400")} fontWeight="700" letterSpacing="0.2em" mt={0.5}>
-                  VIEWING DETAILED ACCOUNT DETAILS
-                </Text> */}
+                <Flex mt={1} align="center" justify={{ base: "center", sm: "flex-start" }} gap={2} color={muted}>
+                  <Icon as={Mail} boxSize={3.5} flexShrink={0} />
+                  <Text fontSize="sm" wordBreak="break-all">
+                    {user?.email || "No email available"}
+                  </Text>
+                </Flex>
+                <Wrap mt={3} spacing={2} justify={{ base: "center", sm: "flex-start" }}>
+                  <WrapItem>
+                    <Badge colorScheme="blue" variant="subtle" px={3} py={1} borderRadius="full" textTransform="none" fontWeight="600">
+                      {formatRoleLabel(user?.role || "user")}
+                    </Badge>
+                  </WrapItem>
+                  <WrapItem>
+                    <Badge colorScheme={statusMeta.colorScheme} variant="subtle" px={3} py={1} borderRadius="full" textTransform="none" fontWeight="600">
+                      {statusMeta.label}
+                    </Badge>
+                  </WrapItem>
+                </Wrap>
               </Box>
-            </HStack>
-
-            {/* Badges */}
-            <HStack spacing={1.5} flexShrink={0}>
-              <Badge colorScheme="blue" px={2.5} py={0.5} borderRadius="full" fontSize="10px" fontWeight="bold">
-                {formatRoleLabel(user?.role || "user").toUpperCase()}
-              </Badge>
-              <Badge colorScheme={statusMeta.colorScheme} px={2.5} py={0.5} borderRadius="full" fontSize="10px" fontWeight="bold">
-                {statusMeta.label.toUpperCase()}
-              </Badge>
-            </HStack>
-          </HStack>
-        </Box>
-
-        <DrawerBody
-          p={0}
-          overflowY="auto"
-          sx={{
-            "&::-webkit-scrollbar": { width: "4px" },
-            "&::-webkit-scrollbar-track": { background: "transparent" },
-            "&::-webkit-scrollbar-thumb": { background: "#cbd5e1", borderRadius: "4px" },
-          }}
-        >
-          <Box w="100%" px={{ base: 4, md: 8 }} pt={5} pb="150px">
-
-            {/* CONTENT BODY */}
-            <VStack align="stretch" spacing={5}>
-
-              {/* Profile Card */}
-              <SectionCard title="Profile Summary" icon={User} color="blue">
-                <HStack spacing={5} align="center">
-                  <Avatar
-                    size="xl"
-                    name={user?.name || "User"}
-                    src={user?.pic?.url}
-                    bgGradient="linear(to-br, blue.400, purple.500)"
-                    color="white"
-                    fontWeight="bold"
-                    boxShadow="sm"
-                  />
-                  <Box>
-                    <Text fontSize="lg" fontWeight="900" color={useColorModeValue("gray.800", "white")}>
-                      {user?.name}
-                    </Text>
-                    <Text fontSize="sm" color={muted} fontWeight="500">
-                      {user?.email || "No email available"}
-                    </Text>
-                  </Box>
-                </HStack>
-              </SectionCard>
-
-              {/* Account Details */}
-              <SectionCard title="Account Information" icon={Layers} color="purple">
-                <SimpleGrid columns={{ base: 1, sm: 2, md: 3 }} spacingY={5} spacingX={6}>
-                  <DetailField label="Employee Code" value={user?.code} icon={User} color="purple" />
-                  <DetailField label="Mobile Number" value={user?.mobileNumber} icon={Phone} color="green" />
-                  <DetailField label="Designation" value={user?.designation} icon={Briefcase} color="blue" />
-                  <DetailField label="Department" value={user?.department} icon={Layers} color="teal" />
-                  <DetailField label="City" value={user?.city} icon={MapPin} color="orange" />
-                  <DetailField label="State" value={user?.state} icon={MapPin} color="orange" />
-                  <DetailField label="Country" value={user?.country || "India"} icon={MapPin} color="orange" />
-                  <DetailField label="Joining Date" value={user?.joiningDate ? String(user.joiningDate).slice(0, 10) : "--"} icon={Calendar} color="cyan" />
-                </SimpleGrid>
-              </SectionCard>
-
-              {/* Company Details */}
-              <SectionCard title="Organization Context" icon={Building2} color="blue">
-                <SimpleGrid columns={{ base: 1, sm: 2 }} spacingY={5} spacingX={6}>
-                  <DetailField label="Current Company" value={user?.company?.name || user?.company?.company_name || "Unassigned"} icon={Building2} color="indigo" />
-                  <DetailField label="Created By" value={user?.createdBy?.name || user?.createdBy?.email || "System"} icon={Award} color="pink" />
-                </SimpleGrid>
-              </SectionCard>
-
-            </VStack>
+            </Flex>
           </Box>
-        </DrawerBody>
-      </DrawerContent>
-    </Drawer>
+
+          {/* Account Details */}
+          <SectionCard title="Account information">
+            <SimpleGrid columns={{ base: 1, sm: 2, lg: 3 }} spacingY={5} spacingX={6}>
+              <DetailField label="Employee code" value={user?.code} icon={Hash} color="purple" />
+              <DetailField label="Mobile number" value={user?.mobileNumber} icon={Phone} color="green" />
+              <DetailField label="Designation" value={user?.designation} icon={Briefcase} color="blue" />
+              <DetailField label="Department" value={user?.department} icon={Layers} color="teal" />
+              <DetailField label="City" value={user?.city} icon={MapPin} color="orange" />
+              <DetailField label="State" value={user?.state} icon={Map} color="orange" />
+              <DetailField label="Country" value={user?.country || "India"} icon={Globe} color="orange" />
+              <DetailField
+                label="Joining date"
+                value={user?.joiningDate ? String(user.joiningDate).slice(0, 10) : "--"}
+                icon={Calendar}
+                color="cyan"
+              />
+            </SimpleGrid>
+          </SectionCard>
+
+          {/* Company Details */}
+          <SectionCard title="Organization">
+            <SimpleGrid columns={{ base: 1, sm: 2 }} spacingY={5} spacingX={6}>
+              <DetailField
+                label="Current company"
+                value={user?.company?.name || user?.company?.company_name || "Unassigned"}
+                icon={Building2}
+                color="blue"
+              />
+              <DetailField
+                label="Created by"
+                value={user?.createdBy?.name || user?.createdBy?.email || "System"}
+                icon={Award}
+                color="pink"
+              />
+            </SimpleGrid>
+          </SectionCard>
+        </VStack>
+      </Box>
+    </CommonDrawer>
   );
 };
 
