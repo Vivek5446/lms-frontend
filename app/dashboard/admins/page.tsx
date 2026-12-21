@@ -227,19 +227,19 @@ const DirectoryPage = observer(() => {
       description="Only Super Admins can access company management."
       fallbackHref="/dashboard"
     >
-      <Box minH="100vh" bg="transparent" p={{ base: 3, md: 0 }} transition="all 0.3s ease">
-      <Stack spacing={4}>
+      <Box minH="100vh" bg="transparent" p={0} transition="all 0.3s ease">
+      <Stack spacing={{ base: 2.5, md: 4 }}>
         
         {/* Elegant Header Section */}
-        <Box bg={surfaceBg} borderWidth="1px" borderColor={useColorModeValue("gray.200", "gray.700")} rounded={{ base: "xl", md: "2xl" }} px={{ base: 4, md: 6 }} py={{ base: 4, md: 5 }} shadow="sm">
-          <Flex direction={{ base: "column", md: "row" }} justify="space-between" align={{ base: "flex-start", md: "center" }} gap={4}>
-            <HStack spacing={{ base: 3, md: 4 }} align="center">
+        <Box bg={surfaceBg} borderWidth="1px" borderColor={useColorModeValue("gray.200", "gray.700")} rounded={{ base: "xl", md: "2xl" }} px={{ base: 3, md: 6 }} py={{ base: 3, md: 5 }} shadow="sm">
+          <Flex direction={{ base: "column", md: "row" }} justify="space-between" align={{ base: "stretch", md: "center" }} gap={{ base: 2.5, md: 4 }}>
+            <HStack spacing={{ base: 2.5, md: 4 }} align="center" minW={0}>
               <Box 
                 as="button"
                 onClick={() => window.history.back()}
                 color={useColorModeValue("gray.500", "gray.400")}
                 bg={useColorModeValue("gray.100", "whiteAlpha.100")}
-                w={{ base: "36px", md: "40px" }} h={{ base: "36px", md: "40px" }}
+                w={{ base: "34px", md: "40px" }} h={{ base: "34px", md: "40px" }}
                 rounded="full"
                 flexShrink={0}
                 display="flex"
@@ -248,38 +248,40 @@ const DirectoryPage = observer(() => {
                 _hover={{ bg: useColorModeValue("gray.200", "whiteAlpha.200"), color: useColorModeValue("#6269FF", "#9F7AEA"), transform: "translateX(-3px)" }}
                 transition="all 0.2s"
               >
-                <FiArrowLeft size={18} />
+                <FiArrowLeft size={16} />
               </Box>
               <Box display={{ base: "none", md: "flex" }} p={{ base: 2.5, md: 3 }} bgGradient={useColorModeValue("linear(to-br, #6269FF, #8A2BE2)", "linear(to-br, #805AD5, #D53F8C)")} rounded="full" alignItems="center" justifyContent="center" boxShadow="0 4px 15px rgba(98,105,255,0.4)" border="1px solid" borderColor="rgba(255,255,255,0.2)">
                 <Icon as={FiBriefcase} boxSize={{ base: 4, md: 5 }} color="white" />
               </Box>
-              <Box>
-                <Heading size={{ base: "sm", md: "lg" }} fontWeight="900" letterSpacing="tight" lineHeight="1.2" textTransform="uppercase">
+              <Box minW={0} flex={1}>
+                <Heading size={{ base: "sm", md: "lg" }} fontWeight="900" letterSpacing="tight" lineHeight="1.2" textTransform="uppercase" noOfLines={1}>
                   <Box as="span" color={useColorModeValue("gray.900", "white")}>COMPANY </Box>
                   <Box as="span" bgGradient={useColorModeValue("linear(to-r, purple.500, purple.700)", "linear(to-r, purple.300, purple.500)")} bgClip="text">
                     DIRECTORY
                   </Box>
                 </Heading>
-                <Text mt={1} fontSize={{ base: "2xs", md: "xs" }} color="gray.500" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" noOfLines={1}>
+                <Text mt={0.5} fontSize={{ base: "11px", md: "xs" }} color="gray.500" fontWeight="600" letterSpacing={{ base: "0.02em", md: "0.1em" }} textTransform="uppercase" noOfLines={1}>
                   Manage and oversee all organizations in your ecosystem
                 </Text>
               </Box>
             </HStack>
           <Button
-            size="lg"
+            size={{ base: "sm", md: "md" }}
+            w={{ base: "full", md: "auto" }}
             colorScheme="blue"
             bgGradient="linear(to-r, blue.500, teal.500)"
             _hover={{ 
               bgGradient: "linear(to-r, blue.600, teal.600)",
-              transform: "translateY(-2px)",
-              shadow: "xl"
+              transform: "translateY(-1px)",
+              shadow: "lg"
             }}
             _active={{ transform: "translateY(0)" }}
             borderRadius="full"
             leftIcon={<FiPlus />}
             onClick={() => setIsCompanyDrawerOpen(true)}
             transition="all 0.2s"
-            shadow="md"
+            shadow="sm"
+            flexShrink={0}
           >
             New Company
           </Button>
@@ -287,7 +289,7 @@ const DirectoryPage = observer(() => {
         </Box>
 
         {/* Modern Glassmorphic Stat Cards */}
-        <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4} mb={4}>
+        <SimpleGrid columns={{ base: 2, md: 3 }} spacing={{ base: 2, md: 4 }}>
           <StatCard
             label="TOTAL ORGANIZATIONS"
             value={totals.companies}
@@ -300,18 +302,20 @@ const DirectoryPage = observer(() => {
             icon={FiUsers}
             colorScheme="purple"
           />
-          <StatCard
-            label="ACTIVE ADMINS"
-            value={totals.activeAdmins}
-            icon={FiShield}
-            colorScheme="teal"
-          />
+          <Box gridColumn={{ base: "span 2", md: "auto" }}>
+            <StatCard
+              label="ACTIVE ADMINS"
+              value={totals.activeAdmins}
+              icon={FiShield}
+              colorScheme="teal"
+            />
+          </Box>
         </SimpleGrid>
 
         {/* Directory Section */}
-        <VStack spacing={6} align="stretch">
-          <Flex justify="space-between" align={{ base: "start", md: "center" }} gap={4} wrap="wrap">
-            <Box maxW={{ base: "100%", md: "400px" }} w="full">
+        <VStack spacing={{ base: 3, md: 5 }} align="stretch">
+          <Flex justify="space-between" align="center" gap={2} wrap="wrap">
+            <Box flex={1} minW={{ base: "180px", md: "320px" }} maxW={{ base: "100%", md: "400px" }}>
               <CustomInput
                 name="search"
                 type="text"
@@ -324,26 +328,27 @@ const DirectoryPage = observer(() => {
             <Badge 
               bg={useColorModeValue("blue.50", "rgba(59,130,246,0.15)")} 
               color="blue.500" 
-              px={4} 
-              py={2} 
+              px={{ base: 2.5, md: 4 }} 
+              py={{ base: 1.5, md: 2 }} 
               borderRadius="full" 
-              fontSize="sm" 
+              fontSize={{ base: "xs", md: "sm" }} 
               fontWeight="700"
               textTransform="none"
               letterSpacing="normal"
               shadow="sm"
+              flexShrink={0}
             >
-              {filteredCompanies.length} {filteredCompanies.length === 1 ? 'company' : 'companies'} found
+              {filteredCompanies.length} {filteredCompanies.length === 1 ? 'company' : 'companies'}
             </Badge>
           </Flex>
 
           {companies.loading ? (
-            <Flex py={20} justify="center" align="center" direction="column" gap={4}>
+            <Flex py={16} justify="center" align="center" direction="column" gap={3}>
               <Spinner size="xl" thickness="4px" speed="0.65s" color="blue.500" />
               <Text color={mutedText} fontWeight="500">Loading directory...</Text>
             </Flex>
           ) : filteredCompanies.length ? (
-            <Grid templateColumns={{ base: "1fr", md: "repeat(2, 1fr)", xl: "repeat(3, 1fr)" }} gap={8}>
+            <Grid templateColumns={{ base: "1fr", md: "repeat(2, 1fr)", xl: "repeat(3, 1fr)" }} gap={{ base: 2.5, md: 5 }}>
               {filteredCompanies.map((company: any) => {
                 const locationStr = company.addressInfo?.[0]
                   ? [company.addressInfo[0].city, company.addressInfo[0].country]
@@ -358,14 +363,14 @@ const DirectoryPage = observer(() => {
                     bg={useColorModeValue("white", "gray.800")}
                     borderWidth="1px"
                     borderColor={useColorModeValue("gray.200", "gray.700")}
-                    borderRadius="2xl"
+                    borderRadius={{ base: "xl", md: "2xl" }}
                     overflow="hidden"
                     shadow="sm"
                     transition="all 0.3s cubic-bezier(0.4, 0, 0.2, 1)"
                     _hover={{
                       borderColor: "blue.300",
                       boxShadow: "md",
-                      transform: "translateY(-4px)",
+                      transform: "translateY(-3px)",
                     }}
                     cursor="pointer"
                     onClick={() => openCompanyWorkspace(company._id)}
@@ -377,18 +382,18 @@ const DirectoryPage = observer(() => {
                       top={0}
                       left={0}
                       right={0}
-                      h="4px"
+                      h="3px"
                       bgGradient="linear(to-r, blue.400, teal.400)"
                       opacity={0}
                       _groupHover={{ opacity: 1 }}
                       transition="opacity 0.2s"
                     />
                     
-                    <Box p={6}>
-                      <HStack align="start" justify="space-between" mb={4}>
-                        <HStack align="center" spacing={4}>
+                    <Box p={{ base: 3.5, md: 5 }}>
+                      <HStack align="start" justify="space-between" mb={{ base: 2.5, md: 3.5 }}>
+                        <HStack align="center" spacing={{ base: 3, md: 3.5 }} minW={0} flex={1}>
                           <Avatar
-                            size="md"
+                            size={{ base: "sm", md: "md" }}
                             name={company.company_name}
                             src={company?.logo?.url}
                             bgGradient="linear(to-br, blue.500, teal.500)"
@@ -396,21 +401,22 @@ const DirectoryPage = observer(() => {
                             fontWeight="bold"
                             borderRadius="xl"
                             shadow="sm"
+                            flexShrink={0}
                           />
-                          <Box>
+                          <Box minW={0} flex={1}>
                             <Tooltip label={company.company_name} placement="top" hasArrow>
-                              <Text fontSize="lg" fontWeight="800" color={headingText} noOfLines={1}>
+                              <Text fontSize={{ base: "md", md: "lg" }} fontWeight="800" color={headingText} noOfLines={1}>
                                 {company.company_name}
                               </Text>
                             </Tooltip>
-                            <HStack spacing={2} mt={1}>
+                            <HStack spacing={2} mt={0.5}>
                               <Badge
                                 colorScheme={company.companyType === "school" ? "purple" : "blue"}
                                 variant="solid"
                                 borderRadius="full"
                                 px={2}
                                 textTransform="capitalize"
-                                fontSize="xs"
+                                fontSize="10px"
                               >
                                 {company.companyType || "Standard"}
                               </Badge>
@@ -425,6 +431,8 @@ const DirectoryPage = observer(() => {
                           <Box
                             w={2.5}
                             h={2.5}
+                            flexShrink={0}
+                            mt={1}
                             borderRadius="full"
                             bg={company.is_active ? "green.400" : "red.400"}
                             boxShadow={company.is_active ? "0 0 8px rgba(72, 187, 120, 0.6)" : "none"}
@@ -433,34 +441,34 @@ const DirectoryPage = observer(() => {
                         </Tooltip>
                       </HStack>
 
-                      <Divider my={4} borderColor={borderColor} />
+                      <Divider my={{ base: 2.5, md: 3.5 }} borderColor={borderColor} />
 
-                      <VStack spacing={3} align="start" mb={6} flex="1">
-                        <HStack spacing={3} color={mutedText} w="full">
-                          <Icon as={FiMapPin} color="gray.400" boxSize="14px" />
-                          <Text fontSize="sm" fontWeight="500" noOfLines={1} textTransform="capitalize">
+                      <VStack spacing={{ base: 1.5, md: 2.5 }} align="start" mb={{ base: 3, md: 4 }} flex="1">
+                        <HStack spacing={2.5} color={mutedText} w="full">
+                          <Icon as={FiMapPin} color="gray.400" boxSize="13px" flexShrink={0} />
+                          <Text fontSize={{ base: "xs", md: "sm" }} fontWeight="500" noOfLines={1} textTransform="capitalize">
                             {locationStr}
                           </Text>
                         </HStack>
 
-                        <HStack spacing={3} color={mutedText} w="full">
-                          <Icon as={FiGlobe} color="gray.400" boxSize="14px" />
-                          <Text fontSize="sm" fontWeight="500" noOfLines={1}>
+                        <HStack spacing={2.5} color={mutedText} w="full">
+                          <Icon as={FiGlobe} color="gray.400" boxSize="13px" flexShrink={0} />
+                          <Text fontSize={{ base: "xs", md: "sm" }} fontWeight="500" noOfLines={1}>
                             {company.tenantUrl || company.customDomain || company.tenantSlug || "No domain set"}
                           </Text>
                         </HStack>
 
-                        <HStack spacing={3} color={mutedText} w="full">
-                          <Icon as={FiMail} color="gray.400" boxSize="14px" />
-                          <Text fontSize="sm" fontWeight="500" noOfLines={1}>
+                        <HStack spacing={2.5} color={mutedText} w="full">
+                          <Icon as={FiMail} color="gray.400" boxSize="13px" flexShrink={0} />
+                          <Text fontSize={{ base: "xs", md: "sm" }} fontWeight="500" noOfLines={1}>
                             {company.companyEmail || company.mobileNo || "No contact info"}
                           </Text>
                         </HStack>
                         
                         {company.departments && company.departments.length > 0 && (
-                          <HStack spacing={3} color={mutedText} w="full">
-                            <Icon as={FiLayers} color="gray.400" boxSize="14px" />
-                            <Text fontSize="sm" fontWeight="500" noOfLines={1}>
+                          <HStack spacing={2.5} color={mutedText} w="full">
+                            <Icon as={FiLayers} color="gray.400" boxSize="13px" flexShrink={0} />
+                            <Text fontSize={{ base: "xs", md: "sm" }} fontWeight="500" noOfLines={1}>
                               {company.departments.length} Department{company.departments.length > 1 ? 's' : ''}
                             </Text>
                           </HStack>
@@ -468,15 +476,16 @@ const DirectoryPage = observer(() => {
                       </VStack>
 
                       <Button
-                        variant="ghost"
+                        variant="subtle"
+                        bg={useColorModeValue("blue.50", "whiteAlpha.100")}
+                        color={useColorModeValue("blue.600", "blue.300")}
                         rightIcon={<FiArrowRight />}
                         size="sm"
-                        colorScheme="blue"
-                        borderRadius="full"
+                        borderRadius="xl"
                         w="full"
                         justifyContent="space-between"
-                        px={4}
-                        _groupHover={{ bg: "blue.50", color: "blue.600" }}
+                        px={3.5}
+                        _groupHover={{ bg: useColorModeValue("blue.100", "whiteAlpha.200") }}
                       >
                         Open Workspace
                       </Button>
@@ -493,31 +502,32 @@ const DirectoryPage = observer(() => {
               bg={surfaceBg}
               border="2px dashed"
               borderColor={borderColor}
-              borderRadius="3xl"
-              p={12}
+              borderRadius={{ base: "2xl", md: "3xl" }}
+              p={{ base: 6, md: 12 }}
               textAlign="center"
-              minH="400px"
+              minH={{ base: "260px", md: "400px" }}
             >
               <Flex
-                w="80px"
-                h="80px"
+                w={{ base: "56px", md: "80px" }}
+                h={{ base: "56px", md: "80px" }}
                 bg="blue.50"
                 color="blue.500"
                 borderRadius="full"
                 align="center"
                 justify="center"
-                mb={6}
+                mb={{ base: 4, md: 6 }}
               >
-                <Icon as={FiSearch} boxSize={10} />
+                <Icon as={FiSearch} boxSize={{ base: 6, md: 10 }} />
               </Flex>
-              <Text fontWeight="800" fontSize="2xl" color={headingText}>
+              <Text fontWeight="800" fontSize={{ base: "lg", md: "2xl" }} color={headingText}>
                 No organizations found
               </Text>
-              <Text mt={3} color={mutedText} maxW="md">
+              <Text mt={2} fontSize={{ base: "xs", md: "sm" }} color={mutedText} maxW="md">
                 We couldn't find any organizations matching your current search criteria. Try adjusting your search or clear the filter.
               </Text>
               <Button
-                mt={8}
+                mt={5}
+                size="sm"
                 colorScheme="blue"
                 variant="outline"
                 borderRadius="full"
@@ -540,15 +550,15 @@ const DirectoryPage = observer(() => {
         <DrawerOverlay backdropFilter="blur(8px)" bg="blackAlpha.300" />
         <DrawerContent borderLeftRadius={{ base: "none", md: "3xl" }} shadow="2xl">
           <DrawerCloseButton top={4} right={4} size="lg" />
-          <DrawerHeader borderBottomWidth="1px" borderColor={borderColor} py={6} px={8}>
-            <Text fontSize="2xl" fontWeight="800" bgGradient="linear(to-r, blue.500, teal.500)" bgClip="text">
+          <DrawerHeader borderBottomWidth="1px" borderColor={borderColor} py={{ base: 4, md: 6 }} px={{ base: 4, md: 8 }}>
+            <Text fontSize={{ base: "xl", md: "2xl" }} fontWeight="800" bgGradient="linear(to-r, blue.500, teal.500)" bgClip="text">
               Create New Company
             </Text>
-            <Text fontSize="sm" color={mutedText} mt={1}>
+            <Text fontSize={{ base: "xs", md: "sm" }} color={mutedText} mt={1}>
               Fill in the details to register a new organization
             </Text>
           </DrawerHeader>
-          <DrawerBody pb={8} pt={6} px={8}>
+          <DrawerBody pb={8} pt={{ base: 4, md: 6 }} px={{ base: 4, md: 8 }}>
             <CompanyForm
               onSubmit={handleCreateCompany}
               onClose={() => setIsCompanyDrawerOpen(false)}

@@ -6,28 +6,24 @@ import {
   Button,
   Drawer,
   DrawerBody,
-  DrawerCloseButton,
   DrawerContent,
-  DrawerFooter,
-  DrawerHeader,
   DrawerOverlay,
   Flex,
   HStack,
-  IconButton,
   Icon,
+  IconButton,
   SimpleGrid,
   Text,
   VStack,
-  useColorModeValue,
   useBreakpointValue,
+  useColorModeValue
 } from "@chakra-ui/react";
+import { City, Country, State } from "country-state-city";
+import { ArrowLeft, Image as ImageIcon, User } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Building2, Image as ImageIcon, Layers, Lock, User, ArrowLeft } from "lucide-react";
 import CustomInput from "../../../component/config/component/customInput/CustomInput";
 import { genderOptions } from "../../../config/constant";
 import { isValidPhoneNumber, normalizePhoneNumber } from "../../../config/utils/phone";
-import ManagerHierarchy from "./ManagerHierarchy";
-import { Country, State, City } from "country-state-city";
 
 /* ================= SECTION CARD ================= */
 const SectionCard = ({ title, icon, children, color }: any) => {
