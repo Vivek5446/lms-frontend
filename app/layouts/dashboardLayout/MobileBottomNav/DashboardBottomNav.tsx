@@ -1,6 +1,6 @@
 "use client";
 
-import MobileBottomDrawer from "@/app/component/common/MobileBottomDrawer/MobileBottomDrawer";
+import CommonDrawer from "@/app/component/common/Drawer/CommonDrawer";
 import { hasPermission } from "@/app/config/utils/permissions";
 import { expandRoleAliases } from "@/app/config/utils/roleAccess";
 import stores from "@/app/store/stores";
@@ -14,7 +14,6 @@ import {
   Text,
   useColorMode,
   useColorModeValue,
-  useDisclosure,
 } from "@chakra-ui/react";
 import { observer } from "mobx-react-lite";
 import { usePathname, useRouter } from "next/navigation";
@@ -63,12 +62,16 @@ function hasActiveChild(pathname: string | null, item: any): boolean {
 const DashboardBottomNav = observer(() => {
   const {
     auth: { user, userType },
+    layout: { openMobileSideDrawer, setOpenMobileSideDrawer },
   } = stores;
   const { colorMode } = useColorMode();
   const pathname = usePathname();
   const router = useRouter();
-  const { isOpen, onOpen, onClose } = useDisclosure();
   const [expandedIds, setExpandedIds] = useState<Record<number, boolean>>({});
+
+  const isOpen = openMobileSideDrawer;
+  const onOpen = () => setOpenMobileSideDrawer(true);
+  const onClose = () => setOpenMobileSideDrawer(false);
 
   const isLight = colorMode === "light";
   const activeColor = useColorModeValue("purple.600", "purple.300");
@@ -99,23 +102,22 @@ const DashboardBottomNav = observer(() => {
         (!item.permissionKey || hasPermission(user, item.permissionKey))
     );
 
-    return [...mainItems, ...footerItems]
-      .filter((item: any) => !isDepartmentItem(item))
-      .map((item: any) =>
-        Array.isArray(item.children)
-          ? {
-              ...item,
-              children: item.children.filter(
-                (child: any) => !isDepartmentItem(child)
-              ),
-            }
-          : item
-      );
+    return [...mainItems, ...footerItems];
   }, [roleList, user]);
 
-  // 3 primary items + "More" = 4 tabs total
-  const primaryItems = useMemo(() => allItems.slice(0, 3), [allItems]);
-  const moreItems = useMemo(() => allItems.slice(3), [allItems]);
+  // 3 primary items (excluding Departments so Departments appears in More Options) + "More" = 4 tabs total
+  const primaryItems = useMemo(
+    () => allItems.filter((item: any) => !isDepartmentItem(item)).slice(0, 3),
+    [allItems]
+  );
+  const primaryIds = useMemo(
+    () => new Set(primaryItems.map((item: any) => item.id)),
+    [primaryItems]
+  );
+  const moreItems = useMemo(
+    () => allItems.filter((item: any) => !primaryIds.has(item.id)),
+    [allItems, primaryIds]
+  );
 
   const isMoreActive = useMemo(
     () => isOpen || moreItems.some((item) => hasActiveChild(pathname, item)),
@@ -140,6 +142,140 @@ const DashboardBottomNav = observer(() => {
       color: isLight ? `${c}.500` : `${c}.300`,
     };
   };
+
+  const renderDrawerItems = (items: any[], depth = 0, parentToneIndex = 0) =>
+    items.map((item: any, index: number) => {
+      const hasChildren = Boolean(item.children && item.children.length > 0);
+      const active =
+        depth === 0
+          ? hasActiveChild(pathname, item)
+          : isItemActive(pathname, item.url) || hasActiveChild(pathname, item);
+      const isExpanded = Boolean(expandedIds[item.id] ?? active);
+      const tone = getIconTone(depth === 0 ? index : parentToneIndex);
+
+      if (depth === 0) {
+        return (
+          <Box key={item.id}>
+            <Flex
+              as="button"
+              type="button"
+              w="100%"
+              align="center"
+              justify="space-between"
+              px={3.5}
+              py={3}
+              borderRadius="xl"
+              bg={active ? itemActiveBg : itemSurface}
+              color={active ? activeColor : undefined}
+              _hover={{ bg: itemHoverBg }}
+              _active={{ transform: "scale(0.99)" }}
+              transition="all 0.15s ease"
+              onClick={() => {
+                if (hasChildren) {
+                  toggleExpand(item.id);
+                } else {
+                  navigateTo(item.url);
+                }
+              }}
+            >
+              <HStack spacing={3} minW={0}>
+                <Flex
+                  w="36px"
+                  h="36px"
+                  borderRadius="lg"
+                  align="center"
+                  justify="center"
+                  bg={tone.bg}
+                  color={tone.color}
+                  fontSize="17px"
+                  flexShrink={0}
+                >
+                  {item.icon}
+                </Flex>
+                <Text fontSize="sm" fontWeight="700" noOfLines={1}>
+                  {item.name}
+                </Text>
+              </HStack>
+              <Icon
+                as={
+                  hasChildren
+                    ? isExpanded
+                      ? FiChevronDown
+                      : FiChevronRight
+                    : FiChevronRight
+                }
+                boxSize={4}
+                color={inactiveColor}
+              />
+            </Flex>
+
+            {hasChildren ? (
+              <Collapse in={isExpanded} animateOpacity>
+                <Stack spacing={1} pl={5} pt={1.5} pb={1}>
+                  {renderDrawerItems(item.children, depth + 1, index)}
+                </Stack>
+              </Collapse>
+            ) : null}
+          </Box>
+        );
+      }
+
+      return (
+        <Box key={item.id}>
+          <Flex
+            as="button"
+            type="button"
+            w="100%"
+            align="center"
+            justify="space-between"
+            px={3}
+            py={2.5}
+            borderRadius="lg"
+            bg={active ? itemActiveBg : "transparent"}
+            color={active ? activeColor : inactiveColor}
+            _hover={{ bg: itemHoverBg }}
+            onClick={() => {
+              if (hasChildren) {
+                toggleExpand(item.id);
+              } else {
+                navigateTo(item.url);
+              }
+            }}
+          >
+            <HStack spacing={2.5} minW={0}>
+              <Box fontSize="13px" color={tone.color}>
+                {item.icon}
+              </Box>
+              <Text
+                fontSize="xs"
+                fontWeight={active ? "700" : "600"}
+                noOfLines={1}
+              >
+                {item.name}
+              </Text>
+            </HStack>
+            <Icon
+              as={
+                hasChildren
+                  ? isExpanded
+                    ? FiChevronDown
+                    : FiChevronRight
+                  : FiChevronRight
+              }
+              boxSize={3.5}
+            />
+          </Flex>
+
+          {hasChildren ? (
+            <Collapse in={isExpanded} animateOpacity>
+              <Stack spacing={1} pl={4} pt={1} pb={0.5}>
+                {renderDrawerItems(item.children, depth + 1, parentToneIndex)}
+              </Stack>
+            </Collapse>
+          ) : null}
+        </Box>
+      );
+    });
 
   return (
     <>
@@ -248,122 +384,16 @@ const DashboardBottomNav = observer(() => {
         </Flex>
       </Box>
 
-      <MobileBottomDrawer
+      <CommonDrawer
         isOpen={isOpen}
         onClose={onClose}
         title="More Options"
         subtitle="All dashboard sections"
-        isFullScreen={true}
+        isFullHeight
+        bodyProps={{ p: 4 }}
       >
-        <Stack spacing={2}>
-          {moreItems.map((item: any, index: number) => {
-            const hasChildren = Boolean(
-              item.children && item.children.length > 0
-            );
-            const active = hasActiveChild(pathname, item);
-            const isExpanded = Boolean(expandedIds[item.id] ?? active);
-            const tone = getIconTone(index);
-
-            return (
-              <Box key={item.id}>
-                <Flex
-                  as="button"
-                  type="button"
-                  w="100%"
-                  align="center"
-                  justify="space-between"
-                  px={3.5}
-                  py={3}
-                  borderRadius="xl"
-                  bg={active ? itemActiveBg : itemSurface}
-                  color={active ? activeColor : undefined}
-                  _hover={{ bg: itemHoverBg }}
-                  _active={{ transform: "scale(0.99)" }}
-                  transition="all 0.15s ease"
-                  onClick={() => {
-                    if (hasChildren) {
-                      toggleExpand(item.id);
-                    } else {
-                      navigateTo(item.url);
-                    }
-                  }}
-                >
-                  <HStack spacing={3} minW={0}>
-                    <Flex
-                      w="36px"
-                      h="36px"
-                      borderRadius="lg"
-                      align="center"
-                      justify="center"
-                      bg={tone.bg}
-                      color={tone.color}
-                      fontSize="17px"
-                      flexShrink={0}
-                    >
-                      {item.icon}
-                    </Flex>
-                    <Text fontSize="sm" fontWeight="700" noOfLines={1}>
-                      {item.name}
-                    </Text>
-                  </HStack>
-                  <Icon
-                    as={
-                      hasChildren
-                        ? isExpanded
-                          ? FiChevronDown
-                          : FiChevronRight
-                        : FiChevronRight
-                    }
-                    boxSize={4}
-                    color={inactiveColor}
-                  />
-                </Flex>
-
-                {hasChildren ? (
-                  <Collapse in={isExpanded} animateOpacity>
-                    <Stack spacing={1} pl={5} pt={1.5} pb={1}>
-                      {item.children?.map((child: any) => {
-                        const childActive = isItemActive(pathname, child.url);
-                        return (
-                          <Flex
-                            key={child.id}
-                            as="button"
-                            type="button"
-                            w="100%"
-                            align="center"
-                            justify="space-between"
-                            px={3}
-                            py={2.5}
-                            borderRadius="lg"
-                            bg={childActive ? itemActiveBg : "transparent"}
-                            color={childActive ? activeColor : inactiveColor}
-                            _hover={{ bg: itemHoverBg }}
-                            onClick={() => navigateTo(child.url)}
-                          >
-                            <HStack spacing={2.5} minW={0}>
-                              <Box fontSize="13px" color={tone.color}>
-                                {child.icon}
-                              </Box>
-                              <Text
-                                fontSize="xs"
-                                fontWeight={childActive ? "700" : "600"}
-                                noOfLines={1}
-                              >
-                                {child.name}
-                              </Text>
-                            </HStack>
-                            <Icon as={FiChevronRight} boxSize={3.5} />
-                          </Flex>
-                        );
-                      })}
-                    </Stack>
-                  </Collapse>
-                ) : null}
-              </Box>
-            );
-          })}
-        </Stack>
-      </MobileBottomDrawer>
+        <Stack spacing={2}>{renderDrawerItems(moreItems)}</Stack>
+      </CommonDrawer>
     </>
   );
 });

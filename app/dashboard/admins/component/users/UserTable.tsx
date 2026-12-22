@@ -1,6 +1,12 @@
 "use client";
 
-import { Badge, Box, Tooltip, Text } from "@chakra-ui/react";
+import {
+  Badge,
+  Box,
+  Tooltip,
+  useBreakpointValue,
+  useColorModeValue,
+} from "@chakra-ui/react";
 import { observer } from "mobx-react-lite";
 import { useCallback, useEffect, useState } from "react";
 import useDebounce from "../../../../component/config/component/customHooks/useDebounce";
@@ -8,17 +14,45 @@ import CustomTable from "../../../../component/config/component/CustomTable/Cust
 import { formatDate } from "../../../../component/config/utils/dateUtils";
 import { tablePageLimit } from "../../../../component/config/utils/variable";
 import stores from "../../../../store/stores";
+import MobileUsersList, { UserStatusMeta } from "../../../users/components/MobileUsersList";
+import UserDetailsModal from "../../../users/components/UserDetailsModal";
 
-const getUserStatusMeta = (user: any) => {
+const getUserStatusMeta = (user: any): UserStatusMeta => {
   if (user?.status === "INACTIVE" || user?.is_enabled === false || user?.isEnabled === false) {
-    return { label: "Inactive", colorScheme: "red" };
+    return {
+      label: "Inactive",
+      colorScheme: "red",
+      dotColor: "red.500",
+      helperText: "Login blocked",
+    };
   }
 
   if (user?.status === "ACTIVE" || user?.is_active) {
-    return { label: "Active", colorScheme: "green" };
+    return {
+      label: "Active",
+      colorScheme: "green",
+      dotColor: "green.500",
+      helperText: "Can access portal",
+    };
   }
 
-  return { label: "Pending", colorScheme: "orange" };
+  return {
+    label: "Pending",
+    colorScheme: "orange",
+    dotColor: "orange.500",
+    helperText: "Setup incomplete",
+  };
+};
+
+const formatRoleLabel = (role: string) => {
+  if (!role) return "Role";
+  if (role === "departmenthead") return "Department Head";
+  if (role === "admin") return "Admin";
+  if (role === "user") return "User";
+  return role
+    .split("-")
+    .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1)}`)
+    .join(" ");
 };
 
 const UserTable = observer(({
@@ -39,7 +73,10 @@ const UserTable = observer(({
 
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
+  const [viewUser, setViewUser] = useState<any>(null);
   const debouncedSearchQuery = useDebounce(searchQuery, 600);
+  const isCompact = useBreakpointValue({ base: true, lg: false }) ?? false;
+  const muted = useColorModeValue("gray.500", "gray.400");
 
   const applyGetAllAdmins = useCallback(
     ({ page = 1, limit = tablePageLimit, reset = false }) => {
@@ -207,53 +244,83 @@ const UserTable = observer(({
   ];
 
   return (
-    <Box p={4}>
-      <CustomTable
-        title={title}
-        data={
-          user.data?.map((admin: any, index: number) => ({
-            ...admin,
-            sno: index + 1 + (currentPage - 1) * tablePageLimit,
-          })) || []
-        }
-        columns={columns}
-        actions={{
-          actionBtn: {
-            addKey: {
-              showAddButton,
-              function: () => onAdd(),
+    <Box p={0}>
+      {isCompact ? (
+        <MobileUsersList
+          users={user.data || []}
+          loading={user.loading}
+          search={searchQuery}
+          setSearch={(val: string) => {
+            setSearchQuery(val);
+            setCurrentPage(1);
+          }}
+          page={currentPage}
+          setPage={setCurrentPage}
+          pagination={{ totalPages: user.totalPages || 1 }}
+          muted={muted}
+          formatRoleLabel={formatRoleLabel}
+          getUserStatusMeta={getUserStatusMeta}
+          onView={(entry: any) => setViewUser(entry)}
+          onEdit={(entry: any) => onEdit(entry)}
+          onDelete={(entry: any) => onDelete(entry)}
+          canEdit
+          canDelete
+        />
+      ) : (
+        <CustomTable
+          title={title}
+          data={
+            user.data?.map((admin: any, index: number) => ({
+              ...admin,
+              sno: index + 1 + (currentPage - 1) * tablePageLimit,
+            })) || []
+          }
+          columns={columns}
+          actions={{
+            actionBtn: {
+              addKey: {
+                showAddButton,
+                function: () => onAdd(),
+              },
+              editKey: {
+                showEditButton: true,
+                function: (entry: any) => onEdit(entry),
+              },
+              viewKey: {
+                showViewButton: false,
+                function: () => null,
+              },
+              deleteKey: {
+                showDeleteButton: true,
+                function: (entry: any) => onDelete(entry),
+              },
             },
-            editKey: {
-              showEditButton: true,
-              function: (entry: any) => onEdit(entry),
+            search: {
+              show: true,
+              searchValue: searchQuery,
+              onSearchChange: (e: any) => setSearchQuery(e.target.value),
             },
-            viewKey: {
-              showViewButton: false,
-              function: () => null,
+            resetData: {
+              show: true,
+              text: "Reset Data",
+              function: resetTableData,
             },
-            deleteKey: {
-              showDeleteButton: true,
-              function: (entry: any) => onDelete(entry),
+            pagination: {
+              show: true,
+              onClick: (page: number) => setCurrentPage(page),
+              currentPage,
+              totalPages: user.totalPages || 1,
             },
-          },
-          search: {
-            show: true,
-            searchValue: searchQuery,
-            onSearchChange: (e: any) => setSearchQuery(e.target.value),
-          },
-          resetData: {
-            show: true,
-            text: "Reset Data",
-            function: resetTableData,
-          },
-          pagination: {
-            show: true,
-            onClick: (page: number) => setCurrentPage(page),
-            currentPage,
-            totalPages: user.totalPages || 1,
-          },
-        }}
-        loading={user.loading}
+          }}
+          loading={user.loading}
+        />
+      )}
+
+      <UserDetailsModal
+        isOpen={Boolean(viewUser)}
+        onClose={() => setViewUser(null)}
+        user={viewUser}
+        formatRoleLabel={formatRoleLabel}
       />
     </Box>
   );

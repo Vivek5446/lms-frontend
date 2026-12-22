@@ -1,20 +1,66 @@
 "use client";
 
-import { Flex, IconButton, useBreakpointValue } from "@chakra-ui/react";
+import { Avatar, Box, Flex, IconButton, Text, useBreakpointValue, useColorModeValue, useTheme } from "@chakra-ui/react";
 import { observer } from "mobx-react-lite";
+import { useRouter } from "next/navigation";
 import { BiLeftArrowAlt, BiRightArrowAlt } from "react-icons/bi";
+import { dashboard } from "../../../../../config/utils/routes";
 import stores from "../../../../../store/stores";
 import SearchBar from "../HeaderNavbar/SearchBar/SearchBar";
 
 const HeaderLogo = observer(() => {
+  const router = useRouter();
+  const theme = useTheme();
   const isLargerThanXl = useBreakpointValue({ xl: true }) ?? false;
+  const isMobile = useBreakpointValue({ base: true, md: false }) ?? false;
+  const isSidebarHidden = useBreakpointValue({ base: true, lg: false }) ?? false;
+  const brandTitleColor = useColorModeValue("gray.800", "white");
 
   const {
+    auth: { user },
     layout: { fullScreenMode, openDashSidebarFun, isCallapse },
   } = stores;
 
+  const brandScale = (theme.colors?.brand || {}) as Record<number, string>;
+  const companyName = user?.companyDetails?.company_name ?? "Dashboard";
+  const logoUrl = user?.companyDetails?.logo?.url;
+
   return (
     <Flex width="100%" minW={0} alignItems="center" gap={{ base: 2, md: 3 }}>
+      {isSidebarHidden && (
+        <Flex
+          as="button"
+          type="button"
+          onClick={() => router.push(dashboard.home)}
+          align="center"
+          gap={2}
+          minW={0}
+          flexShrink={0}
+          aria-label="Go to dashboard home"
+        >
+          <Avatar
+            size="sm"
+            name={companyName}
+            src={logoUrl}
+            borderRadius="lg"
+            bg={brandScale[500] || "#4F46E5"}
+            color="white"
+            fontWeight="bold"
+          />
+          <Box minW={0} textAlign="left">
+            <Text
+              fontSize="sm"
+              fontWeight="700"
+              color={brandTitleColor}
+              noOfLines={1}
+              maxW={{ base: "150px", sm: "220px" }}
+            >
+              {companyName}
+            </Text>
+          </Box>
+        </Flex>
+      )}
+
       {isLargerThanXl && (
         <Flex alignItems="center" flexShrink={0}>
           {/* Sidebar collapse/expand toggle */}
@@ -67,7 +113,7 @@ const HeaderLogo = observer(() => {
           />
         </Flex>
       )}
-      <SearchBar />
+      {!isMobile && <SearchBar />}
     </Flex>
   );
 });

@@ -331,18 +331,17 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
   const creatableRoles = useMemo(
     () => [
       ...(canCreateUsers ? ["user"] : []),
-      ...(isSuperadmin ? ["admin"] : []),
       ...(canCreateDepartmentHeads ? ["departmenthead"] : []),
       ...(canCreateManagers
         ? Array.from({ length: selectedUserManagerLevels }, (_, index) => `l${index + 1}-manager`)
         : []),
     ],
-    [canCreateDepartmentHeads, canCreateManagers, canCreateUsers, isSuperadmin, selectedUserManagerLevels]
+    [canCreateDepartmentHeads, canCreateManagers, canCreateUsers, selectedUserManagerLevels]
   );
 
   const roleOptions = useMemo(() => {
     const roleSet = new Set(creatableRoles);
-    if (userForm.id && userForm.role) {
+    if (userForm.id && userForm.role && userForm.role !== "admin") {
       roleSet.add(userForm.role);
     }
 

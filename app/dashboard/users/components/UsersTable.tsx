@@ -575,7 +575,7 @@ const UsersTable = ({
 
         {!isCompact ? (
           <CustomTable
-            title=""
+            title="Users"
             data={users}
             columns={tableColumns}
             loading={loading}

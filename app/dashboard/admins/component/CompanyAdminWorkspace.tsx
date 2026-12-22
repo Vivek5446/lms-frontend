@@ -18,13 +18,9 @@ import {
   Card,
   CardBody,
   CardHeader,
-  Drawer,
-  DrawerBody,
-  DrawerCloseButton,
-  DrawerContent,
-  DrawerHeader,
-  DrawerOverlay,
   Flex,
+  GridItem,
+  GridItemProps,
   Heading,
   HStack,
   IconButton,
@@ -35,6 +31,7 @@ import {
   Radio,
   RadioGroup,
   SimpleGrid,
+  SystemProps,
   Tab,
   TabList,
   TabPanel,
@@ -67,6 +64,7 @@ import {
   FiUnlock,
   FiUsers
 } from "react-icons/fi";
+import CommonDrawer from "../../../component/common/Drawer/CommonDrawer";
 import ConfirmationModal from "../../../component/common/ConfirmationModal/ConfirmationModal";
 import StatCard from "../../../component/common/StatCard/StatCard";
 import { getApiErrorMessage } from "../../../config/utils/apiError";
@@ -77,6 +75,7 @@ import UsersView from "../../users/UsersView";
 import UserDrawer from "../../users/components/UserDrawer";
 import CompanyForm from "./CompanyForm";
 import UserTable from "./users/UserTable";
+import { IconType } from "react-icons";
 
 const emptyManager = (level: number) => ({ level, selectedManager: null });
 const parseManagerLevel = (role: string) => {
@@ -131,40 +130,72 @@ type CompanyStatusScope = "company_admin" | "all_users";
 
 
 
-// Compact Info Row Component
-const InfoRow = ({
-  label,
-  value,
-  icon: IconEl,
-}: {
+interface InfoRowProps {
   label: string;
   value: string;
-  icon: any;
-}) => {
+  icon: IconType;
+  isMono?: boolean;
+  gridColumn?: GridItemProps["colSpan"] | SystemProps["gridColumn"];
+}
+
+function InfoRow({ label, value, icon: Icon, isMono, gridColumn }: InfoRowProps) {
+  const isEmpty = !value || value === "—";
+
   return (
-    <HStack spacing={3} align="flex-start">
-      <Flex
-        w="28px"
-        h="28px"
-        bg={useColorModeValue("gray.100", "gray.700")}
+    <GridItem colSpan={typeof gridColumn === "number" ? gridColumn : undefined} sx={typeof gridColumn === "object" ? { gridColumn } : undefined} minW={0}>
+      <HStack
+        align="flex-start"
+        spacing={3}
+        p={{ base: 3, md: 3.5 }}
         borderRadius="lg"
-        align="center"
-        justify="center"
-        color={useColorModeValue("blue.500", "blue.300")}
+        bg={{ base: "blackAlpha.200", md: "transparent" }}
+        _dark={{ bg: { base: "whiteAlpha.50", md: "transparent" } }}
+        border="1px solid"
+        borderColor={{ base: "blackAlpha.100", md: "transparent" }}
+        h="full"
       >
-        <IconEl size={14} />
-      </Flex>
-      <Box>
-        <Text fontSize="xs" fontWeight="600" color="gray.500" textTransform="uppercase" letterSpacing="wide">
-          {label}
-        </Text>
-        <Text fontSize="sm" fontWeight="500" color={useColorModeValue("gray.700", "gray.200")}>
-          {value || "—"}
-        </Text>
-      </Box>
-    </HStack>
+        <Flex
+          align="center"
+          justify="center"
+          w={8}
+          h={8}
+          borderRadius="md"
+          bg="blackAlpha.100"
+          _dark={{ bg: "whiteAlpha.100" }}
+          flexShrink={0}
+          mt={0.5}
+        >
+          <Icon size={15} />
+        </Flex>
+
+        <Box flex={1} minW={0}>
+          <Text
+            fontSize="xs"
+            fontWeight="600"
+            textTransform="uppercase"
+            letterSpacing="0.04em"
+            opacity={0.65}
+            mb={0.5}
+          >
+            {label}
+          </Text>
+          <Text
+            fontSize="sm"
+            fontWeight="500"
+            fontFamily={isMono ? "mono" : undefined}
+            color={isEmpty ? "gray.400" : undefined}
+            lineHeight="1.45"
+            overflowWrap="anywhere"
+            wordBreak="break-word"
+          >
+            {value}
+          </Text>
+        </Box>
+      </HStack>
+    </GridItem>
   );
-};
+}
+
 
 const CompanyAdminWorkspace = ({
   company,
@@ -213,9 +244,9 @@ const CompanyAdminWorkspace = ({
   const currentRole = String(currentUser?.role || currentUser?.userType || "").trim().toLowerCase();
   const isSuperadmin = currentRole === "superadmin";
   const isDepartmentHead = currentRole === "departmenthead";
-  const usersTabIndex = isDepartmentHead ? 0 : 2;
+  const usersTabIndex = isDepartmentHead ? 0 : 1;
   const isUsersTab = activeTab === usersTabIndex;
-  const defaultMemberRole = activeTab === 1 || !isSuperadmin ? "departmenthead" : "admin";
+  const defaultMemberRole = "departmenthead";
   const memberForm = drawerState.data || createMemberForm(company._id, defaultMemberRole);
   const openMemberCreate = (memberRole = defaultMemberRole) =>
     setDrawerState({
@@ -333,9 +364,6 @@ const CompanyAdminWorkspace = ({
   };
 
   const memberRoleOptions = [
-    ...(isSuperadmin || (drawerState.type === "admin-edit" && memberForm.role === "admin")
-      ? [{ label: "Admin", value: "admin" }]
-      : []),
     { label: "Department Head", value: "departmenthead" },
   ];
 
@@ -588,157 +616,212 @@ const CompanyAdminWorkspace = ({
             </Alert>
           ) : null}
 
-          {/* Header Section - Enhanced */}
-          <Box bg={surfaceBg} borderWidth="1px" borderColor={borderColor} rounded={{ base: "xl", md: "2xl" }} p={{ base: 3, md: 4 }} shadow="sm">
-          <Flex direction={{ base: "column", lg: "row" }} justify="space-between" align={{ base: "stretch", lg: "center" }} gap={{ base: 2.5, md: 4 }}>
-            <HStack spacing={{ base: 2.5, md: 3 }} minW={0} flex={1}>
-              <IconButton
-                aria-label="Go back"
-                icon={<FiArrowLeft />}
-                variant="ghost"
-                size="sm"
-                onClick={onBack}
-                borderRadius="full"
-                flexShrink={0}
-              />
-              <Box p={{ base: 2, md: 2.5 }} bgGradient="linear(to-br, blue.500, teal.500)" rounded="full" display="flex" alignItems="center" justifyContent="center" flexShrink={0}>
+          {/* Header Section - Compact & Modern */}
+          <Box
+            bg={surfaceBg}
+            borderWidth="1px"
+            borderColor={borderColor}
+            borderRadius={{ base: "xl", md: "2xl" }}
+            px={{ base: 3, md: 5 }}
+            py={{ base: 2.5, md: 3.5 }}
+            boxShadow="xs"
+          >
+            <Flex direction="row" justify="space-between" align="center" gap={{ base: 2, md: 4 }}>
+              <HStack spacing={{ base: 2.5, md: 3 }} minW={0} flex={1}>
+                <IconButton
+                  aria-label="Go back"
+                  icon={<FiArrowLeft size={16} />}
+                  size="sm"
+                  w={{ base: "32px", md: "36px" }}
+                  h={{ base: "32px", md: "36px" }}
+                  onClick={onBack}
+                  borderRadius="lg"
+                  bg={useColorModeValue("gray.50", "whiteAlpha.100")}
+                  color={useColorModeValue("gray.600", "gray.300")}
+                  borderWidth="1px"
+                  borderColor={borderColor}
+                  _hover={{ bg: useColorModeValue("gray.100", "whiteAlpha.200") }}
+                  flexShrink={0}
+                />
                 <Avatar
-                  size="xs"
+                  size="sm"
                   name={company?.company_name}
                   src={company?.logo?.url}
-                  bg="transparent"
+                  bgGradient="linear(to-br, blue.500, teal.500)"
                   color="white"
                   fontWeight="bold"
+                  borderRadius="lg"
+                  flexShrink={0}
                 />
-              </Box>
-              <Box minW={0} flex={1}>
-                <Heading size="sm" fontWeight="900" letterSpacing="tight" lineHeight="1.2" textTransform="uppercase" noOfLines={1}>
-                  <Box as="span" color={useColorModeValue("gray.900", "white")}>
-                    {company?.company_name?.split(" ")[0]}{" "}
-                  </Box>
-                  <Box as="span" bgGradient={useColorModeValue("linear(to-r, blue.500, teal.500)", "linear(to-r, blue.300, teal.300)")} bgClip="text">
-                    {company?.company_name?.split(" ").slice(1).join(" ")}
-                  </Box>
-                </Heading>
-                <HStack spacing={1.5} mt={0.5}>
-                  <Badge colorScheme="blue" variant="subtle" borderRadius="full" px={2} py={0.5} fontSize="10px">
-                    {company?.companyType || "Company"}
-                  </Badge>
-                  <Badge
-                    colorScheme={company?.is_active ? "green" : "red"}
-                    variant="subtle"
-                    borderRadius="full"
-                    px={2}
-                    py={0.5}
-                    fontSize="10px"
+                <Box minW={0} flex={1}>
+                  <Heading
+                    size={{ base: "sm", md: "md" }}
+                    fontWeight="700"
+                    letterSpacing="-0.01em"
+                    lineHeight="1.2"
+                    noOfLines={1}
                   >
-                    {company?.is_active ? "Active" : "Inactive"}
-                  </Badge>
-                </HStack>
-              </Box>
-            </HStack>
-
-            <Flex align="center" justify={{ base: "space-between", lg: "flex-end" }} gap={2} flexWrap="wrap">
-              <HStack spacing={2} display={{ base: "none", md: "flex" }}>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  borderRadius="full"
-                  leftIcon={<FiEdit2 />}
-                  onClick={() => setIsEditCompanyOpen(true)}
-                >
-                  Edit Company
-                </Button>
-                <Button
-                  size="sm"
-                  borderRadius="full"
-                  colorScheme={company?.is_active ? "red" : "green"}
-                  variant={company?.is_active ? "outline" : "solid"}
-                  onClick={openStatusDialog}
-                  isLoading={loading}
-                >
-                  {company?.is_active ? "Deactivate" : "Activate"}
-                </Button>
-                <Button
-                  size="sm"
-                  borderRadius="full"
-                  colorScheme="red"
-                  variant="ghost"
-                  onClick={() => setIsDeleteCompanyOpen(true)}
-                  isLoading={loading && isDeleteCompanyOpen}
-                >
-                  Delete Company
-                </Button>
+                    {company?.company_name}
+                  </Heading>
+                  <HStack spacing={1.5} mt={0.5} display={{ base: "none", sm: "flex" }}>
+                    <Badge colorScheme="blue" variant="subtle" borderRadius="full" px={2} py={0.5} fontSize="10px">
+                      {company?.companyType || "Company"}
+                    </Badge>
+                    <Badge
+                      colorScheme={company?.is_active ? "green" : "red"}
+                      variant="subtle"
+                      borderRadius="full"
+                      px={2}
+                      py={0.5}
+                      fontSize="10px"
+                    >
+                      {company?.is_active ? "Active" : "Inactive"}
+                    </Badge>
+                  </HStack>
+                </Box>
               </HStack>
 
-              <HStack spacing={2} flex={{ base: 1, md: "none" }} justify={{ base: "flex-start", md: "flex-end" }}>
-                <Tooltip label="Assigned Courses" placement="top">
+              <Flex align="center" justify="flex-end" gap={2} flexShrink={0}>
+                <HStack spacing={2} display={{ base: "none", xl: "flex" }}>
                   <Button
                     variant="outline"
                     size="sm"
-                    h={{ base: "32px", md: "34px" }}
-                    borderRadius="full"
-                    leftIcon={<FiBookOpen />}
-                    onClick={openAssignedCourses}
+                    h="34px"
+                    borderRadius="lg"
+                    leftIcon={<FiEdit2 size={14} />}
+                    onClick={() => setIsEditCompanyOpen(true)}
+                  >
+                    Edit Company
+                  </Button>
+                  <Button
+                    size="sm"
+                    h="34px"
+                    borderRadius="lg"
+                    colorScheme={company?.is_active ? "red" : "green"}
+                    variant={company?.is_active ? "outline" : "solid"}
+                    onClick={openStatusDialog}
+                    isLoading={loading}
+                  >
+                    {company?.is_active ? "Deactivate" : "Activate"}
+                  </Button>
+                  <Button
+                    size="sm"
+                    h="34px"
+                    borderRadius="lg"
+                    colorScheme="red"
+                    variant="ghost"
+                    onClick={() => setIsDeleteCompanyOpen(true)}
+                    isLoading={loading && isDeleteCompanyOpen}
+                  >
+                    Delete
+                  </Button>
+                </HStack>
+
+                {/* Mobile compact icon buttons */}
+                <HStack spacing={1.5} display={{ base: "flex", sm: "none" }}>
+                  <Tooltip label="Assigned Courses" hasArrow>
+                    <IconButton
+                      aria-label="Assigned Courses"
+                      icon={<FiBookOpen size={15} />}
+                      variant="outline"
+                      size="sm"
+                      w="34px"
+                      h="34px"
+                      borderRadius="lg"
+                      onClick={openAssignedCourses}
+                      isDisabled={isCompanyInactive}
+                    />
+                  </Tooltip>
+                  <Tooltip label={isUsersTab ? "Manage Users" : "Add Member"} hasArrow>
+                    <IconButton
+                      aria-label={isUsersTab ? "Manage Users" : "Add Member"}
+                      icon={<FiPlus size={16} />}
+                      bg="#4F46E5"
+                      color="white"
+                      _hover={{ bg: "#4338CA" }}
+                      size="sm"
+                      w="34px"
+                      h="34px"
+                      borderRadius="lg"
+                      onClick={() =>
+                        isUsersTab ? openUsersManagement() : openMemberCreate()
+                      }
+                      isDisabled={isCompanyInactive}
+                    />
+                  </Tooltip>
+                </HStack>
+
+                {/* Tablet & Desktop primary buttons */}
+                <HStack spacing={2} display={{ base: "none", sm: "flex" }}>
+                  <Tooltip label="Assigned Courses" placement="top">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      h="34px"
+                      borderRadius="lg"
+                      leftIcon={<FiBookOpen size={14} />}
+                      onClick={openAssignedCourses}
+                      isDisabled={isCompanyInactive}
+                    >
+                      Courses
+                    </Button>
+                  </Tooltip>
+                  <Button
+                    bg="#4F46E5"
+                    color="white"
+                    _hover={{ bg: "#4338CA" }}
+                    size="sm"
+                    h="34px"
+                    borderRadius="lg"
+                    leftIcon={<FiPlus size={14} />}
+                    onClick={() =>
+                      isUsersTab
+                        ? openUsersManagement()
+                        : openMemberCreate()
+                    }
                     isDisabled={isCompanyInactive}
                   >
-                    Courses
+                    {isUsersTab
+                      ? "Manage Users"
+                      : "Add Member"}
                   </Button>
-                </Tooltip>
-                <Button
-                  colorScheme="blue"
-                  size="sm"
-                  h={{ base: "32px", md: "34px" }}
-                  borderRadius="full"
-                  leftIcon={<FiPlus size={14} />}
-                  onClick={() =>
-                    isUsersTab
-                      ? openUsersManagement()
-                      : openMemberCreate()
-                  }
-                  isDisabled={isCompanyInactive}
-                >
-                  {isUsersTab
-                    ? "Manage Users"
-                    : "Add Member"}
-                </Button>
-              </HStack>
+                </HStack>
 
-              <Box display={{ base: "block", md: "none" }}>
-                <Menu placement="bottom-end">
-                  <MenuButton
-                    as={IconButton}
-                    aria-label="Company actions"
-                    icon={<FiMoreVertical />}
-                    size="sm"
-                    h="32px"
-                    w="32px"
-                    variant="outline"
-                    borderRadius="full"
-                  />
-                  <MenuList fontSize="sm" borderRadius="xl" shadow="lg">
-                    <MenuItem icon={<FiEdit2 />} onClick={() => setIsEditCompanyOpen(true)}>
-                      Edit Company
-                    </MenuItem>
-                    <MenuItem
-                      icon={company?.is_active ? <FiLock /> : <FiUnlock />}
-                      color={company?.is_active ? "red.500" : "green.500"}
-                      onClick={openStatusDialog}
-                    >
-                      {company?.is_active ? "Deactivate Company" : "Activate Company"}
-                    </MenuItem>
-                    <MenuItem
-                      icon={<FiTrash2 />}
-                      color="red.500"
-                      onClick={() => setIsDeleteCompanyOpen(true)}
-                    >
-                      Delete Company
-                    </MenuItem>
-                  </MenuList>
-                </Menu>
-              </Box>
+                <Box display={{ base: "block", xl: "none" }}>
+                  <Menu placement="bottom-end">
+                    <MenuButton
+                      as={IconButton}
+                      aria-label="Company actions"
+                      icon={<FiMoreVertical size={15} />}
+                      size="sm"
+                      h="34px"
+                      w="34px"
+                      variant="outline"
+                      borderRadius="lg"
+                    />
+                    <MenuList fontSize="sm" borderRadius="xl" shadow="lg">
+                      <MenuItem icon={<FiEdit2 />} onClick={() => setIsEditCompanyOpen(true)}>
+                        Edit Company
+                      </MenuItem>
+                      <MenuItem
+                        icon={company?.is_active ? <FiLock /> : <FiUnlock />}
+                        color={company?.is_active ? "red.500" : "green.500"}
+                        onClick={openStatusDialog}
+                      >
+                        {company?.is_active ? "Deactivate Company" : "Activate Company"}
+                      </MenuItem>
+                      <MenuItem
+                        icon={<FiTrash2 />}
+                        color="red.500"
+                        onClick={() => setIsDeleteCompanyOpen(true)}
+                      >
+                        Delete Company
+                      </MenuItem>
+                    </MenuList>
+                  </Menu>
+                </Box>
+              </Flex>
             </Flex>
-          </Flex>
           </Box>
 
           {/* Stats Row - Modern Cards */}
@@ -789,18 +872,6 @@ const CompanyAdminWorkspace = ({
                     fontWeight="500"
                     whiteSpace="nowrap"
                   >
-                    Admins
-                  </Tab>
-                )}
-                {!isDepartmentHead && (
-                  <Tab
-                    _selected={{ color: "blue.500", borderBottom: "2px solid", borderBottomColor: "blue.500", fontWeight: "700" }}
-                    fontSize={{ base: "xs", md: "sm" }}
-                    px={{ base: 3, md: 4 }}
-                    py={{ base: 2, md: 2.5 }}
-                    fontWeight="500"
-                    whiteSpace="nowrap"
-                  >
                     Dept Heads
                   </Tab>
                 )}
@@ -818,54 +889,8 @@ const CompanyAdminWorkspace = ({
 
               <TabPanels>
                 {!isDepartmentHead && (
-                  <TabPanel px={0}>
+                  <TabPanel px={0} pt={{ base: 2.5, md: 3 }} pb={0}>
                     {activeTab === 0 && (
-                      <Box>
-                        <UserTable
-                          key={`admin-${company._id}-${adminRefreshKey}`}
-                          companyId={company._id}
-                          companyName={company.company_name}
-                          title={`${company.company_name} - Admins`}
-                          filterRole="admin"
-                          filterType="admin"
-                          onAdd={() => openMemberCreate("admin")}
-                          onEdit={(entry: any) =>
-                            setDrawerState({
-                              type: "admin-edit",
-                              isOpen: true,
-                              data: {
-                                ...createMemberForm(company._id, "admin"),
-                                id: entry._id,
-                                code: entry.code || "",
-                                profileId: entry.profileId || "",
-                                name: entry.name || "",
-                                email: entry.email || (String(entry.username || "").includes("@") ? entry.username : ""),
-                                pic: entry.pic ? { ...entry.pic, file: null, isAdd: 0, isDeleted: 0, url: entry.pic.url || "" } : { file: null, isAdd: 0, isDeleted: 0, url: "" },
-                                mobileNumber: normalizePhoneNumber(entry.mobileNumber),
-                                department: entry.department || "",
-                                city: entry.city || "",
-                                state: entry.state || "",
-                                designation: entry.designation || "",
-                                joiningDate: entry.joiningDate ? String(entry.joiningDate).slice(0, 10) : "",
-                                dateOfBirth: entry.dateOfBirth ? String(entry.dateOfBirth).slice(0, 10) : "",
-                                gender: typeof entry.gender === "number" ? entry.gender : "",
-                                role: entry.role || "admin",
-                                companyId: company._id,
-                              },
-                            })
-                          }
-                          onDelete={(entry: any) =>
-                            setDrawerState({ type: "delete", isOpen: true, data: entry })
-                          }
-                          showAddButton={false}
-                        />
-                      </Box>
-                    )}
-                  </TabPanel>
-                )}
-                {!isDepartmentHead && (
-                  <TabPanel px={0}>
-                    {activeTab === 1 && (
                       <Box>
                         <UserTable
                           key={`depthead-${company._id}-${adminRefreshKey}`}
@@ -909,7 +934,7 @@ const CompanyAdminWorkspace = ({
                     )}
                   </TabPanel>
                 )}
-                <TabPanel px={0}>
+                <TabPanel px={0} pt={{ base: 2.5, md: 3 }} pb={0}>
                   {isUsersTab && (
                     <UsersView scopedCompanyId={company._id} embedded />
                   )}
@@ -919,31 +944,69 @@ const CompanyAdminWorkspace = ({
           </Box>
 
           {/* Company Details Section - Enhanced Grid */}
-          <Card bg={cardBg} border="1px solid" borderColor={borderColor} borderRadius={{ base: "xl", md: "2xl" }} shadow="sm">
-            <CardHeader px={{ base: 3.5, md: 5 }} pt={{ base: 3.5, md: 5 }} pb={0}>
-              <Heading size="sm" fontWeight="700">
-                Company Information
-              </Heading>
-            </CardHeader>
-            <CardBody p={{ base: 3.5, md: 5 }}>
-              <SimpleGrid columns={{ base: 1, sm: 2, lg: 3 }} spacing={{ base: 3, md: 5 }}>
-                <InfoRow label="Primary Contact" value={company?.companyEmail || company?.mobileNo || "—"} icon={FiMail} />
-                <InfoRow label="Website" value={company?.webLink || "—"} icon={FiGlobe} />
-                <InfoRow label="Tenant Slug" value={company?.tenantSlug || "—"} icon={FiShield} />
-                <InfoRow label="Address" value={addressText} icon={FiMapPin} />
-                <InfoRow
-                  label="User Activity"
-                  value={`${company?.activeUserCount || 0} / ${company?.userCount || 0} active`}
-                  icon={FiUsers}
-                />
-                <InfoRow
-                  label="Tenant Access"
-                  value={company?.tenantUrl || company?.tenantSlug || "—"}
-                  icon={FiGlobe}
-                />
-              </SimpleGrid>
-            </CardBody>
-          </Card>
+      <Card
+  bg={cardBg}
+  border="1px solid"
+  borderColor={borderColor}
+  borderRadius={{ base: "xl", md: "2xl" }}
+  shadow="sm"
+  overflow="hidden"
+>
+  <CardHeader
+    px={{ base: 4, md: 5 }}
+    pt={{ base: 4, md: 5 }}
+    pb={{ base: 2.5, md: 3 }}
+    borderBottom="1px solid"
+    borderColor={borderColor}
+  >
+    <Heading size="sm" fontWeight="700" letterSpacing="-0.01em">
+      Company Information
+    </Heading>
+  </CardHeader>
+
+  <CardBody p={{ base: 3, sm: 4, md: 5 }}>
+    <SimpleGrid
+      columns={{ base: 1, sm: 2, lg: 3 }}
+      spacing={{ base: 2.5, md: 4 }}
+    >
+      <InfoRow
+        label="Primary Contact"
+        value={company?.companyEmail || company?.mobileNo || "—"}
+        icon={FiMail}
+        isMono={Boolean(company?.companyEmail && !company?.mobileNo)}
+      />
+      <InfoRow
+        label="Website"
+        value={company?.webLink || "—"}
+        icon={FiGlobe}
+      />
+      <InfoRow
+        label="Tenant Slug"
+        value={company?.tenantSlug || "—"}
+        icon={FiShield}
+        isMono
+      />
+      <InfoRow
+        label="User Activity"
+        value={`${company?.activeUserCount || 0} / ${company?.userCount || 0} active`}
+        icon={FiUsers}
+      />
+      <InfoRow
+        label="Tenant Access"
+        value={company?.tenantUrl || company?.tenantSlug || "—"}
+        icon={FiGlobe}
+        gridColumn={{ base: "auto", sm: "span 2", lg: "span 2" }}
+      />
+      <InfoRow
+        label="Address"
+        value={addressText || "—"}
+        icon={FiMapPin}
+        gridColumn={{ base: "1 / -1", sm: "1 / -1", lg: "1 / -1" }}
+      />
+    </SimpleGrid>
+  </CardBody>
+</Card>
+
         </VStack>
       {/* Drawers and Modals - Unchanged to preserve logic */}
       <UserDrawer
@@ -1005,34 +1068,23 @@ const CompanyAdminWorkspace = ({
         tone="danger"
       />
 
-      <Drawer
-        size="xl"
+      <CommonDrawer
         isOpen={isEditCompanyOpen}
-        placement="right"
         onClose={() => setIsEditCompanyOpen(false)}
+        title="Edit Company"
+        subtitle="Update the company profile, tenant, and contact details."
+        size="lg"
+        isFullHeight
+        bodyProps={{ p: { base: 4, md: 6 } }}
       >
-        <DrawerOverlay backdropFilter="blur(8px)" bg="blackAlpha.300" />
-        <DrawerContent borderLeftRadius={{ base: "none", md: "3xl" }} shadow="2xl">
-          <DrawerCloseButton top={4} right={4} size="lg" />
-          <DrawerHeader borderBottomWidth="1px" borderColor={borderColor} py={6} px={8}>
-            <Text fontSize="2xl" fontWeight="800">
-              Edit Company
-            </Text>
-            <Text fontSize="sm" color={mutedText} mt={1}>
-              Update the company profile, tenant, and contact details.
-            </Text>
-          </DrawerHeader>
-          <DrawerBody pb={8} pt={6} px={8}>
-            <CompanyForm
-              initialValues={company}
-              onSubmit={handleCompanyEditSubmit}
-              onClose={() => setIsEditCompanyOpen(false)}
-              isLoading={loading}
-              submitLabel="Save Changes"
-            />
-          </DrawerBody>
-        </DrawerContent>
-      </Drawer>
+        <CompanyForm
+          initialValues={company}
+          onSubmit={handleCompanyEditSubmit}
+          onClose={() => setIsEditCompanyOpen(false)}
+          isLoading={loading}
+          submitLabel="Save Changes"
+        />
+      </CommonDrawer>
 
       <AlertDialog
   isOpen={isStatusDialogOpen}
@@ -1289,3 +1341,4 @@ const CompanyAdminWorkspace = ({
   );
 };
 export default CompanyAdminWorkspace;
+

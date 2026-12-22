@@ -559,42 +559,6 @@ const SidebarLayout: React.FC<SidebarProps> = observer(
 
     return (
       <>
-        <Drawer
-          isOpen={openMobileSideDrawer}
-          placement="left"
-          onClose={() => setOpenMobileSideDrawer(false)}
-        >
-          <DrawerOverlay />
-          <DrawerContent
-            bg={userThemeColor || "transparent"}
-            bgImage={sidebarGradient}
-            maxW="320px"
-            borderTopRightRadius="24px"
-            borderBottomRightRadius="24px"
-            overflow="hidden"
-            style={cssVars}
-          >
-            <DrawerCloseButton
-              variant="ghost"
-              fontSize="lg"
-              color={INACTIVE_TEXT}
-              _hover={{ color: "white", bg: HOVER_BG }}
-              mt={2}
-              _focus={{ boxShadow: "none" }}
-            />
-            <SidebarLogo showBrand />
-            <DrawerBody px={3} pb={5} className="customScrollBar">
-              <SidebarAccordion
-                items={sidebarData}
-                onClick={onItemClick}
-                onLeafClick={handleLeafItemClick}
-                activeItemId={activeItemId}
-                expandedPath={expandedPath}
-              />
-            </DrawerBody>
-          </DrawerContent>
-        </Drawer>
-
         {!isMobile && (
           <Box
             pos="fixed"

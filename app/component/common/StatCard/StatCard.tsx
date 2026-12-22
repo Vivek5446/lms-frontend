@@ -131,7 +131,7 @@ export default function StatCard({
             transition="transform 0.2s ease"
             _groupHover={{ transform: "scale(1.06)" }}
           >
-            <Icon as={icon} boxSize={{ base: 3.5, md: 5 }} />
+            <Icon as={icon} boxSize={{ base: 3.5, md: 4 }} />
           </Flex>
         </Flex>
 

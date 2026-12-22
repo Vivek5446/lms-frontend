@@ -1,24 +1,24 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { BellIcon, CheckIcon, ChevronDownIcon } from "@chakra-ui/icons";
 import {
+  Badge,
   Box,
+  Button,
   Flex,
   IconButton,
-  Button,
-  Text,
+  Image,
   Menu,
   MenuButton,
-  MenuList,
   MenuItem,
-  Badge,
-  Image,
+  MenuList,
   Portal,
+  Text,
 } from "@chakra-ui/react";
-import { BellIcon, CheckIcon, ChevronDownIcon } from "@chakra-ui/icons";
 import { observer } from "mobx-react-lite";
-import stores from "../../../../../../store/stores";
+import { useCallback, useEffect, useState } from "react";
 import { formatDate } from "../../../../../../component/config/utils/dateUtils";
 import { paginationLimit } from "../../../../../../component/config/utils/variable";
+import stores from "../../../../../../store/stores";
 
 interface Notification {
   _id: any;

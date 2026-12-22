@@ -360,8 +360,9 @@ const CustomTable: React.FC<CustomTableProps> = ({
           {title && (
             <Heading
               size="md"
+              pl={2.5}
               color={accent}
-              fontWeight="600"
+              fontWeight="700"
               letterSpacing="-0.02em"
             >
               {title}

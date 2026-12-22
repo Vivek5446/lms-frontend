@@ -12,7 +12,7 @@ import {
   Tooltip,
   useColorModeValue,
 } from "@chakra-ui/react";
-import { FiArrowLeft, FiUpload, FiUserPlus } from "react-icons/fi";
+import { FiArrowLeft, FiPlus, FiUpload, FiUserPlus } from "react-icons/fi";
 
 type Props = {
   onOpenBulk: () => void;
@@ -48,8 +48,8 @@ const UsersHeader = ({
       borderWidth="1px"
       borderColor={borderColor}
       borderRadius={{ base: "xl", md: "2xl" }}
-      px={{ base: 3, md: 5 }}
-      py={{ base: 2.5, md: 4 }}
+      px={{ base: 2, md: 4 }}
+      py={{ base: 2, md: 3 }}
       boxShadow="xs"
     >
       <Flex
@@ -109,8 +109,8 @@ const UsersHeader = ({
                     icon={<Icon as={FiUpload} boxSize={4} />}
                     onClick={onOpenBulk}
                     size="sm"
-                    w="34px"
-                    h="34px"
+                    // w="34px"
+                    // h="34px"
                     borderRadius="lg"
                     variant="outline"
                     borderColor={borderColor}
@@ -146,11 +146,11 @@ const UsersHeader = ({
                   <IconButton
                     display={{ base: "inline-flex", sm: "none" }}
                     aria-label="Add User"
-                    icon={<Icon as={FiUserPlus} boxSize={4} />}
+                    icon={<Icon as={FiPlus} boxSize={4} />}
                     onClick={onOpenCreate}
                     size="sm"
-                    w="34px"
-                    h="34px"
+                    // w="34px"
+                    // h="34px"
                     borderRadius="lg"
                     bg="#4F46E5"
                     color="white"
@@ -163,10 +163,10 @@ const UsersHeader = ({
                   display={{ base: "none", sm: "inline-flex" }}
                   leftIcon={<Icon as={FiUserPlus} boxSize={3.5} />}
                   onClick={onOpenCreate}
-                  size="sm"
-                  h="38px"
-                  px={4}
-                  borderRadius="lg"
+                  // size="md"
+                  // h="38px"
+                  // px={4}
+                  borderRadius="xl"
                   bg="#4F46E5"
                   color="white"
                   fontWeight="600"
