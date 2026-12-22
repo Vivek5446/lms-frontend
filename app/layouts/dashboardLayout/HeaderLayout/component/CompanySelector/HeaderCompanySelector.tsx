@@ -307,9 +307,9 @@ const HeaderCompanySelector = observer(() => {
   const TriggerButton = (
     <HStack
       as="button"
-      spacing={3}
-      px={3}
-      py={1.5}
+      spacing={{ base: 2, md: 3 }}
+      px={{ base: 2.5, md: 3 }}
+      py={{ base: 1, md: 1.5 }}
       borderRadius="full"
       bg={useColorModeValue('white', 'rgba(255, 255, 255, 0.05)')}
       border="1px solid"
@@ -318,16 +318,27 @@ const HeaderCompanySelector = observer(() => {
       _hover={{ bg: useColorModeValue('gray.50', 'rgba(255, 255, 255, 0.1)'), borderColor: useColorModeValue('gray.300', 'rgba(255, 255, 255, 0.2)') }}
       transition="all 0.2s"
       cursor="pointer"
-      w="220px"
-      aria-label="Select company"
+      w={{ base: "auto", xl: "220px" }}
+      maxW={{ base: "185px", sm: "220px" }}
+      minW={0}
+      aria-label="Switch company"
     >
-      <CompanyAvatar company={selectedCompany} size={28} />
-      <Text fontSize="14px" fontWeight="600" color={nameColor} noOfLines={1} flex={1} textAlign="left" letterSpacing="-0.2px">
+      <CompanyAvatar company={selectedCompany} size={26} />
+      <Text
+        fontSize={{ base: "13px", md: "14px" }}
+        fontWeight="500"
+        color={nameColor}
+        noOfLines={1}
+        flex={1}
+        minW={0}
+        textAlign="left"
+        letterSpacing="-0.2px"
+      >
         {selectedCompany?.company_name || "Select Company"}
       </Text>
       <Icon
         as={FiChevronDown}
-        boxSize="16px"
+        boxSize="15px"
         color={labelColor}
         transform={isOpen ? "rotate(180deg)" : "none"}
         transition="transform 0.2s"
@@ -337,7 +348,7 @@ const HeaderCompanySelector = observer(() => {
   );
 
   return (
-    <HStack spacing={0} mx={{ xl: 2, "2xl": 4 }} display={{ base: "none", xl: "flex" }}>
+    <HStack spacing={0} mx={{ base: 0, xl: 2, "2xl": 4 }} minW={0} flexShrink={{ base: 1, xl: 0 }}>
       {isSuperadmin ? (
         <Popover
           placement="bottom-start"
@@ -346,11 +357,13 @@ const HeaderCompanySelector = observer(() => {
           isOpen={isOpen}
           onOpen={handleOpen}
           onClose={handleClose}
+          gutter={8}
         >
           <PopoverTrigger>{TriggerButton}</PopoverTrigger>
 
           <PopoverContent
-            w="340px"
+            w={{ base: "calc(100vw - 24px)", sm: "340px" }}
+            maxW="340px"
             bg={useColorModeValue('white', 'gray.900')}
             border="1px solid"
             borderColor={useColorModeValue('gray.100', 'whiteAlpha.100')}
@@ -551,29 +564,30 @@ const HeaderCompanySelector = observer(() => {
       ) : (
         /* ── Non-superadmin: static display ── */
         <HStack
-          spacing={3}
-          px={2}
-          py="7px"
-          pr={3}
+          spacing={{ base: 2, md: 3 }}
+          px={{ base: 2, md: 2 }}
+          py={{ base: "5px", md: "7px" }}
+          pr={{ base: 2.5, md: 3 }}
           borderRadius="12px"
           bg={triggerBg}
           border="0.5px solid"
           borderColor={staticBorder}
-          minW="220px"
+          minW={{ base: 0, xl: "220px" }}
+          maxW={{ base: "185px", sm: "220px" }}
         >
-          <CompanyAvatar company={selectedCompany} size={34} />
+          <CompanyAvatar company={selectedCompany} size={28} />
           <VStack spacing={0} align="start" flex={1} minW={0}>
             <Text
+              display={{ base: "none", md: "block" }}
               fontSize="10px"
-              fontWeight="600"
+              fontWeight="500"
               color={labelColor}
-              textTransform="uppercase"
-              letterSpacing="0.7px"
+              letterSpacing="0.2px"
             >
-              Current Company
+              Current company
             </Text>
-            <Text fontSize="13px" fontWeight="600" color={nameColor} noOfLines={1}>
-              {selectedCompany?.company_name || "Current Company"}
+            <Text fontSize={{ base: "12px", md: "13px" }} fontWeight="500" color={nameColor} noOfLines={1}>
+              {selectedCompany?.company_name || "Current company"}
             </Text>
           </VStack>
         </HStack>

@@ -45,9 +45,10 @@ function Panel({
 }) {
   const bg = useColorModeValue("white", "gray.800");
   const borderColor = useColorModeValue("gray.200", "gray.700");
-
-  const [firstWord, ...restWords] = title.split(" ");
-  const restTitle = restWords.join(" ");
+  const headingColor = useColorModeValue("gray.800", "gray.100");
+  const subtitleColor = useColorModeValue("gray.500", "gray.400");
+  const iconBg = useColorModeValue("purple.50", "purple.900");
+  const iconColor = useColorModeValue("purple.600", "purple.300");
 
   return (
     <Box
@@ -55,7 +56,7 @@ function Panel({
       borderWidth="1px"
       borderColor={borderColor}
       borderRadius={{ base: "xl", md: "2xl" }}
-      p={{ base: 3, md: 6 }}
+      p={{ base: 3.5, md: 6 }}
       boxShadow="sm"
       minW={0}
       transition="all 0.2s"
@@ -63,30 +64,29 @@ function Panel({
     >
       <Flex justify="space-between" align="flex-start" gap={2} mb={{ base: 3, md: 5 }}>
         <Box minW={0} flex={1}>
-          <Heading fontSize={{ base: "xs", md: "sm" }} fontWeight="900" letterSpacing="tight" textTransform="uppercase">
-            <Box as="span" color={useColorModeValue("gray.900", "white")}>{firstWord} </Box>
-            {restTitle && (
-              <Box as="span" bgGradient={useColorModeValue("linear(to-r, purple.500, purple.700)", "linear(to-r, purple.300, purple.500)")} bgClip="text">
-                {restTitle}
-              </Box>
-            )}
+          <Heading fontSize={{ base: "sm", md: "md" }} fontWeight="600" color={headingColor} letterSpacing="-0.01em">
+            {title}
           </Heading>
-          <Text fontSize="10px" fontWeight="600" color="gray.500" mt={0.5} letterSpacing={{ base: "0.02em", md: "wider" }} textTransform="uppercase" lineHeight="1.35">
+          <Text fontSize="xs" fontWeight="400" color={subtitleColor} mt={0.5} lineHeight="1.4">
             {subtitle}
           </Text>
         </Box>
         <HStack spacing={1.5} flexShrink={0}>
-          {href ? <Button as={Link} href={href} size="xs" px={2} variant="ghost" colorScheme="purple">View details</Button> : null}
+          {href ? (
+            <Button as={Link} href={href} size="xs" px={2} variant="ghost" colorScheme="purple" fontWeight="500">
+              View details
+            </Button>
+          ) : null}
           <Flex
             align="center"
             justify="center"
-            boxSize={{ base: "28px", md: "38px" }}
+            boxSize={{ base: "30px", md: "38px" }}
             borderRadius={{ base: "lg", md: "xl" }}
-            bg={useColorModeValue("purple.50", "purple.900")}
-            color={useColorModeValue("purple.600", "purple.300")}
+            bg={iconBg}
+            color={iconColor}
             flexShrink={0}
           >
-            <Icon as={icon} boxSize={{ base: 3.5, md: 5 }} />
+            <Icon as={icon} boxSize={{ base: 4, md: 5 }} />
           </Flex>
         </HStack>
       </Flex>
@@ -159,14 +159,14 @@ export function DashboardInsights({ highlights }: DashboardInsightsProps) {
                   />
                 </Flex>
                 <Box minW={0} flex={1}>
-                  <Text fontSize="sm" fontWeight="700" color={useColorModeValue("gray.800", "gray.100")} noOfLines={1}>
+                  <Text fontSize="sm" fontWeight="500" color={useColorModeValue("gray.800", "gray.100")} noOfLines={1}>
                     {item.title}
                   </Text>
                   <Text fontSize="xs" color={useColorModeValue("gray.500", "gray.400")} mt={0.5} noOfLines={1}>
                     {item.detail}
                   </Text>
                 </Box>
-                <Text fontSize="xs" fontWeight="600" color={useColorModeValue("gray.400", "gray.500")} whiteSpace="nowrap">
+                <Text fontSize="xs" fontWeight="400" color={useColorModeValue("gray.400", "gray.500")} whiteSpace="nowrap">
                   {formatDate(item.createdAt)}
                 </Text>
               </Flex>
@@ -197,14 +197,14 @@ export function DashboardInsights({ highlights }: DashboardInsightsProps) {
               >
                 <Avatar size="sm" name={user.name} bg={useColorModeValue("blue.100", "blue.900")} color={useColorModeValue("blue.700", "blue.200")} />
                 <Box minW={0} flex={1}>
-                  <Text fontSize="sm" fontWeight="700" color={useColorModeValue("gray.800", "gray.100")} noOfLines={1}>
+                  <Text fontSize="sm" fontWeight="500" color={useColorModeValue("gray.800", "gray.100")} noOfLines={1}>
                     {user.name}
                   </Text>
                   <Text fontSize="xs" color={useColorModeValue("gray.500", "gray.400")} mt={0.5} noOfLines={1}>
                     {user.role} · {user.companyName}
                   </Text>
                 </Box>
-                <Badge colorScheme={user.isActive ? "green" : "gray"} variant="subtle" borderRadius="md" px={2} py={0.5} fontSize="xs">
+                <Badge colorScheme={user.isActive ? "green" : "gray"} variant="subtle" borderRadius="md" px={2} py={0.5} fontSize="xs" fontWeight="500">
                   {user.isActive ? "Active" : "Inactive"}
                 </Badge>
               </Flex>
@@ -220,19 +220,19 @@ export function DashboardInsights({ highlights }: DashboardInsightsProps) {
       <Panel title="Engagement watchlist" subtitle="Learners and companies without recent progress activity" icon={AlertTriangle} href="/dashboard/learner-progress">
         <Stack spacing={4}>
           <Box>
-            <Text fontSize="xs" color="gray.500" fontWeight="bold" textTransform="uppercase" mb={2}>
+            <Text fontSize="xs" color="gray.500" fontWeight="500" mb={2}>
               Companies
             </Text>
             <Stack spacing={2}>
               {lowEngagementCompanies.length ? (
                 lowEngagementCompanies.slice(0, 4).map((company) => (
-                  <Box key={company.companyId} p={4} bg={useColorModeValue("gray.50", "whiteAlpha.50")} borderRadius="xl" borderWidth="1px" borderColor={borderColor}>
-                    <Flex justify="space-between" gap={3} mb={3}>
-                      <Text fontSize="sm" fontWeight="700" noOfLines={1}>
+                  <Box key={company.companyId} p={3.5} bg={useColorModeValue("gray.50", "whiteAlpha.50")} borderRadius="xl" borderWidth="1px" borderColor={borderColor}>
+                    <Flex justify="space-between" gap={3} mb={2.5}>
+                      <Text fontSize="sm" fontWeight="500" noOfLines={1}>
                         {company.name}
                       </Text>
-                      <Text fontSize="xs" color="orange.500" fontWeight="900">
-                        {company.engagementRate}% ACTIVE
+                      <Text fontSize="xs" color="orange.500" fontWeight="600" sx={{ fontVariantNumeric: "tabular-nums" }}>
+                        {company.engagementRate}% active
                       </Text>
                     </Flex>
                     <Progress
@@ -268,14 +268,14 @@ export function DashboardInsights({ highlights }: DashboardInsightsProps) {
               gap={3}
             >
               <Box minW={0}>
-                <Text fontSize="sm" fontWeight="700" noOfLines={1}>
+                <Text fontSize="sm" fontWeight="500" noOfLines={1}>
                   {batch.name}
                 </Text>
                 <Text fontSize="xs" color="gray.500" mt={0.5} noOfLines={1}>
                   {batch.companyName} · {batch.userCount} learners
                 </Text>
               </Box>
-              <Badge colorScheme="orange" variant="subtle" borderRadius="md" px={2} py={0.5} alignSelf="center">
+              <Badge colorScheme="orange" variant="subtle" borderRadius="md" px={2} py={0.5} alignSelf="center" fontWeight="500">
                 {formatDate(batch.endDate)}
               </Badge>
             </Flex>
@@ -292,10 +292,10 @@ export function DashboardInsights({ highlights }: DashboardInsightsProps) {
               justify="space-between"
               gap={3}
             >
-              <Text fontSize="sm" fontWeight="700" noOfLines={1}>
+              <Text fontSize="sm" fontWeight="500" noOfLines={1}>
                 {item.courseTitle}
               </Text>
-              <Badge colorScheme="yellow" variant="subtle" borderRadius="md" px={2} py={0.5} alignSelf="center">
+              <Badge colorScheme="yellow" variant="subtle" borderRadius="md" px={2} py={0.5} alignSelf="center" fontWeight="500">
                 {formatDate(item.validTill)}
               </Badge>
             </Flex>
@@ -311,23 +311,23 @@ export function DashboardInsights({ highlights }: DashboardInsightsProps) {
       <Panel title="Company performance" subtitle="Highest and lowest completion rates with real enrollments" icon={Building2} href="/dashboard/admins">
         <Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap={{ base: 2.5, md: 4 }}>
           <Box>
-            <Text fontSize="xs" fontWeight="bold" color="gray.500" textTransform="uppercase" mb={2}>Performing well</Text>
+            <Text fontSize="xs" fontWeight="500" color="gray.500" mb={2}>Performing well</Text>
             <Stack spacing={2}>
               {topPerformingCompanies.slice(0, 4).map((company) => (
                 <Flex key={company.companyId} justify="space-between" align="center" gap={2} p={{ base: 2.5, md: 3 }} bg={surface} borderRadius="xl">
-                  <Box minW={0}><Text fontSize="sm" fontWeight="700" noOfLines={1}>{company.name}</Text><Text fontSize="xs" color="gray.500">{company.enrollments} enrollments</Text></Box>
-                  <Badge colorScheme="green" borderRadius="full" flexShrink={0}>{company.completionRate ?? 0}%</Badge>
+                  <Box minW={0}><Text fontSize="sm" fontWeight="500" noOfLines={1}>{company.name}</Text><Text fontSize="xs" color="gray.500">{company.enrollments} enrollments</Text></Box>
+                  <Badge colorScheme="green" borderRadius="full" flexShrink={0} fontWeight="500">{company.completionRate ?? 0}%</Badge>
                 </Flex>
               ))}
             </Stack>
           </Box>
           <Box>
-            <Text fontSize="xs" fontWeight="bold" color="gray.500" textTransform="uppercase" mb={2}>Needs attention</Text>
+            <Text fontSize="xs" fontWeight="500" color="gray.500" mb={2}>Needs attention</Text>
             <Stack spacing={2}>
               {companiesNeedingAttention.slice(0, 4).map((company) => (
                 <Flex key={company.companyId} justify="space-between" align="center" gap={2} p={{ base: 2.5, md: 3 }} bg={surface} borderRadius="xl">
-                  <Box minW={0}><Text fontSize="sm" fontWeight="700" noOfLines={1}>{company.name}</Text><Text fontSize="xs" color="gray.500">{company.averageProgress ?? 0}% avg progress</Text></Box>
-                  <Badge colorScheme="orange" borderRadius="full" flexShrink={0}>{company.completionRate ?? 0}%</Badge>
+                  <Box minW={0}><Text fontSize="sm" fontWeight="500" noOfLines={1}>{company.name}</Text><Text fontSize="xs" color="gray.500">{company.averageProgress ?? 0}% avg progress</Text></Box>
+                  <Badge colorScheme="orange" borderRadius="full" flexShrink={0} fontWeight="500">{company.completionRate ?? 0}%</Badge>
                 </Flex>
               ))}
             </Stack>
@@ -339,11 +339,11 @@ export function DashboardInsights({ highlights }: DashboardInsightsProps) {
         <Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap={4}>
           {[{ label: "Most engaged", items: topCourses, scheme: "teal" }, { label: "Needs attention", items: coursesNeedingAttention, scheme: "orange" }].map((group) => (
             <Box key={group.label}>
-              <Text fontSize="xs" fontWeight="bold" color="gray.500" textTransform="uppercase" mb={2}>{group.label}</Text>
+              <Text fontSize="xs" fontWeight="500" color="gray.500" mb={2}>{group.label}</Text>
               <Stack spacing={3}>
                 {group.items.slice(0, 4).map((course) => (
                   <Box key={course._id}>
-                    <Flex justify="space-between" gap={3}><Text fontSize="sm" fontWeight="700" noOfLines={1}>{course.title}</Text><Text fontSize="xs" fontWeight="bold">{course.completionRate ?? 0}%</Text></Flex>
+                    <Flex justify="space-between" gap={3}><Text fontSize="sm" fontWeight="500" noOfLines={1}>{course.title}</Text><Text fontSize="xs" fontWeight="500" sx={{ fontVariantNumeric: "tabular-nums" }}>{course.completionRate ?? 0}%</Text></Flex>
                     <Progress value={course.averageProgress || 0} size="sm" borderRadius="full" colorScheme={group.scheme} mt={1} />
                   </Box>
                 ))}

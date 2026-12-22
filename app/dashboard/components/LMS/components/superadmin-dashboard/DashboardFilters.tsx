@@ -1,22 +1,17 @@
 "use client";
 
+import CommonDrawer from "@/app/component/common/Drawer/CommonDrawer";
 import {
   Badge,
   Box,
   Button,
-  Drawer,
-  DrawerBody,
-  DrawerContent,
-  DrawerOverlay,
   Grid,
   HStack,
   IconButton,
-  Text,
-  useBreakpointValue,
   useColorModeValue,
   useDisclosure,
 } from "@chakra-ui/react";
-import { ArrowLeft, Filter, RotateCcw } from "lucide-react";
+import { Filter, RotateCcw } from "lucide-react";
 import CustomInput from "../../../../../component/config/component/customInput/CustomInput";
 import {
   DashboardFiltersValue,
@@ -83,25 +78,11 @@ export function DashboardFilters({
   onReset,
 }: DashboardFiltersProps) {
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const drawerPlacement = useBreakpointValue<"bottom" | "right">({
-    base: "bottom",
-    md: "right",
-  }) ?? "bottom";
-  const drawerSize = useBreakpointValue({
-    base: "full",
-    md: "md",
-  }) ?? "full";
 
-  const bg = useColorModeValue("white", "gray.800");
   const borderColor = useColorModeValue("gray.200", "gray.700");
   const headingColor = useColorModeValue("gray.900", "white");
-  const mutedColor = useColorModeValue("gray.600", "gray.400");
   const triggerBg = useColorModeValue("white", "gray.750");
   const triggerHoverBg = useColorModeValue("purple.50", "whiteAlpha.100");
-  const closeBtnBg = useColorModeValue("gray.100", "gray.750");
-  const closeBtnColor = useColorModeValue("gray.700", "gray.200");
-  const closeBtnBorder = useColorModeValue("gray.200", "gray.600");
-  const closeBtnHoverBg = useColorModeValue("gray.200", "gray.700");
 
   const activeCount = Object.values(value).filter(Boolean).length;
 
@@ -116,7 +97,7 @@ export function DashboardFilters({
       sx={{
         "& label": {
           fontSize: "12px",
-          fontWeight: "700",
+          fontWeight: "500",
         },
       }}
     >
@@ -206,12 +187,50 @@ export function DashboardFilters({
 
   return (
     <>
+      <Box position="relative" display={{ base: "inline-flex", md: "none" }} flexShrink={0}>
+        <IconButton
+          aria-label={activeCount > 0 ? `Filters (${activeCount} active)` : "Filters"}
+          icon={<Filter size={15} />}
+          size="sm"
+          h="34px"
+          w="34px"
+          variant="outline"
+          borderRadius="lg"
+          bg={triggerBg}
+          borderColor={activeCount > 0 ? "purple.400" : borderColor}
+          color={activeCount > 0 ? "purple.600" : headingColor}
+          _hover={{ bg: triggerHoverBg }}
+          onClick={onOpen}
+        />
+        {activeCount > 0 && (
+          <Badge
+            position="absolute"
+            top="-4px"
+            right="-4px"
+            colorScheme="purple"
+            variant="solid"
+            borderRadius="full"
+            fontSize="9px"
+            minW="16px"
+            h="16px"
+            display="flex"
+            alignItems="center"
+            justifyContent="center"
+            px={1}
+            pointerEvents="none"
+          >
+            {activeCount}
+          </Badge>
+        )}
+      </Box>
+
       <Button
+        display={{ base: "none", md: "inline-flex" }}
         size="sm"
-        h={{ base: "32px", md: "36px" }}
-        px={{ base: 2.5, md: 3.5 }}
+        h="36px"
+        px={3.5}
         variant="outline"
-        borderRadius="full"
+        borderRadius="xl"
         bg={triggerBg}
         borderColor={activeCount > 0 ? "purple.400" : borderColor}
         color={activeCount > 0 ? "purple.600" : headingColor}
@@ -219,7 +238,7 @@ export function DashboardFilters({
         leftIcon={<Filter size={14} />}
         onClick={onOpen}
         fontSize="xs"
-        fontWeight="700"
+        fontWeight="500"
         flexShrink={0}
       >
         Filters
@@ -237,71 +256,18 @@ export function DashboardFilters({
         )}
       </Button>
 
-      <Drawer
+      <CommonDrawer
         isOpen={isOpen}
-        placement={drawerPlacement}
         onClose={onClose}
-        size={drawerSize}
+        title="Filters"
+        subtitle="Refine dashboard data"
+        size="md"
+        mobileMaxHeight="90dvh"
+        bodyProps={{ px: { base: 4, md: 6 }, py: { base: 4, md: 5 } }}
+        footer={actions}
       >
-        <DrawerOverlay bg="blackAlpha.600" backdropFilter="blur(4px)" />
-        <DrawerContent
-          borderTopRadius={{ base: "2xl", md: "none" }}
-          maxH={{ base: "90vh", md: "100vh" }}
-          bg={bg}
-        >
-          <Box
-            position="sticky"
-            top={0}
-            zIndex={10}
-            bg={bg}
-            borderBottomWidth="1px"
-            borderColor={borderColor}
-            px={{ base: 4, md: 6 }}
-            py={{ base: 3.5, md: 5 }}
-          >
-            <HStack spacing={3} align="center">
-              <IconButton
-                aria-label="Close"
-                icon={<ArrowLeft size={16} />}
-                onClick={onClose}
-                variant="solid"
-                borderRadius="full"
-                w="34px"
-                h="34px"
-                bg={closeBtnBg}
-                color={closeBtnColor}
-                border="1px solid"
-                borderColor={closeBtnBorder}
-                _hover={{ bg: closeBtnHoverBg }}
-                flexShrink={0}
-              />
-              <Box>
-                <Text fontSize={{ base: "md", md: "lg" }} fontWeight="800" color={headingColor}>
-                  Filters
-                </Text>
-                <Text fontSize="xs" color={mutedColor} fontWeight="500">
-                  Refine dashboard data
-                </Text>
-              </Box>
-            </HStack>
-          </Box>
-          <DrawerBody px={{ base: 4, md: 6 }} py={{ base: 4, md: 5 }} overflowY="auto">
-            {fields}
-          </DrawerBody>
-          <Box
-            position="sticky"
-            bottom={0}
-            zIndex={10}
-            bg={bg}
-            borderTopWidth="1px"
-            borderColor={borderColor}
-            px={{ base: 4, md: 6 }}
-            py={{ base: 3, md: 4 }}
-          >
-            {actions}
-          </Box>
-        </DrawerContent>
-      </Drawer>
+        {fields}
+      </CommonDrawer>
     </>
   );
 }

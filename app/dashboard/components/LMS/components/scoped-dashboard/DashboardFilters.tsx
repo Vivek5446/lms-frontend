@@ -1,23 +1,16 @@
 "use client";
 
+import CommonDrawer from "@/app/component/common/Drawer/CommonDrawer";
 import CustomInput from "@/app/component/config/component/customInput/CustomInput";
 import {
   Badge,
-  Box,
   Button,
-  Drawer,
-  DrawerBody,
-  DrawerContent,
-  DrawerOverlay,
   Grid,
   HStack,
-  IconButton,
-  Text,
-  useBreakpointValue,
   useColorModeValue,
   useDisclosure,
 } from "@chakra-ui/react";
-import { ArrowLeft, Filter, RotateCcw } from "lucide-react";
+import { Filter, RotateCcw } from "lucide-react";
 import {
   DashboardOption,
   ScopedDashboardFilters,
@@ -97,26 +90,11 @@ export function DashboardFilters({
   onClear,
 }: DashboardFiltersProps) {
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const drawerPlacement = useBreakpointValue<"bottom" | "right">({
-    base: "bottom",
-    md: "right",
-  }) ?? "bottom";
-  const drawerSize = useBreakpointValue({
-    base: "full",
-    md: "md",
-  }) ?? "full";
 
-  const panelBg = useColorModeValue("white", "gray.800");
-  const borderColor = useColorModeValue("gray.200", "whiteAlpha.200");
   const headingColor = useColorModeValue("gray.900", "white");
-  const mutedColor = useColorModeValue("gray.500", "gray.400");
   const triggerBg = useColorModeValue("white", "gray.750");
   const triggerBorder = useColorModeValue("gray.200", "whiteAlpha.200");
   const triggerHoverBg = useColorModeValue("purple.50", "whiteAlpha.100");
-  const closeBtnBg = useColorModeValue("gray.100", "gray.750");
-  const closeBtnColor = useColorModeValue("gray.700", "gray.200");
-  const closeBtnBorder = useColorModeValue("gray.200", "gray.600");
-  const closeBtnHoverBg = useColorModeValue("gray.200", "gray.700");
 
   const activeCount = Object.values(value).filter(Boolean).length;
 
@@ -306,72 +284,19 @@ export function DashboardFilters({
         )}
       </Button>
 
-      <Drawer
+      <CommonDrawer
         isOpen={isOpen}
-        placement={drawerPlacement}
         onClose={onClose}
-        size={drawerSize}
+        title="Filterssss"
+        subtitle="Refine dashboard metrics"
+        size="md"
+        isFullHeight
+        // mobileMaxHeight="90dvh"
+        bodyProps={{ px: { base: 4, md: 6 }, py: { base: 4, md: 5 } }}
+        footer={actions}
       >
-        <DrawerOverlay bg="blackAlpha.600" backdropFilter="blur(4px)" />
-        <DrawerContent
-          borderTopRadius={{ base: "2xl", md: "none" }}
-          maxH={{ base: "90vh", md: "100vh" }}
-          bg={panelBg}
-        >
-          <Box
-            position="sticky"
-            top={0}
-            zIndex={10}
-            bg={panelBg}
-            borderBottomWidth="1px"
-            borderColor={borderColor}
-            px={{ base: 4, md: 6 }}
-            py={{ base: 3.5, md: 5 }}
-          >
-            <HStack spacing={3} align="center">
-              <IconButton
-                aria-label="Close filters"
-                icon={<ArrowLeft size={16} />}
-                onClick={onClose}
-                variant="solid"
-                borderRadius="full"
-                w="34px"
-                h="34px"
-                bg={closeBtnBg}
-                color={closeBtnColor}
-                border="1px solid"
-                borderColor={closeBtnBorder}
-                _hover={{ bg: closeBtnHoverBg }}
-              />
-              <Box>
-                <Text fontSize={{ base: "md", md: "lg" }} fontWeight="800" color={headingColor}>
-                  Filters
-                </Text>
-                <Text fontSize="xs" color={mutedColor} fontWeight="500">
-                  Refine dashboard metrics
-                </Text>
-              </Box>
-            </HStack>
-          </Box>
-
-          <DrawerBody px={{ base: 4, md: 6 }} py={{ base: 4, md: 5 }} overflowY="auto">
-            {fields}
-          </DrawerBody>
-
-          <Box
-            position="sticky"
-            bottom={0}
-            zIndex={10}
-            bg={panelBg}
-            borderTopWidth="1px"
-            borderColor={borderColor}
-            px={{ base: 4, md: 6 }}
-            py={{ base: 3, md: 4 }}
-          >
-            {actions}
-          </Box>
-        </DrawerContent>
-      </Drawer>
+        {fields}
+      </CommonDrawer>
     </>
   );
 }

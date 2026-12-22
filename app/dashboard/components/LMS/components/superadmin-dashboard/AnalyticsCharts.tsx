@@ -74,9 +74,10 @@ function ChartCard({
 }) {
   const bg = useColorModeValue("white", "gray.800");
   const borderColor = useColorModeValue("gray.200", "gray.700");
-
-  const [firstWord, ...restWords] = title.split(" ");
-  const restTitle = restWords.join(" ");
+  const headingColor = useColorModeValue("gray.800", "gray.100");
+  const subtitleColor = useColorModeValue("gray.500", "gray.400");
+  const iconBg = useColorModeValue("purple.50", "purple.900");
+  const iconColor = useColorModeValue("purple.600", "purple.300");
 
   return (
     <Box
@@ -84,7 +85,7 @@ function ChartCard({
       borderWidth="1px"
       borderColor={borderColor}
       borderRadius={{ base: "xl", md: "2xl" }}
-      p={{ base: 3, md: 6 }}
+      p={{ base: 3.5, md: 6 }}
       boxShadow="sm"
       minW={0}
       transition="all 0.2s"
@@ -92,28 +93,23 @@ function ChartCard({
     >
       <Flex justify="space-between" align="flex-start" gap={2} mb={{ base: 3, md: 5 }}>
         <Box minW={0} flex={1}>
-          <Heading fontSize={{ base: "xs", md: "sm" }} fontWeight="900" letterSpacing="tight" textTransform="uppercase">
-            <Box as="span" color={useColorModeValue("gray.900", "white")}>{firstWord} </Box>
-            {restTitle && (
-              <Box as="span" bgGradient={useColorModeValue("linear(to-r, purple.500, purple.700)", "linear(to-r, purple.300, purple.500)")} bgClip="text">
-                {restTitle}
-              </Box>
-            )}
+          <Heading fontSize={{ base: "sm", md: "md" }} fontWeight="600" color={headingColor} letterSpacing="-0.01em">
+            {title}
           </Heading>
-          <Text fontSize="10px" fontWeight="700" color="gray.500" mt={0.5} letterSpacing="wider" textTransform="uppercase">
+          <Text fontSize="xs" fontWeight="400" color={subtitleColor} mt={0.5} lineHeight="1.4">
             {subtitle}
           </Text>
         </Box>
         <Flex
           align="center"
           justify="center"
-          boxSize="38px"
+          boxSize={{ base: "32px", md: "38px" }}
           borderRadius="xl"
-          bg={useColorModeValue("purple.50", "purple.900")}
-          color={useColorModeValue("purple.600", "purple.300")}
+          bg={iconBg}
+          color={iconColor}
           flexShrink={0}
         >
-          <Icon as={icon} boxSize={5} />
+          <Icon as={icon} boxSize={{ base: 4, md: 5 }} />
         </Flex>
       </Flex>
       <Box h={{ base: "230px", md: "270px" }} position="relative">

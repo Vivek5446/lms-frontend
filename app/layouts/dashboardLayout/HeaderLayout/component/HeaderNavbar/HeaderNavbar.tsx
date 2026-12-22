@@ -9,6 +9,7 @@ import HeaderThemeSwitch from "./HeaderThemeSwitch/HeaderThemeSwitch";
 // import HeaderChatMessage from "./HeaderChatMessage/HeaderChatMessage";
 // import CartContainer from "./CartContainer/CartContainer";
 import stores from "../../../../../store/stores";
+import { IoOptions } from "react-icons/io5";
 
 const HeaderNavbar = observer(() => {
   const {
@@ -41,12 +42,13 @@ const HeaderNavbar = observer(() => {
           <IconButton
             aria-label="Open more options"
             fontSize="lg"
+            colorScheme="blue"
             size="sm"
             _hover={{ color: useColorModeValue("brand.500", "brand.200"), bg: useColorModeValue("brand.50", "gray.700") }}
             _active={{ bg: useColorModeValue("brand.100", "gray.800") }}
             onClick={() => setOpenMobileSideDrawer(true)}
             borderRadius="xl"
-            icon={<FaBars />}
+            icon={<IoOptions />}
           />
         </>
       )}

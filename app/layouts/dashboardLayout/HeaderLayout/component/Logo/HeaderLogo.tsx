@@ -26,7 +26,12 @@ const HeaderLogo = observer(() => {
   const logoUrl = user?.companyDetails?.logo?.url;
 
   return (
-    <Flex width="100%" minW={0} alignItems="center" gap={{ base: 2, md: 3 }}>
+    <Flex
+      flex={{ base: "0 0 auto", xl: 1 }}
+      minW={0}
+      alignItems="center"
+      gap={{ base: 2, md: 3 }}
+    >
       {isSidebarHidden && (
         <Flex
           as="button"
@@ -47,13 +52,13 @@ const HeaderLogo = observer(() => {
             color="white"
             fontWeight="bold"
           />
-          <Box minW={0} textAlign="left">
+          <Box minW={0} textAlign="left" display={{ base: "none", sm: "block", lg: "none" }}>
             <Text
               fontSize="sm"
-              fontWeight="700"
+              fontWeight="600"
               color={brandTitleColor}
               noOfLines={1}
-              maxW={{ base: "150px", sm: "220px" }}
+              maxW={{ sm: "140px" }}
             >
               {companyName}
             </Text>
