@@ -4,9 +4,11 @@ import CommonDrawer from "@/app/component/common/Drawer/CommonDrawer";
 import CustomInput from "@/app/component/config/component/customInput/CustomInput";
 import {
   Badge,
+  Box,
   Button,
   Grid,
   HStack,
+  IconButton,
   useColorModeValue,
   useDisclosure,
 } from "@chakra-ui/react";
@@ -127,7 +129,7 @@ export function DashboardFilters({
       sx={{
         "& label": {
           fontSize: "12px",
-          fontWeight: "700",
+          fontWeight: "500",
         },
       }}
     >
@@ -253,12 +255,50 @@ export function DashboardFilters({
 
   return (
     <>
+      <Box position="relative" display={{ base: "inline-flex", md: "none" }} flexShrink={0}>
+        <IconButton
+          aria-label={activeCount > 0 ? `Filters (${activeCount} active)` : "Filters"}
+          icon={<Filter size={15} />}
+          size="sm"
+          h="34px"
+          w="34px"
+          variant="outline"
+          borderRadius="lg"
+          bg={triggerBg}
+          borderColor={activeCount > 0 ? "purple.400" : triggerBorder}
+          color={activeCount > 0 ? "purple.600" : headingColor}
+          _hover={{ bg: triggerHoverBg }}
+          onClick={onOpen}
+        />
+        {activeCount > 0 && (
+          <Badge
+            position="absolute"
+            top="-4px"
+            right="-4px"
+            colorScheme="purple"
+            variant="solid"
+            borderRadius="full"
+            fontSize="9px"
+            minW="16px"
+            h="16px"
+            display="flex"
+            alignItems="center"
+            justifyContent="center"
+            px={1}
+            pointerEvents="none"
+          >
+            {activeCount}
+          </Badge>
+        )}
+      </Box>
+
       <Button
+        display={{ base: "none", md: "inline-flex" }}
         size="sm"
-        h={{ base: "32px", md: "36px" }}
-        px={{ base: 2.5, md: 3.5 }}
+        h="36px"
+        px={3.5}
         variant="outline"
-        borderRadius="full"
+        borderRadius="xl"
         bg={triggerBg}
         borderColor={activeCount > 0 ? "purple.400" : triggerBorder}
         color={activeCount > 0 ? "purple.600" : headingColor}
@@ -266,7 +306,7 @@ export function DashboardFilters({
         leftIcon={<Filter size={14} />}
         onClick={onOpen}
         fontSize="xs"
-        fontWeight="700"
+        fontWeight="500"
         flexShrink={0}
       >
         Filters
@@ -287,11 +327,10 @@ export function DashboardFilters({
       <CommonDrawer
         isOpen={isOpen}
         onClose={onClose}
-        title="Filterssss"
+        title="Filters"
         subtitle="Refine dashboard metrics"
         size="md"
         isFullHeight
-        // mobileMaxHeight="90dvh"
         bodyProps={{ px: { base: 4, md: 6 }, py: { base: 4, md: 5 } }}
         footer={actions}
       >

@@ -218,8 +218,8 @@ export function DailyRegistrationChart({
 
             <Box minW={0}>
               <HStack spacing={2} align="center" flexWrap="wrap">
-                <Heading fontSize={{ base: "sm", md: "lg" }} color={titleColor}>
-                  Daily Course Enrollments
+                <Heading fontSize={{ base: "sm", md: "md" }} fontWeight="600" color={titleColor}>
+                  Daily course enrollments
                 </Heading>
                 <Badge
                   colorScheme="purple"
@@ -227,13 +227,13 @@ export function DailyRegistrationChart({
                   borderRadius="full"
                   px={2}
                   fontSize="10px"
-                  fontWeight="700"
-                  letterSpacing="0.03em"
+                  fontWeight="500"
+                  textTransform="none"
                 >
-                  DAILY TREND
+                  Daily trend
                 </Badge>
               </HStack>
-              <Text fontSize={{ base: "11px", md: "xs" }} color={subtitleColor} mt={0.5} noOfLines={{ base: 1, md: 2 }}>
+              <Text fontSize="xs" fontWeight="400" color={subtitleColor} mt={0.5} noOfLines={{ base: 1, md: 2 }}>
                 {role === "admin"
                   ? "Track daily learner course purchases and enrollments across company courses."
                   : "Track daily course enrollments within your department."}
