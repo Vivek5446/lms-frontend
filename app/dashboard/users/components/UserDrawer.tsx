@@ -13,6 +13,7 @@ import {
   VStack,
   useColorModeValue
 } from "@chakra-ui/react";
+import ManagerHierarchy from "./ManagerHierarchy";
 import { City, Country, State } from "country-state-city";
 import { ArrowLeft, Image as ImageIcon, User } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -126,8 +127,13 @@ const buildUserFormErrors = ({
     errors.gender = "Gender is required.";
   }
 
-  if (userForm.dateOfBirth && isFutureDate(userForm.dateOfBirth)) {
-    errors.dateOfBirth = "Date of birth cannot be in the future.";
+  if (userForm.dateOfBirth && userForm.dateOfBirth >= getTodayDateValue()) {
+    errors.dateOfBirth = "Date of birth must be before today.";
+  }
+  if (userForm.joiningDate && isFutureDate(userForm.joiningDate)) {
+    errors.joiningDate = "Joining date cannot be in the future.";
+  } else if (userForm.dateOfBirth && userForm.joiningDate && userForm.joiningDate <= userForm.dateOfBirth) {
+    errors.joiningDate = "Joining date must be after date of birth.";
   }
 
   return errors;
@@ -142,6 +148,11 @@ const UserDrawer = ({
   roleOptions,
   isSuperadmin,
   availableDepartments = [],
+  canAssignManagers,
+  managerCompanyId,
+  setManagerSelection,
+  muted,
+  borderColor,
   updateRole,
   onSubmit,
   loading
@@ -150,11 +161,11 @@ const UserDrawer = ({
   const [submitAttempted, setSubmitAttempted] = useState(false);
 
   const allCountries = Country.getAllCountries();
-  const selectedCountry = allCountries.find((c: any) => c.name === userForm.country);
+  const selectedCountry = allCountries.find((c: any) => c.name.toLowerCase() === userForm.country?.trim().toLowerCase());
   const countryCode = selectedCountry?.isoCode || "";
 
   const availableStates = countryCode ? State.getStatesOfCountry(countryCode) : [];
-  const selectedState = availableStates.find((s: any) => s.name === userForm.state);
+  const selectedState = availableStates.find((s: any) => s.name.toLowerCase() === userForm.state?.trim().toLowerCase());
   const stateCode = selectedState?.isoCode || "";
 
   const availableCities = (countryCode && stateCode) ? City.getCitiesOfState(countryCode, stateCode) : [];
@@ -450,6 +461,9 @@ const UserDrawer = ({
                   name="joiningDate"
                   type="date"
                   value={userForm.joiningDate}
+                  maxDate={todayDate}
+                  error={validationErrors.joiningDate}
+                  showError={submitAttempted}
                   onChange={(e: any) =>
                     setUserForm((p: any) => ({ ...p, joiningDate: e.target.value }))
                   }
@@ -504,7 +518,7 @@ const UserDrawer = ({
                   label="Country"
                   name="country"
                   placeholder="Select country"
-                  value={userForm.country ? { label: userForm.country, value: userForm.country } : null}
+                  value={userForm.country ? { label: selectedCountry?.name || userForm.country, value: userForm.country } : null}
                   onChange={(option: any) =>
                     setUserForm((p: any) => ({ ...p, country: option?.value || "", state: "", city: "" }))
                   }
@@ -516,7 +530,7 @@ const UserDrawer = ({
                   label="State"
                   name="state"
                   placeholder="Select state"
-                  value={userForm.state ? { label: userForm.state, value: userForm.state } : null}
+                  value={userForm.state ? { label: selectedState?.name || userForm.state, value: userForm.state } : null}
                   onChange={(option: any) =>
                     setUserForm((p: any) => ({ ...p, state: option?.value || "", city: "" }))
                   }
@@ -529,7 +543,7 @@ const UserDrawer = ({
                   label="City"
                   name="city"
                   placeholder="Select city"
-                  value={userForm.city ? { label: userForm.city, value: userForm.city } : null}
+                  value={userForm.city ? { label: availableCities.find((c) => c.name.toLowerCase() === userForm.city.toLowerCase())?.name || userForm.city, value: userForm.city } : null}
                   onChange={(option: any) =>
                     setUserForm((p: any) => ({ ...p, city: option?.value || "" }))
                   }
@@ -549,6 +563,20 @@ const UserDrawer = ({
               </SimpleGrid>
 
             </SectionCard>
+          {canAssignManagers && userForm.managers?.length > 0 && (
+            <SectionCard title="Managers" icon={User}>
+              <ManagerHierarchy
+                managers={userForm.managers}
+                role={userForm.role}
+                managerCompanyId={managerCompanyId}
+                createCompany={userForm.createCompany}
+                muted={muted}
+                borderColor={borderColor}
+                onChange={setManagerSelection}
+                isDisabled={!managerCompanyId}
+              />
+            </SectionCard>
+          )}
 
             </VStack>
       </Box>

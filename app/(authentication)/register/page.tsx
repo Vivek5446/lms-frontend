@@ -610,15 +610,15 @@ const Register = observer(() => {
                       </div>
                     )}
 
-                    {!values.location.city && !locationBusy && (
-                      <div className="hidden sm:block w-full mt-4 space-y-2 animate-in fade-in slide-in-from-bottom-2 duration-500">
+                    {!locationBusy && (
+                      <div className="w-full mt-4 space-y-2 animate-in fade-in slide-in-from-bottom-2 duration-500">
                         <div className="text-[9px] font-black uppercase tracking-[0.3em] text-center text-black/40 dark:text-white/40 mb-2">Or enter manually</div>
                         <Field name="location.address" label="Address" placeholder="Street Address" value={values.location.address} onChange={handleChange} onBlur={handleBlur} error={getIn(touched, "location.address") ? getIn(errors, "location.address") : undefined} required />
-                        <div className="hidden sm:grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-2 gap-3">
                           <Field name="location.city" label="City" placeholder="City" value={values.location.city} onChange={handleChange} onBlur={handleBlur} error={getIn(touched, "location.city") ? getIn(errors, "location.city") : undefined} required />
                           <Field name="location.state" label="State" placeholder="State" value={values.location.state} onChange={handleChange} onBlur={handleBlur} error={getIn(touched, "location.state") ? getIn(errors, "location.state") : undefined} required />
                         </div>
-                        <div className="hidden sm:grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-2 gap-3">
                           <Field name="location.country" label="Country" placeholder="Country" value={values.location.country} onChange={handleChange} onBlur={handleBlur} error={getIn(touched, "location.country") ? getIn(errors, "location.country") : undefined} required />
                           <Field name="location.postalCode" label="Pincode" placeholder="Postal Code" value={values.location.postalCode} onChange={handleChange} onBlur={handleBlur} error={getIn(touched, "location.postalCode") ? getIn(errors, "location.postalCode") : undefined} required />
                         </div>

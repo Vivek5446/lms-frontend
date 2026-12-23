@@ -134,6 +134,8 @@ const UsersTable = ({
 }: Props) => {
   // Statistics calculations handled by backend API
 
+  const tabColor = useColorModeValue("gray.600", "gray.300");
+  const noticeColor = useColorModeValue("purple.700", "purple.200");
   const cardBg = useColorModeValue("white", "gray.800");
   const borderColorLight = useColorModeValue("gray.100", "gray.700");
   const statNumberColor = useColorModeValue("gray.800", "white");
@@ -174,13 +176,13 @@ const UsersTable = ({
               fontSize="sm"
             />
             <VStack align="start" spacing={0}>
-              <Text fontWeight="semibold" fontSize="sm" color={useColorModeValue("gray.800", "white")}>
+              <Text fontWeight="semibold" fontSize="sm" color={statNumberColor}>
                 {user.name || "--"}
               </Text>
               <HStack spacing={1}>
                 <Icon as={FiMail} boxSize={3} color={muted} />
                 <Text fontSize="xs" color={muted}>
-                  {user.email || "No email"}
+                  {[user.code, user.email].filter(Boolean).join(" · ") || "No email"}
                 </Text>
               </HStack>
             </VStack>
@@ -368,6 +370,15 @@ const UsersTable = ({
               <Text fontSize="10px" color={muted}>
                 {statusMeta.helperText}
               </Text>
+                {canToggleStatus && !isPublicEnrolledUser?.(user) && (
+                  <Button
+                    variant="link" size="xs" colorScheme="blue"
+                    isLoading={statusUpdatingId === user._id}
+                    onClick={(event) => { event.stopPropagation(); onToggleStatus?.(user); }}
+                  >
+                    {user.status === "INACTIVE" ? "Activate" : "Deactivate"}
+                  </Button>
+                )}
             </VStack>
           );
         },
@@ -424,7 +435,7 @@ const UsersTable = ({
         <StatCard
           label="Total Users"
           value={stats?.total || 0}
-          helper="Across all roles"
+          helper={search ? `Matching ${activeTabLabel}` : activeTabLabel}
           icon={FiTrendingUp}
           colorScheme="blue"
         />
@@ -501,7 +512,7 @@ const UsersTable = ({
                       fontSize={{ base: "xs", md: "sm" }}
                       fontWeight="600"
                       transition="all 0.15s"
-                      color={useColorModeValue("gray.600", "gray.300")}
+                      color={tabColor}
                       whiteSpace="nowrap"
                     >
                       {tab.label}
@@ -560,12 +571,12 @@ const UsersTable = ({
                 mt={2}
                 px={3}
                 py={2}
-                bg={useColorModeValue("purple.50", "purple.900")}
+                bg={iconBoxDarkBg}
                 borderRadius="xl"
                 borderLeft="3px solid"
                 borderColor="purple.400"
               >
-                <Text fontSize="xs" color={useColorModeValue("purple.700", "purple.200")}>
+                <Text fontSize="xs" color={noticeColor}>
                   ⚠️ These users self-enrolled via public course access. You can view their profiles but cannot edit or delete them.
                 </Text>
               </Box>

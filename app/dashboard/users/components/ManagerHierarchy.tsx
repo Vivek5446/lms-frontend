@@ -87,7 +87,7 @@ const ManagerHierarchy = ({
               name="search"
               value={manager.selectedManager}
               query={
-                managerCompanyId ? { companyId: managerCompanyId } : {}
+                { companyId: managerCompanyId, role: `l${manager.level}-manager` }
               }
               isSearchable
               isClear

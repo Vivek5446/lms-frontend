@@ -194,7 +194,7 @@ const MobileUsersList = ({
                       {user.name || "--"}
                     </Text>
                     <Text fontSize="xs" color={muted} noOfLines={1}>
-                      {user.email || "No email address"}
+                      {[user.code, user.email].filter(Boolean).join(" · ") || "No email address"}
                     </Text>
                   </Box>
                   <Badge
@@ -292,7 +292,7 @@ const MobileUsersList = ({
                       </Tooltip>
                     )}
 
-                    {canToggleStatus && (
+                    {canToggleStatus && !isPublicEnrolled && (
                       <Tooltip
                         label={
                           statusMeta.label !== "Inactive"

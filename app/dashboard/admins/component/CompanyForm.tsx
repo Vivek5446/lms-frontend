@@ -172,7 +172,7 @@ const createCompanyFormValues = (company?: any) => ({
 });
 
 /* ================= FORM ================= */
-const CompanyForm = ({ onSubmit, onClose, isLoading, initialValues, submitLabel = "Create Company", children }: any) => {
+const CompanyForm = ({ onSubmit, onClose, isLoading, initialValues, submitLabel = "Create Company", lockTenantSettings = false, children }: any) => {
   const [preview, setPreview] = useState<string | null>(null);
   const toast = useToast();
 
@@ -312,7 +312,7 @@ const CompanyForm = ({ onSubmit, onClose, isLoading, initialValues, submitLabel 
                     onBlur={handleBlur}
                     onChange={(e: any) => {
                       handleChange(e);
-                      if (!values.tenantSlug)
+                      if (!lockTenantSettings && !values.tenantSlug)
                         setFieldValue("tenantSlug", slugifyTenant(e.target.value));
                     }}
                     error={fieldError("company_name")}
@@ -321,6 +321,7 @@ const CompanyForm = ({ onSubmit, onClose, isLoading, initialValues, submitLabel 
                   <CustomInput
                     label="Company Code"
                     name="companyCode"
+                    disabled={lockTenantSettings}
                     placeholder="Enter company code"
                     value={values.companyCode}
                     onBlur={handleBlur}
@@ -331,6 +332,7 @@ const CompanyForm = ({ onSubmit, onClose, isLoading, initialValues, submitLabel 
                   <CustomInput
                     label="Tenant Slug"
                     name="tenantSlug"
+                    disabled={lockTenantSettings}
                     placeholder="Enter tenant slug"
                     value={values.tenantSlug}
                     onBlur={handleBlur}
@@ -343,6 +345,7 @@ const CompanyForm = ({ onSubmit, onClose, isLoading, initialValues, submitLabel 
                   <CustomInput
                     label="Custom Domain"
                     name="customDomain"
+                    disabled={lockTenantSettings}
                     placeholder="portal.example.com"
                     value={values.customDomain}
                     onBlur={handleBlur}
@@ -353,6 +356,7 @@ const CompanyForm = ({ onSubmit, onClose, isLoading, initialValues, submitLabel 
                   <FormControl display="flex" alignItems="center" gap={3} minH="64px">
                     <Switch
                       id="managerHierarchyEnabled"
+                    isDisabled={lockTenantSettings}
                       colorScheme="blue"
                       isChecked={isManagerHierarchyEnabled}
                       onChange={(event) =>
@@ -370,6 +374,7 @@ const CompanyForm = ({ onSubmit, onClose, isLoading, initialValues, submitLabel 
                     <CustomInput
                       label="Manager Levels"
                       name="managerLevels"
+                      disabled={lockTenantSettings}
                       type="number"
                       placeholder="Enter number of manager levels"
                       value={values.managerLevels}

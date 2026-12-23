@@ -191,10 +191,14 @@ class UserStore {
     }
   };
 
+  private userRequest = 0;
+  private statsRequest = 0;
+
   fetchUserStats = async (params: any = {}) => {
+    const request = ++this.statsRequest;
     try {
       const response: any = await axios.get("/admin/users/stats", { params });
-      if (response?.data?.data) {
+      if (request === this.statsRequest && response?.data?.data) {
         this.stats = response.data.data;
       }
       return response?.data;
@@ -204,9 +208,11 @@ class UserStore {
   };
 
   fetchUsers = async (params: any = {}) => {
+    const request = ++this.userRequest;
     this.loading = true;
     try {
       const response: any = await axios.get("/admin/users", { params });
+      if (request !== this.userRequest) return;
       this.users = response?.data?.data?.users || [];
       this.availableRoles = response?.data?.data?.availableRoles || [];
       this.pagination = {
@@ -218,7 +224,7 @@ class UserStore {
     } catch (err: any) {
       return Promise.reject(err?.response?.data || err.message);
     } finally {
-      this.loading = false;
+      if (request === this.userRequest) this.loading = false;
     }
   };
 

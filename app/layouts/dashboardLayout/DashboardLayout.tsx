@@ -18,7 +18,6 @@ import DashboardBottomNav from './MobileBottomNav/DashboardBottomNav';
 const DashboardLayout = observer(({ children }: { children: React.ReactNode }) => {
   const {
     auth: { user },
-    dashboardStore : {getMasterData},
     layout: { fullScreenMode, mediumScreenMode, isCallapse, openDashSidebarFun, openMobileSideDrawer, setOpenMobileSideDrawer },
     themeStore: { themeConfig },
   } = stores;
@@ -56,13 +55,7 @@ const DashboardLayout = observer(({ children }: { children: React.ReactNode }) =
     };
   }, [isCallapse, openDashSidebarFun]);
 
-  useEffect(() => {
-    if(user){
-    getMasterData()
-    }
-  },[user , getMasterData])
-
-  if (!hasMounted) {
+if (!hasMounted) {
     return (
       <PageLoader loading={true}>
         <Spinner />

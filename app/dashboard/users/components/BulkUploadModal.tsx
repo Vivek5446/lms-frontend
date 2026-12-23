@@ -244,7 +244,7 @@ const BulkUploadModal = ({
         </StepCard>
 
         {/* ================= DROPZONE ================= */}
-        <StepCard step={2 + stepOffset} title="Upload your file" description="Supports .xlsx and .xls formats.">
+        <StepCard step={2 + stepOffset} title="Upload your file" description="Choose one .xlsx file up to 5 MB with at most 500 users.">
           {uploadUnlocked ? (
             <Box
               {...getRootProps()}

@@ -234,6 +234,7 @@ const CompanySettingsPage = observer(() => {
             <Box>
                 <CompanyForm
                   initialValues={company}
+              lockTenantSettings
                   onSubmit={handleSave}
                   isLoading={saving}
                   submitLabel="Save Company Settings"

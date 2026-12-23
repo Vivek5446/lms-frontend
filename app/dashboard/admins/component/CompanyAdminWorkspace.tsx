@@ -244,9 +244,10 @@ const CompanyAdminWorkspace = ({
   const currentRole = String(currentUser?.role || currentUser?.userType || "").trim().toLowerCase();
   const isSuperadmin = currentRole === "superadmin";
   const isDepartmentHead = currentRole === "departmenthead";
-  const usersTabIndex = isDepartmentHead ? 0 : 1;
+  const memberTabs = isDepartmentHead ? [] : isSuperadmin ? ["admin", "departmenthead"] : ["departmenthead"];
+  const usersTabIndex = memberTabs.length;
   const isUsersTab = activeTab === usersTabIndex;
-  const defaultMemberRole = "departmenthead";
+  const defaultMemberRole = memberTabs[activeTab] || "departmenthead";
   const memberForm = drawerState.data || createMemberForm(company._id, defaultMemberRole);
   const openMemberCreate = (memberRole = defaultMemberRole) =>
     setDrawerState({
@@ -321,6 +322,8 @@ const CompanyAdminWorkspace = ({
     try {
       setLoading(true);
       const payload = { ...values, mobileNumber: normalizePhoneNumber(values.mobileNumber), companyId: company._id };
+      if (!payload.gender) delete payload.gender;
+      delete payload.managers;
 
       if (payload.pic?.isDeleted) {
         payload.pic = {
@@ -364,6 +367,7 @@ const CompanyAdminWorkspace = ({
   };
 
   const memberRoleOptions = [
+    ...(isSuperadmin ? [{ label: "Admin", value: "admin" }] : []),
     { label: "Department Head", value: "departmenthead" },
   ];
 
@@ -863,6 +867,18 @@ const CompanyAdminWorkspace = ({
               size="md"
             >
               <TabList borderBottom="1px solid" borderColor={borderColor} mb={{ base: 2.5, md: 4 }} gap={1} overflowX="auto">
+                {isSuperadmin && (
+                  <Tab
+                    _selected={{ color: "blue.500", borderBottom: "2px solid", borderBottomColor: "blue.500", fontWeight: "700" }}
+                    fontSize={{ base: "xs", md: "sm" }}
+                    px={{ base: 3, md: 4 }}
+                    py={{ base: 2, md: 2.5 }}
+                    fontWeight="500"
+                    whiteSpace="nowrap"
+                  >
+                    Admins
+                  </Tab>
+                )}
                 {!isDepartmentHead && (
                   <Tab
                     _selected={{ color: "blue.500", borderBottom: "2px solid", borderBottomColor: "blue.500", fontWeight: "700" }}
@@ -872,7 +888,7 @@ const CompanyAdminWorkspace = ({
                     fontWeight="500"
                     whiteSpace="nowrap"
                   >
-                    Dept Heads
+                    Department Heads
                   </Tab>
                 )}
                 <Tab
@@ -888,24 +904,24 @@ const CompanyAdminWorkspace = ({
               </TabList>
 
               <TabPanels>
-                {!isDepartmentHead && (
-                  <TabPanel px={0} pt={{ base: 2.5, md: 3 }} pb={0}>
-                    {activeTab === 0 && (
+                {memberTabs.map((memberRole, index) => (
+                  <TabPanel key={memberRole} px={0} pt={{ base: 2.5, md: 3 }} pb={0}>
+                    {activeTab === index && (
                       <Box>
                         <UserTable
-                          key={`depthead-${company._id}-${adminRefreshKey}`}
+                          key={`${memberRole}-${company._id}-${adminRefreshKey}`}
                           companyId={company._id}
                           companyName={company.company_name}
-                          title={`${company.company_name} - Dept Heads`}
-                          filterRole="departmenthead"
+                          title={`${company.company_name} - ${memberRole === "admin" ? "Admins" : "Department Heads"}`}
+                          filterRole={memberRole}
                           filterType="admin"
-                          onAdd={() => openMemberCreate("departmenthead")}
+                          onAdd={() => openMemberCreate(memberRole)}
                           onEdit={(entry: any) =>
                             setDrawerState({
                               type: "admin-edit",
                               isOpen: true,
                               data: {
-                                ...createMemberForm(company._id, "departmenthead"),
+                                ...createMemberForm(company._id, memberRole),
                                 id: entry._id,
                                 code: entry.code || "",
                                 profileId: entry.profileId || "",
@@ -916,11 +932,14 @@ const CompanyAdminWorkspace = ({
                                 department: entry.department || "",
                                 city: entry.city || "",
                                 state: entry.state || "",
+                                country: entry.country || "",
+                                bio: entry.bio || "",
+                                address: entry.address || "",
                                 designation: entry.designation || "",
                                 joiningDate: entry.joiningDate ? String(entry.joiningDate).slice(0, 10) : "",
                                 dateOfBirth: entry.dateOfBirth ? String(entry.dateOfBirth).slice(0, 10) : "",
                                 gender: typeof entry.gender === "number" ? entry.gender : "",
-                                role: entry.role || "departmenthead",
+                                role: entry.role || memberRole,
                                 companyId: company._id,
                               },
                             })
@@ -933,7 +952,7 @@ const CompanyAdminWorkspace = ({
                       </Box>
                     )}
                   </TabPanel>
-                )}
+                ))}
                 <TabPanel px={0} pt={{ base: 2.5, md: 3 }} pb={0}>
                   {isUsersTab && (
                     <UsersView scopedCompanyId={company._id} embedded />
@@ -1341,4 +1360,3 @@ const CompanyAdminWorkspace = ({
   );
 };
 export default CompanyAdminWorkspace;
-

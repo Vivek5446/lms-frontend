@@ -223,19 +223,24 @@ const ProfilePage: React.FC = observer(() => {
 
   const buildProfilePayload = async (sourceForm: typeof emptyForm) => {
     const name = `${sourceForm.firstName} ${sourceForm.lastName}`.trim();
+    if (!sourceForm.firstName.trim() || name.length < 2 || name.length > 80) {
+      throw new Error("Enter a first name and a full name of 2 to 80 characters.");
+    }
+    if (sourceForm.dateOfBirth && sourceForm.dateOfBirth >= new Date().toISOString().slice(0, 10)) {
+      throw new Error("Date of birth must be before today.");
+    }
     const payload: any = {
       _id: user?._id,
-      name: s(name || user?.name),
+      name,
       title: s(sourceForm.title),
       address: s(sourceForm.address),
       city: s(sourceForm.city),
       state: s(sourceForm.state),
       country: s(sourceForm.country),
       gender: sourceForm.gender ? Number(sourceForm.gender) : undefined,
-      dateOfBirth: sourceForm.dateOfBirth || undefined,
+      dateOfBirth: sourceForm.dateOfBirth || null,
       bio: s(sourceForm.bio),
       username: s(user?.username),
-      mobileNumber: s(resolvedPhone),
       role: s(user?.role),
       code: s(user?.code || personalInfo?.code),
       company: s(user?.company || user?.companyId || personalInfo?.company),

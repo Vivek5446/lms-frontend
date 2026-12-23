@@ -102,7 +102,7 @@ class AuthStore {
       (response) => response,
       (error) => {
         if (error.response && error.response.status === 401) {
-          this.logout(); // Logout on 401
+          if (error.config?.url !== "/auth/logout") this.logout(false);
         }
         return Promise.reject(error);
       }
@@ -260,23 +260,20 @@ class AuthStore {
         if (storedData) {
           return this.getUserFromSessionStorage()
         } else {
-          this.doLogout();
+          this.logout(false);
           return false;
         }
       } else {
-        this.doLogout();
+        this.logout(false);
         return false;
       }
     } catch ({}) {
       this.user = null;
-      this.doLogout();
+      this.logout(false);
     }
   };
 
-  doLogout = () => {
-    this.user = null;
-    this.clearLocalStorage();
-  };
+  doLogout = () => this.logout();
 
   clearLocalStorage = () => {
     localStorage.removeItem(
@@ -412,7 +409,14 @@ class AuthStore {
   };
 
   // Logout user
-  logout = () => {
+  logout = (revoke = true) => {
+    const token = typeof window !== "undefined" && localStorage.getItem(AUTH_TOKEN);
+    if (revoke && token) {
+      // Capture credentials before clearing local state, including on page navigation.
+      void fetch(`${BACKEND_URL.replace(/\/$/, "")}/auth/logout`, {
+        method: "POST", headers: { Authorization: `Bearer ${token}` }, keepalive: true,
+      }).catch(() => console.warn("Could not revoke the server session while offline."));
+    }
     stores.courseStore.resetLearningSession();
     this.token = null;
     this.user = null;

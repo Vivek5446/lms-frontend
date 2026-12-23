@@ -109,6 +109,8 @@ const formatRoleLabel = (role: string) => {
     return "Admin";
   }
 
+  if (role === "departmenthead") return "Department Head";
+
   return role
     .split("-")
     .map((part) =>
@@ -271,7 +273,7 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
   const canAssignManagers = hasPermission(auth.user, PERMISSION_KEYS.ASSIGN_MANAGERS);
   const canDeleteUsers = canEditUsers;
   const canOpenCreate = isSuperadmin || canCreateUsers || canCreateManagers || canCreateDepartmentHeads;
-  const canOpenBulk = canOpenCreate || canEditUsers;
+  const canOpenBulk = isSuperadmin || canCreateUsers;
   const showToast = useCallback(
     (options: any) =>
       toast({
@@ -307,9 +309,6 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
     scopedCompany || { managerLevels: currentCompanyManagerLevels }
   );
   const isManagerHierarchyEnabled = activeCompanyManagerLevels > 0;
-  const currentCompanyDepartments =
-    accountCompany?.departments ||
-    [];
   const managerCompanyId = isSuperadmin ? userForm.companyId : auth.company;
   const selectedUserCompany = isSuperadmin
     ? managedCompanies.find((company: any) => company?._id === userForm.companyId)
@@ -319,7 +318,7 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
     : accountCompany;
   const selectedUserManagerLevels = userForm.createCompany
     ? Math.max(0, Number(userForm.companyManagerLevels) || 0)
-    : getCompanyManagerLevels(selectedUserCompany || { managerLevels: activeCompanyManagerLevels });
+    : getCompanyManagerLevels(selectedUserCompany || { managerLevels: userForm.companyManagerLevels || activeCompanyManagerLevels });
   const selectedBulkManagerLevels = bulkForm.createCompany
     ? Math.max(0, Number(bulkForm.companyManagerLevels) || 0)
     : getCompanyManagerLevels(selectedBulkCompany || { managerLevels: currentCompanyManagerLevels });
@@ -354,6 +353,9 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
   const listTabs = useMemo(() => {
     const tabs = [{ label: "Users", value: "user" }];
 
+    if (!isDepartmentHead && !embedded) {
+      tabs.push({ label: "Department Heads", value: "departmenthead" });
+    }
     if (isManagerHierarchyEnabled) {
       Array.from({ length: activeCompanyManagerLevels }, (_, index) => index + 1).forEach((level) => {
         tabs.push({
@@ -364,7 +366,7 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
     }
 
     return tabs;
-  }, [activeCompanyManagerLevels, isManagerHierarchyEnabled]);
+  }, [activeCompanyManagerLevels, isManagerHierarchyEnabled, isDepartmentHead, embedded]);
 
   const activeTabIndex = Math.max(0, listTabs.findIndex((item) => item.value === listTab));
 
@@ -390,12 +392,14 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
   const fetchStats = useCallback(async () => {
     try {
       await userStore.fetchUserStats({
+        role: listTab,
+        search: debouncedSearch,
         ...(isSuperadmin && scopedCompanyId ? { companyId: scopedCompanyId } : {}),
       });
     } catch (err: any) {
       console.error("Failed to load user stats", err);
     }
-  }, [isSuperadmin, scopedCompanyId, userStore]);
+  }, [debouncedSearch, listTab, isSuperadmin, scopedCompanyId, userStore]);
 
   useEffect(() => {
     fetchUsers();
@@ -489,14 +493,14 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
 
   useEffect(() => {
     const currentRoleLevel = parseManagerLevel(userForm.role);
-    if (currentRoleLevel && currentRoleLevel > selectedUserManagerLevels) {
+    if (!userForm.id && currentRoleLevel && currentRoleLevel > selectedUserManagerLevels) {
       setUserForm((prev) => ({
         ...prev,
         role: "user",
         managers: reconcileManagersForRole("user", prev.managers, selectedUserManagerLevels),
       }));
     }
-  }, [selectedUserManagerLevels, userForm.role]);
+  }, [selectedUserManagerLevels, userForm.role, userForm.id]);
 
   const resetForm = (nextRole = "user") =>
     setUserForm({
@@ -673,6 +677,7 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
     const managers = userForm.managers
       .map((manager) => ({
         level: manager.level,
+        managerId: manager.selectedManager?.value,
         managerEmail: normalizeEmail(
           manager.selectedManager?.email || manager.selectedManager?.username
         ),
@@ -778,7 +783,7 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
       return;
     }
 
-    if (managers.length > 0 && !canAssignManagers) {
+    if (!userForm.id && managers.length > 0 && !canAssignManagers) {
       showToast({
         title: "Permission required",
         description: "Your account cannot assign managers.",
@@ -791,7 +796,7 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
     const payload: any = {
       code,
       name,
-      email: email || undefined,
+      email,
       mobileNumber,
       department,
       city,
@@ -804,7 +809,7 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
       dateOfBirth,
       gender: gender ? Number(gender) : undefined,
       role: roleValue,
-      managers,
+      ...(canAssignManagers ? { managers } : {}),
     };
 
     if (userForm.pic?.isDeleted) {
@@ -869,7 +874,7 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
       });
       setIsUserDrawerOpen(false);
       resetForm();
-      fetchUsers();
+      void Promise.all([fetchUsers(), fetchStats()]);
     } catch (err: any) {
       showToast({
         title: "Unable to save user",
@@ -914,9 +919,13 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
+    maxSize: 5 * 1024 * 1024,
+    onDropRejected: () => {
+      setSelectedFile(null);
+      showToast({ title: "Select one .xlsx file up to 5 MB", status: "warning" });
+    },
     accept: {
       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
-      "application/vnd.ms-excel": [".xls"],
     },
     multiple: false,
   });
@@ -964,7 +973,7 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
       const failedCount = response?.data?.failedCount || 0;
 
       showToast({
-        title: failedCount > 0 ? "Partial success" : "Bulk upload complete",
+        title: createdCount === 0 ? "No users created" : failedCount > 0 ? "Partial success" : "Bulk upload complete",
         description:
           response?.message ||
           `${createdCount} created and ${failedCount} skipped/failed.`,
@@ -980,7 +989,7 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
         createCompany: false,
         uploadRole: "",
       });
-      fetchUsers();
+      void Promise.all([fetchUsers(), fetchStats()]);
     } catch (err: any) {
       showToast({
         title: "Bulk upload failed",
@@ -1050,7 +1059,12 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
         setSelectedUser(null);
       }
       setDeleteDialog(null);
-      fetchUsers();
+      if (page > 1 && userStore.pagination.total <= (page - 1) * 10 + 1) {
+        setPage(page - 1);
+        void fetchStats();
+      } else {
+        void Promise.all([fetchUsers(), fetchStats()]);
+      }
     } catch (err: any) {
       showToast({
         title: "Unable to delete user",
@@ -1078,7 +1092,7 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
         duration: 3500,
       });
       setStatusDialog(null);
-      fetchUsers();
+      void Promise.all([fetchUsers(), fetchStats()]);
     } catch (err: any) {
       showToast({
         title: "Unable to update user status",
@@ -1146,7 +1160,8 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
   formatRoleLabel={formatRoleLabel}
   canEdit={canEditUsers}
   canDelete={canDeleteUsers}
-  canToggleStatus={isSuperadmin}
+  canToggleStatus={canEditUsers && !isManagementBlocked}
+  isPublicEnrolledUser={(entry: any) => entry.isPrimaryCompany === false || !entry.companyId}
   onOpenBulk={openBulkUpload}
   onOpenCreate={openCreate}
   canOpenBulk={canOpenBulk}
@@ -1168,7 +1183,10 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
   borderColor={borderColor}
   muted={muted}
   currentCompanyName={currentCompanyName}
-  availableDepartments={departmentStore.departments}
+  availableDepartments={isDepartmentHead ? [auth.user?.department].filter(Boolean) :
+            Array.from(new Set([...(selectedUserCompany?.departments || []),
+              ...departmentStore.departments.filter((item: any) => String(item.company) === String(managerCompanyId))
+                .map((item: any) => item.departmentName)]))}
   managerCompanyId={managerCompanyId}
   updateRole={updateRole}
   setManagerSelection={setManagerSelection}
