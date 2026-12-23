@@ -9,5 +9,5 @@ export function normalizePhoneNumber(value: unknown): string {
 }
 
 export function isValidPhoneNumber(value: unknown): boolean {
-  return /^[6-9]\d{9}$/.test(normalizePhoneNumber(value));
+  return /^\d{10}$/.test(normalizePhoneNumber(value));
 }

@@ -71,8 +71,15 @@ export default function QuizSettingsForm({ initialData = {}, onSaved }: { initia
 
   const cardBg = useColorModeValue("white", "gray.800");
   const borderColor = useColorModeValue("gray.200", "gray.700");
-  const headingColor = useColorModeValue("gray.900", "white");
+  const headingColor = useColorModeValue("gray.800", "gray.100");
   const secondaryTextColor = useColorModeValue("gray.500", "gray.400");
+  const sectionBg = useColorModeValue("gray.50", "whiteAlpha.50");
+  const expandedBg = useColorModeValue("brand.50", "whiteAlpha.100");
+  const expandedColor = useColorModeValue("brand.600", "brand.200");
+  const dangerExpandedBg = useColorModeValue("red.50", "rgba(239, 68, 68, 0.14)");
+  const dangerExpandedColor = useColorModeValue("red.600", "red.300");
+  const warnExpandedBg = useColorModeValue("orange.50", "rgba(221, 107, 32, 0.14)");
+  const warnExpandedColor = useColorModeValue("orange.600", "orange.300");
 
   const handleSave = async () => {
     if (!title) {
@@ -137,14 +144,16 @@ export default function QuizSettingsForm({ initialData = {}, onSaved }: { initia
   };
 
   return (
-    <Box bg={cardBg} borderWidth="1px" borderColor={borderColor} rounded="2xl" p={{ base: 4, md: 8 }} shadow="sm">
-      <VStack spacing={6} align="stretch">
+    <Box bg={cardBg} borderWidth="1px" borderColor={borderColor} rounded={{ base: "xl", md: "2xl" }} p={{ base: 3.5, md: 6 }} boxShadow="xs">
+      <VStack spacing={{ base: 5, md: 6 }} align="stretch">
         
         {/* Basic Info */}
         <Box>
-          <HStack mb={4}>
-            <Icon as={FaCog} color="#6269FF" boxSize={5} />
-            <Heading size="md" color={headingColor}>Basic Information</Heading>
+          <HStack mb={4} spacing={2}>
+            <Icon as={FaCog} color="brand.500" boxSize={4} />
+            <Heading fontSize={{ base: "sm", md: "md" }} fontWeight="600" color={headingColor}>
+              Basic information
+            </Heading>
           </HStack>
           <VStack spacing={4}>
             <CustomInput
@@ -191,11 +200,11 @@ export default function QuizSettingsForm({ initialData = {}, onSaved }: { initia
                 onChange={(option: any) => setStatus(option?.value || "DRAFT")}
               />
             </SimpleGrid>
-            <FormControl display="flex" alignItems="center" bg={useColorModeValue("gray.50", "gray.900")} p={4} rounded="xl" borderWidth="1px" borderColor={borderColor}>
-              <FormLabel htmlFor="is-active" mb="0" color={secondaryTextColor} flex="1" fontWeight="bold">
-                Quiz is Active
+            <FormControl display="flex" alignItems="center" bg={sectionBg} p={{ base: 3, md: 4 }} rounded="xl" borderWidth="1px" borderColor={borderColor}>
+              <FormLabel htmlFor="is-active" mb="0" color={headingColor} flex="1" fontSize="sm" fontWeight="500">
+                Quiz is active
               </FormLabel>
-              <Switch id="is-active" colorScheme="green" size="lg" isChecked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
+              <Switch id="is-active" colorScheme="green" size="md" isChecked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
             </FormControl>
           </VStack>
         </Box>
@@ -203,16 +212,16 @@ export default function QuizSettingsForm({ initialData = {}, onSaved }: { initia
         <Accordion allowMultiple defaultIndex={[0]}>
           
           {/* Access & Availability */}
-          <AccordionItem border="none" bg={useColorModeValue("gray.50", "gray.900")} rounded="xl" mb={4} borderWidth="1px" borderColor={borderColor}>
+          <AccordionItem border="none" bg={sectionBg} rounded="xl" mb={3} borderWidth="1px" borderColor={borderColor}>
             <h2>
-              <AccordionButton p={4} rounded="xl" _expanded={{ bg: "blue.50", color: "blue.600" }}>
-                <Box as="span" flex='1' textAlign='left' fontWeight="bold" display="flex" alignItems="center">
-                  <Icon as={FaLock} mr={2} /> Access & Availability
+              <AccordionButton p={{ base: 3.5, md: 4 }} rounded="xl" _expanded={{ bg: expandedBg, color: expandedColor }}>
+                <Box as="span" flex='1' textAlign='left' fontSize="sm" fontWeight="500" display="flex" alignItems="center">
+                  <Icon as={FaLock} mr={2} boxSize={3.5} /> Access & availability
                 </Box>
                 <AccordionIcon />
               </AccordionButton>
             </h2>
-            <AccordionPanel pb={6} px={6}>
+            <AccordionPanel pb={{ base: 4, md: 5 }} px={{ base: 3.5, md: 5 }}>
               <SimpleGrid columns={{ base: 1, md: 2 }} spacing={6}>
                 <CustomInput
                   type="dateAndTime"
@@ -259,16 +268,16 @@ export default function QuizSettingsForm({ initialData = {}, onSaved }: { initia
           </AccordionItem>
 
           {/* Rules & Timing */}
-          <AccordionItem border="none" bg={useColorModeValue("gray.50", "gray.900")} rounded="xl" mb={4} borderWidth="1px" borderColor={borderColor}>
+          <AccordionItem border="none" bg={sectionBg} rounded="xl" mb={3} borderWidth="1px" borderColor={borderColor}>
             <h2>
-              <AccordionButton p={4} rounded="xl" _expanded={{ bg: "blue.50", color: "blue.600" }}>
-                <Box as="span" flex='1' textAlign='left' fontWeight="bold" display="flex" alignItems="center">
-                  <Icon as={FaClock} mr={2} /> Rules & Timing
+              <AccordionButton p={{ base: 3.5, md: 4 }} rounded="xl" _expanded={{ bg: expandedBg, color: expandedColor }}>
+                <Box as="span" flex='1' textAlign='left' fontSize="sm" fontWeight="500" display="flex" alignItems="center">
+                  <Icon as={FaClock} mr={2} boxSize={3.5} /> Rules & timing
                 </Box>
                 <AccordionIcon />
               </AccordionButton>
             </h2>
-            <AccordionPanel pb={6} px={6}>
+            <AccordionPanel pb={{ base: 4, md: 5 }} px={{ base: 3.5, md: 5 }}>
               <SimpleGrid columns={{ base: 1, md: 2 }} spacing={6} mb={6}>
                 <CustomInput
                   type="select"
@@ -318,16 +327,16 @@ export default function QuizSettingsForm({ initialData = {}, onSaved }: { initia
           </AccordionItem>
 
           {/* Security & Proctoring */}
-          <AccordionItem border="none" bg={useColorModeValue("gray.50", "gray.900")} rounded="xl" mb={4} borderWidth="1px" borderColor={borderColor}>
+          <AccordionItem border="none" bg={sectionBg} rounded="xl" mb={3} borderWidth="1px" borderColor={borderColor}>
             <h2>
-              <AccordionButton p={4} rounded="xl" _expanded={{ bg: "red.50", color: "red.600" }}>
-                <Box as="span" flex='1' textAlign='left' fontWeight="bold" display="flex" alignItems="center">
-                  <Icon as={FaShieldAlt} mr={2} /> Security & Proctoring
+              <AccordionButton p={{ base: 3.5, md: 4 }} rounded="xl" _expanded={{ bg: dangerExpandedBg, color: dangerExpandedColor }}>
+                <Box as="span" flex='1' textAlign='left' fontSize="sm" fontWeight="500" display="flex" alignItems="center">
+                  <Icon as={FaShieldAlt} mr={2} boxSize={3.5} /> Security & proctoring
                 </Box>
                 <AccordionIcon />
               </AccordionButton>
             </h2>
-            <AccordionPanel pb={6} px={6}>
+            <AccordionPanel pb={{ base: 4, md: 5 }} px={{ base: 3.5, md: 5 }}>
               <SimpleGrid columns={{ base: 1, md: 2 }} spacing={6} mb={6}>
                 <CustomInput
                   type="select"
@@ -367,41 +376,40 @@ export default function QuizSettingsForm({ initialData = {}, onSaved }: { initia
           </AccordionItem>
 
           {/* Certification */}
-          <AccordionItem border="none" bg={useColorModeValue("gray.50", "gray.900")} rounded="xl" borderWidth="1px" borderColor={borderColor}>
+          <AccordionItem border="none" bg={sectionBg} rounded="xl" borderWidth="1px" borderColor={borderColor}>
             <h2>
-              <AccordionButton p={4} rounded="xl" _expanded={{ bg: "yellow.50", color: "yellow.700" }}>
-                <Box as="span" flex='1' textAlign='left' fontWeight="bold" display="flex" alignItems="center">
-                  <Icon as={FaCertificate} mr={2} /> Certification
+              <AccordionButton p={{ base: 3.5, md: 4 }} rounded="xl" _expanded={{ bg: warnExpandedBg, color: warnExpandedColor }}>
+                <Box as="span" flex='1' textAlign='left' fontSize="sm" fontWeight="500" display="flex" alignItems="center">
+                  <Icon as={FaCertificate} mr={2} boxSize={3.5} /> Certification
                 </Box>
                 <AccordionIcon />
               </AccordionButton>
             </h2>
-            <AccordionPanel pb={6} px={6}>
+            <AccordionPanel pb={{ base: 4, md: 5 }} px={{ base: 3.5, md: 5 }}>
               <FormControl display="flex" alignItems="center">
-                <Switch id="cert" colorScheme="yellow" isChecked={issueCertificateOnPass} onChange={(e) => setIssueCertificateOnPass(e.target.checked)} mr={3} />
-                <FormLabel htmlFor="cert" mb="0" color={secondaryTextColor}>Automatically Issue Certificate on Pass</FormLabel>
+                <Switch id="cert" colorScheme="orange" isChecked={issueCertificateOnPass} onChange={(e) => setIssueCertificateOnPass(e.target.checked)} mr={3} />
+                <FormLabel htmlFor="cert" mb="0" color={secondaryTextColor} fontSize="sm" fontWeight="400">
+                  Automatically issue certificate on pass
+                </FormLabel>
               </FormControl>
             </AccordionPanel>
           </AccordionItem>
 
         </Accordion>
 
-        <Button 
-          w="full" h={{ base: "52px", md: "56px" }}
+        <Button
+          w="full"
+          h={{ base: "44px", md: "48px" }}
           borderRadius="xl"
-          bgGradient="linear(to-r, #6269FF, #4F46E5)"
-          color="white"
-          fontSize={{ base: "sm", md: "md" }} fontWeight="900" letterSpacing="0.1em"
-          _hover={{ transform: "translateY(-2px)", boxShadow: "0 10px 30px rgba(98,105,255,0.5)", bgGradient: "linear(to-r, #4F46E5, #6269FF)" }}
-          _active={{ transform: "translateY(0)" }}
-          transition="all 0.25s cubic-bezier(0.4, 0, 0.2, 1)"
-          onClick={handleSave} 
+          colorScheme="brand"
+          fontSize="sm"
+          fontWeight="500"
+          onClick={handleSave}
           isLoading={isSaving}
-          border="1px solid"
-          borderColor="rgba(255,255,255,0.1)"
-          mt={4}
+          boxShadow="xs"
+          mt={2}
         >
-          SAVE QUIZ SETTINGS
+          Save quiz settings
         </Button>
       </VStack>
     </Box>

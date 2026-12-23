@@ -164,7 +164,7 @@ const LoginPage = observer(() => {
             inputMode="numeric"
             autoComplete="tel-national"
             value={phone}
-            onChange={(e) => setPhone(normalizePhoneNumber(e.target.value))}
+            onChange={(e) => setPhone(normalizePhoneNumber(e.target.value).replace(/\D/g, "").slice(0, 10))}
             onKeyDown={(e) => {
               if (e.key === "Enter" && hasValidPhone) {
                 e.preventDefault();

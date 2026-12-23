@@ -145,8 +145,8 @@ const UsersTable = ({
   const iconBoxBg = useColorModeValue("purple.50", "gray.700");
   const iconBoxDarkBg = useColorModeValue("purple.50", "purple.900");
   const tabListBg = useColorModeValue("gray.50", "gray.700");
-  const statsBg = useColorModeValue("blue.50", "blue.900");
-  const statsTextColor = useColorModeValue("blue.700", "blue.200");
+  const statsBg = useColorModeValue("brand.50", "whiteAlpha.100");
+  const statsTextColor = useColorModeValue("brand.700", "brand.200");
   const tooltipBg = useColorModeValue("gray.900", "gray.700");
   const tooltipColor = useColorModeValue("white", "white");
   const isCompact = useBreakpointValue({ base: true, lg: false }) ?? false;
@@ -170,10 +170,10 @@ const UsersTable = ({
               size="sm"
               name={user.name || "User"}
               src={user.pic?.url}
-              bgGradient="linear(to-br, blue.400, purple.500)"
+              bg="brand.500"
               color="white"
-              fontWeight="bold"
-              fontSize="sm"
+              fontWeight="600"
+              fontSize="xs"
             />
             <VStack align="start" spacing={0}>
               <Text fontWeight="semibold" fontSize="sm" color={statNumberColor}>
@@ -216,11 +216,11 @@ const UsersTable = ({
         component: (user: any) => (
           <Badge
             variant="subtle"
-            colorScheme="purple"
+            colorScheme="brand"
             px={2.5}
             py={1}
             borderRadius="full"
-            fontWeight="600"
+            fontWeight="500"
             fontSize="xs"
             textTransform="capitalize"
           >
@@ -372,7 +372,7 @@ const UsersTable = ({
               </Text>
                 {canToggleStatus && !isPublicEnrolledUser?.(user) && (
                   <Button
-                    variant="link" size="xs" colorScheme="blue"
+                    variant="link" size="xs" colorScheme="brand"
                     isLoading={statusUpdatingId === user._id}
                     onClick={(event) => { event.stopPropagation(); onToggleStatus?.(user); }}
                   >
@@ -478,7 +478,7 @@ const UsersTable = ({
             {listTabs.length > 1 ? (
               <Tabs
                 variant="soft-rounded"
-                colorScheme="blue"
+                colorScheme="brand"
                 size="sm"
                 index={activeTabIndex}
                 onChange={(index) => {
@@ -502,7 +502,7 @@ const UsersTable = ({
                     <Tab
                       key={tab.value}
                       _selected={{
-                        bg: "#4F46E5",
+                        bg: "brand.500",
                         color: "white",
                         boxShadow: "xs",
                       }}
@@ -510,7 +510,7 @@ const UsersTable = ({
                       px={{ base: 3, md: 4 }}
                       py={1.5}
                       fontSize={{ base: "xs", md: "sm" }}
-                      fontWeight="600"
+                      fontWeight="500"
                       transition="all 0.15s"
                       color={tabColor}
                       whiteSpace="nowrap"

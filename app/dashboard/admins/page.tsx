@@ -254,7 +254,7 @@ const DirectoryPage = observer(() => {
                 <Heading
                   as="h1"
                   fontSize={{ base: "md", md: "xl" }}
-                  fontWeight="700"
+                  fontWeight="600"
                   color={headingText}
                   letterSpacing="-0.01em"
                   lineHeight="1.2"
@@ -275,19 +275,17 @@ const DirectoryPage = observer(() => {
             </HStack>
 
             <Box flexShrink={0}>
-              <Tooltip label="New Company" hasArrow>
+              <Tooltip label="New company" hasArrow>
                 <IconButton
                   display={{ base: "inline-flex", sm: "none" }}
-                  aria-label="New Company"
+                  aria-label="New company"
                   icon={<FiPlus size={16} />}
                   onClick={() => setIsCompanyDrawerOpen(true)}
                   size="sm"
                   w="34px"
                   h="34px"
                   borderRadius="lg"
-                  bg="#4F46E5"
-                  color="white"
-                  _hover={{ bg: "#4338CA" }}
+                  colorScheme="brand"
                   boxShadow="xs"
                 />
               </Tooltip>
@@ -296,18 +294,15 @@ const DirectoryPage = observer(() => {
                 size="sm"
                 h="38px"
                 px={4}
-                borderRadius="lg"
-                bg="#4F46E5"
-                color="white"
-                fontWeight="600"
+                borderRadius="xl"
+                colorScheme="brand"
+                fontWeight="500"
                 fontSize="sm"
                 leftIcon={<FiPlus size={15} />}
                 onClick={() => setIsCompanyDrawerOpen(true)}
-                _hover={{ bg: "#4338CA" }}
-                _active={{ bg: "#3730A3" }}
                 boxShadow="xs"
               >
-                New Company
+                New company
               </Button>
             </Box>
           </Flex>
@@ -316,20 +311,20 @@ const DirectoryPage = observer(() => {
         {/* Modern Glassmorphic Stat Cards */}
         <SimpleGrid columns={{ base: 2, md: 3 }} spacing={{ base: 2, md: 4 }}>
           <StatCard
-            label="TOTAL ORGANIZATIONS"
+            label="Total organizations"
             value={totals.companies}
             icon={FiBriefcase}
             colorScheme="blue"
           />
           <StatCard
-            label="SYSTEM ADMINS"
+            label="System admins"
             value={totals.admins}
             icon={FiUsers}
             colorScheme="purple"
           />
           <Box gridColumn={{ base: "span 2", md: "auto" }}>
             <StatCard
-              label="ACTIVE ADMINS"
+              label="Active admins"
               value={totals.activeAdmins}
               icon={FiShield}
               colorScheme="teal"
