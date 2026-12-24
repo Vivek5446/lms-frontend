@@ -3,76 +3,96 @@
 import {
   Box,
   Button,
+  Center,
+  Drawer,
+  DrawerBody,
+  DrawerCloseButton,
+  DrawerContent,
+  DrawerHeader,
+  DrawerOverlay,
   Flex,
   Heading,
+  HStack,
+  Icon,
+  IconButton,
+  SimpleGrid,
+  Spinner,
   Stack,
   Text,
+  Tooltip,
   useColorModeValue,
-  HStack,
-  Spinner,
-  Center,
-  useToast,
   useDisclosure,
-  Drawer,
-  DrawerOverlay,
-  DrawerContent,
-  DrawerCloseButton,
-  DrawerHeader,
-  DrawerBody,
-  SimpleGrid,
-  IconButton,
-  Icon,
-  Divider
+  useTheme,
+  useToast,
 } from "@chakra-ui/react";
-import { useState, useEffect } from "react";
-import { FaClipboardList, FaPalette, FaImage } from "react-icons/fa";
-import { FiSettings, FiArrowLeft, FiCheck } from "react-icons/fi";
-import { useRouter, useSearchParams } from "next/navigation";
 import axios from "axios";
-import QuizSettingsForm from "../components/QuizSettingsForm";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { FaPalette } from "react-icons/fa";
+import { FiArrowLeft, FiCheck } from "react-icons/fi";
 import QuestionBuilder from "../components/QuestionBuilder";
 import QuizPreview from "../components/QuizPreview";
+import QuizSettingsForm from "../components/QuizSettingsForm";
+
+const PRESET_THEMES = [
+  "#0078D4",
+  "#107C41",
+  "#D83B01",
+  "#E3008C",
+  "#5C2D91",
+  "#00B7C3",
+  "#00188F",
+  "#FFB900",
+  "#A4262C",
+  "#8764B8",
+  "#498205",
+  "#008272",
+];
 
 export default function EditQuizPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const toast = useToast();
-  
-  const quizId = searchParams.get('id') as string;
-  const initialTab = searchParams.get("tab") as "settings" | "questions" | "preview" | null;
-  
-  const [activeTab, setActiveTab] = useState<"settings" | "questions" | "preview">(initialTab || "settings");
+  const theme = useTheme();
+  const brandScale = (theme.colors?.brand || {}) as Record<number, string>;
+  const defaultBrandColor = brandScale[500] || "#2563EB";
+
+  const quizId = searchParams.get("id") as string;
+  const initialTab = searchParams.get("tab") as
+    | "settings"
+    | "questions"
+    | "preview"
+    | null;
+
+  const [activeTab, setActiveTab] = useState<"settings" | "questions" | "preview">(
+    initialTab || "settings"
+  );
   const [quizData, setQuizData] = useState<any>(null);
   const [isFetching, setIsFetching] = useState(true);
-  const { isOpen: isThemeOpen, onOpen: onThemeOpen, onClose: onThemeClose } = useDisclosure();
-  const [activeTheme, setActiveTheme] = useState("#0078D4");
+  const {
+    isOpen: isThemeOpen,
+    onOpen: onThemeOpen,
+    onClose: onThemeClose,
+  } = useDisclosure();
+  const [activeTheme, setActiveTheme] = useState(defaultBrandColor);
 
   useEffect(() => {
     if (quizData?.theme?.primaryColor) {
       setActiveTheme(quizData.theme.primaryColor);
+    } else {
+      setActiveTheme(defaultBrandColor);
     }
-  }, [quizData]);
+  }, [quizData, defaultBrandColor]);
 
-  const PRESET_THEMES = [
-    "#0078D4", // Microsoft Blue
-    "#107C41", // Excel Green
-    "#D83B01", // Office Orange
-    "#E3008C", // Magenta
-    "#5C2D91", // Teams Purple
-    "#00B7C3", // Cyan
-    "#00188F", // Dark Blue
-    "#FFB900", // Yellow
-    "#A4262C", // Red
-    "#8764B8", // Soft Purple
-    "#498205", // Soft Green
-    "#008272"  // Teal
-  ];
-
-  const pageBg = useColorModeValue("gray.50", "gray.900");
   const cardBg = useColorModeValue("white", "gray.800");
   const borderColor = useColorModeValue("gray.200", "gray.700");
-  const headingColor = useColorModeValue("gray.900", "white");
+  const headingColor = useColorModeValue("gray.800", "gray.100");
   const secondaryTextColor = useColorModeValue("gray.500", "gray.400");
+  const backBg = useColorModeValue("gray.50", "whiteAlpha.100");
+  const backHoverBg = useColorModeValue("gray.100", "whiteAlpha.200");
+  const backColor = useColorModeValue("gray.600", "gray.300");
+  const tabListBg = useColorModeValue("gray.100", "whiteAlpha.100");
+  const activeTabBg = useColorModeValue("white", "gray.700");
 
   useEffect(() => {
     if (quizId) {
@@ -85,7 +105,7 @@ export default function EditQuizPage() {
     try {
       const response = await axios.get(`/quiz/${quizId}`);
       setQuizData(response.data.data);
-    } catch (error: any) {
+    } catch {
       toast({ title: "Failed to load quiz", status: "error" });
     } finally {
       setIsFetching(false);
@@ -93,56 +113,80 @@ export default function EditQuizPage() {
   };
 
   const handleQuizSaved = () => {
-    // If settings were updated, just refresh data or notify
     fetchQuizDetails();
   };
 
   const handleThemeChange = async (color: string) => {
     setActiveTheme(color);
-    setQuizData({ ...quizData, theme: { ...quizData.theme, primaryColor: color } });
+    setQuizData({
+      ...quizData,
+      theme: { ...quizData.theme, primaryColor: color },
+    });
     try {
       await axios.put(`/quiz/${quizId}`, { theme: { primaryColor: color } });
       toast({ title: "Theme updated", status: "success", duration: 2000 });
-    } catch (e) {
+    } catch {
       toast({ title: "Failed to update theme", status: "error" });
     }
   };
 
   if (isFetching) {
-    return <Center h="100dvh" bg="transparent"><Spinner size="xl" color="blue.500" /></Center>;
+    return (
+      <Center h="60vh" bg="transparent">
+        <Spinner size="lg" color="brand.500" />
+      </Center>
+    );
   }
 
   if (!quizData) {
-    return <Center h="100dvh" bg="transparent"><Text>Quiz not found.</Text></Center>;
+    return (
+      <Center h="60vh" bg="transparent">
+        <Text fontSize="sm" color={secondaryTextColor}>
+          Quiz not found.
+        </Text>
+      </Center>
+    );
   }
 
+  const tabs: { key: "questions" | "settings" | "preview"; label: string }[] = [
+    { key: "questions", label: "Questions" },
+    { key: "settings", label: "Settings" },
+    { key: "preview", label: "Preview" },
+  ];
+
   return (
-    <Box bg="transparent">
+    <Box bg="transparent" minW={0}>
       <Drawer isOpen={isThemeOpen} placement="right" onClose={onThemeClose} size="sm">
         <DrawerOverlay />
-        <DrawerContent>
+        <DrawerContent bg={cardBg}>
           <DrawerCloseButton />
-          <DrawerHeader>Theme Ideas</DrawerHeader>
+          <DrawerHeader fontSize="md" fontWeight="600" color={headingColor}>
+            Quiz accent color
+          </DrawerHeader>
           <DrawerBody>
-            <Heading size="sm" mb={4} color={secondaryTextColor}>Solid Colors</Heading>
-            <SimpleGrid columns={4} spacing={4} mb={8}>
+            <Heading fontSize="xs" fontWeight="500" mb={3} color={secondaryTextColor}>
+              Solid colors
+            </Heading>
+            <SimpleGrid columns={4} spacing={3} mb={6}>
               {PRESET_THEMES.map((color) => (
-                <Box 
+                <Box
                   key={color}
-                  w="100%" 
-                  h="60px" 
-                  bg={color} 
-                  rounded="md" 
+                  w="100%"
+                  h="48px"
+                  bg={color}
+                  borderRadius="xl"
                   cursor="pointer"
                   display="flex"
                   alignItems="center"
                   justifyContent="center"
                   borderWidth={activeTheme === color ? "3px" : "1px"}
-                  borderColor={activeTheme === color ? "blue.400" : "transparent"}
+                  borderColor={activeTheme === color ? "brand.400" : "transparent"}
                   onClick={() => handleThemeChange(color)}
-                  _hover={{ opacity: 0.8 }}
+                  _hover={{ opacity: 0.85 }}
                 >
-                  {activeTheme === color && <Icon as={FiCheck} color="white" boxSize={6} />}
+                  {activeTheme === color && (
+                    <Icon as={FiCheck} color="white" boxSize={5} />
+                  )}
                 </Box>
               ))}
             </SimpleGrid>
@@ -150,124 +194,173 @@ export default function EditQuizPage() {
         </DrawerContent>
       </Drawer>
 
-      {/* Premium Navigation Bar (Clean White) */}
-      <Box w="full" bg={useColorModeValue("white", "gray.800")} h="56px" px={6} display="flex" alignItems="center" justifyContent="space-between" position="sticky" top={0} zIndex={50} shadow="sm" borderBottomWidth="1px" borderColor={borderColor}>
-        <HStack spacing={4} align="center">
-          <Box 
-            as="button"
-            onClick={() => router.push("/dashboard/quiz")}
-            color={secondaryTextColor}
-            bg={useColorModeValue("gray.100", "whiteAlpha.100")}
-            w="32px" h="32px"
-            rounded="full"
-            flexShrink={0}
-            display="flex"
-            alignItems="center"
-            justifyContent="center"
-            _hover={{ bg: useColorModeValue("gray.200", "whiteAlpha.200"), color: "#6269FF", transform: "translateX(-3px)" }}
-            transition="all 0.2s"
-          >
-            <FiArrowLeft size={16} />
-          </Box>
-          <HStack spacing={3} align="center">
-            <Box 
-              p={1.5} 
-              bgGradient="linear(to-br, #6269FF, #8A2BE2)" 
-              rounded="md" 
-              display="flex" 
-              alignItems="center" 
-              justifyContent="center"
-              boxShadow="sm"
-            >
-              <Icon as={FaClipboardList} boxSize={3.5} color="white" />
-            </Box>
-            <Text fontSize="md" fontWeight="700" letterSpacing="tight" color={headingColor} isTruncated maxW="300px">
-              {quizData.title}
-            </Text>
-          </HStack>
-        </HStack>
-
-        {/* Centered Modern Pill Tabs (Vercel/Apple Style) */}
-        <HStack 
-          spacing={1} 
-          position="absolute" 
-          left="50%" 
-          transform="translateX(-50%)" 
-          bg={useColorModeValue("gray.100", "gray.700")} 
-          p={1} 
-          rounded="full"
+      <Stack spacing={{ base: 3, md: 4 }}>
+        {/* Responsive Header Bar (no overlapping absolute tabs on mobile) */}
+        <Box
+          bg={cardBg}
+          borderWidth="1px"
+          borderColor={borderColor}
+          borderRadius={{ base: "xl", md: "2xl" }}
+          px={{ base: 2.5, md: 4 }}
+          py={{ base: 2, md: 3 }}
+          boxShadow="xs"
         >
-          <Flex 
-            alignItems="center" justify="center" px={4} py={1.5} rounded="full" cursor="pointer" 
-            onClick={() => setActiveTab("questions")} 
-            bg={activeTab === "questions" ? useColorModeValue("white", "gray.800") : "transparent"}
-            color={activeTab === "questions" ? useColorModeValue("gray.900", "white") : useColorModeValue("gray.600", "gray.400")}
-            fontWeight={activeTab === "questions" ? "700" : "600"}
-            shadow={activeTab === "questions" ? "sm" : "none"}
-            transition="all 0.2s"
-            _hover={activeTab !== "questions" ? { color: useColorModeValue("gray.900", "white") } : {}}
+          <Flex
+            direction={{ base: "column", lg: "row" }}
+            justify="space-between"
+            align={{ base: "stretch", lg: "center" }}
+            gap={{ base: 2.5, lg: 4 }}
           >
-            <Text fontSize="sm">Questions</Text>
+            <Flex justify="space-between" align="center" gap={2} minW={0} flex={1}>
+              <HStack spacing={{ base: 2.5, md: 3 }} align="center" minW={0}>
+                <IconButton
+                  aria-label="Back to quizzes"
+                  icon={<FiArrowLeft size={16} />}
+                  onClick={() => router.push("/dashboard/quiz")}
+                  size="sm"
+                  w={{ base: "32px", md: "36px" }}
+                  h={{ base: "32px", md: "36px" }}
+                  borderRadius="lg"
+                  bg={backBg}
+                  color={backColor}
+                  borderWidth="1px"
+                  borderColor={borderColor}
+                  _hover={{ bg: backHoverBg }}
+                  flexShrink={0}
+                />
+                <Box minW={0}>
+                  <Heading
+                    as="h1"
+                    fontSize={{ base: "sm", md: "md" }}
+                    fontWeight="600"
+                    color={headingColor}
+                    noOfLines={1}
+                  >
+                    {quizData.title}
+                  </Heading>
+                  <Text
+                    display={{ base: "none", sm: "block" }}
+                    fontSize="xs"
+                    color={secondaryTextColor}
+                    noOfLines={1}
+                  >
+                    Edit questions, settings, and preview
+                  </Text>
+                </Box>
+              </HStack>
+
+              <HStack spacing={2} flexShrink={0} display={{ base: "flex", lg: "none" }}>
+                <Tooltip label="Theme color" hasArrow>
+                  <IconButton
+                    aria-label="Theme"
+                    icon={<FaPalette size={14} />}
+                    variant="outline"
+                    borderColor={borderColor}
+                    color={backColor}
+                    onClick={onThemeOpen}
+                    size="sm"
+                    w="34px"
+                    h="34px"
+                    borderRadius="lg"
+                  />
+                </Tooltip>
+                <Button
+                  colorScheme="brand"
+                  size="sm"
+                  h="34px"
+                  px={3.5}
+                  borderRadius="lg"
+                  fontSize="xs"
+                  fontWeight="500"
+                >
+                  Send
+                </Button>
+              </HStack>
+            </Flex>
+
+            {/* Centered Tabs — inline on desktop, full-width bar on mobile */}
+            <HStack
+              spacing={1}
+              bg={tabListBg}
+              p={1}
+              borderRadius="xl"
+              w={{ base: "full", lg: "auto" }}
+              justify="center"
+            >
+              {tabs.map((tab) => {
+                const isSelected = activeTab === tab.key;
+                return (
+                  <Button
+                    key={tab.key}
+                    flex={{ base: 1, lg: "none" }}
+                    size="xs"
+                    h="30px"
+                    px={4}
+                    borderRadius="lg"
+                    variant="ghost"
+                    bg={isSelected ? activeTabBg : "transparent"}
+                    color={isSelected ? headingColor : secondaryTextColor}
+                    fontWeight={isSelected ? "600" : "500"}
+                    boxShadow={isSelected ? "xs" : "none"}
+                    _hover={{
+                      bg: isSelected ? activeTabBg : "transparent",
+                      color: headingColor,
+                    }}
+                    onClick={() => setActiveTab(tab.key)}
+                  >
+                    {tab.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack spacing={2} flexShrink={0} display={{ base: "none", lg: "flex" }}>
+              <Tooltip label="Theme color" hasArrow>
+                <IconButton
+                  aria-label="Theme"
+                  icon={<FaPalette size={14} />}
+                  variant="outline"
+                  borderColor={borderColor}
+                  color={backColor}
+                  onClick={onThemeOpen}
+                  size="sm"
+                  w="36px"
+                  h="36px"
+                  borderRadius="xl"
+                />
+              </Tooltip>
+              <Button
+                colorScheme="brand"
+                size="sm"
+                h="36px"
+                px={4}
+                borderRadius="xl"
+                fontSize="xs"
+                fontWeight="500"
+              >
+                Send
+              </Button>
+            </HStack>
           </Flex>
-
-          <Flex 
-            alignItems="center" justify="center" px={4} py={1.5} rounded="full" cursor="pointer" 
-            onClick={() => setActiveTab("settings")} 
-            bg={activeTab === "settings" ? useColorModeValue("white", "gray.800") : "transparent"}
-            color={activeTab === "settings" ? useColorModeValue("gray.900", "white") : useColorModeValue("gray.600", "gray.400")}
-            fontWeight={activeTab === "settings" ? "700" : "600"}
-            shadow={activeTab === "settings" ? "sm" : "none"}
-            transition="all 0.2s"
-            _hover={activeTab !== "settings" ? { color: useColorModeValue("gray.900", "white") } : {}}
-          >
-            <Text fontSize="sm">Settings</Text>
-          </Flex>
-
-          <Flex 
-            alignItems="center" justify="center" px={4} py={1.5} rounded="full" cursor="pointer" 
-            onClick={() => setActiveTab("preview")} 
-            bg={activeTab === "preview" ? useColorModeValue("white", "gray.800") : "transparent"}
-            color={activeTab === "preview" ? useColorModeValue("gray.900", "white") : useColorModeValue("gray.600", "gray.400")}
-            fontWeight={activeTab === "preview" ? "700" : "600"}
-            shadow={activeTab === "preview" ? "sm" : "none"}
-            transition="all 0.2s"
-            _hover={activeTab !== "preview" ? { color: useColorModeValue("gray.900", "white") } : {}}
-          >
-            <Text fontSize="sm">Preview</Text>
-          </Flex>
-        </HStack>
-
-        <HStack spacing={3} align="center">
-          <IconButton
-            aria-label="Theme"
-            icon={<FaPalette size={16} />}
-            variant="ghost"
-            color={secondaryTextColor}
-            onClick={onThemeOpen}
-            _hover={{ bg: useColorModeValue("gray.100", "gray.700"), color: activeTheme }}
-            size="sm"
-          />
-          <Button bg={activeTheme} color="white" fontWeight="600" px={6} size="sm" _hover={{ opacity: 0.9 }}>Send</Button>
-        </HStack>
-      </Box>
-
-      {/* Main Content Area */}
-      <Box position="relative" minH="calc(100vh - 72px)" bg={useColorModeValue("gray.100", "gray.900")}>
-        {/* Themed Background Top Banner */}
-        <Box position="absolute" top={0} left={0} w="full" h="100%" bg={activeTheme} opacity={0.08} zIndex={0} />
-
-        {/* Main Form Container */}
-        <Box position="relative" zIndex={1} w="full" px={{ base: 4, md: 8 }} pt={10} pb={20}>
-            
-        {activeTab === "settings" ? (
-          <QuizSettingsForm initialData={quizData} onSaved={handleQuizSaved} />
-        ) : activeTab === "questions" ? (
-          <QuestionBuilder quizId={quizId} initialQuestions={quizData.questions || []} themeColor={activeTheme} quizTitle={quizData.title} quizDescription={quizData.description} />
-        ) : (
-          <QuizPreview quizData={quizData} themeColor={activeTheme} />
-        )}
         </Box>
-      </Box>
+
+        {/* Main Content */}
+        <Box w="full" pb={8}>
+          {activeTab === "settings" ? (
+            <QuizSettingsForm initialData={quizData} onSaved={handleQuizSaved} />
+          ) : activeTab === "questions" ? (
+            <QuestionBuilder
+              quizId={quizId}
+              initialQuestions={quizData.questions || []}
+              themeColor={activeTheme}
+              quizTitle={quizData.title}
+              quizDescription={quizData.description}
+            />
+          ) : (
+            <QuizPreview quizData={quizData} themeColor={activeTheme} />
+          )}
+        </Box>
+      </Stack>
     </Box>
   );
 }

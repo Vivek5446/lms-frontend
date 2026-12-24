@@ -1,33 +1,28 @@
 "use client";
 
 import {
+  Accordion,
+  AccordionButton,
+  AccordionIcon,
+  AccordionItem,
+  AccordionPanel,
   Box,
   Button,
   FormControl,
   FormLabel,
-  Input,
-  Select,
-  Textarea,
-  VStack,
   Heading,
-  useToast,
-  useColorModeValue,
-  Divider,
+  HStack,
+  Icon,
   SimpleGrid,
   Switch,
-  HStack,
   Text,
-  Badge,
-  Accordion,
-  AccordionItem,
-  AccordionButton,
-  AccordionPanel,
-  AccordionIcon,
-  Icon
+  useColorModeValue,
+  useToast,
+  VStack
 } from "@chakra-ui/react";
-import { useState } from "react";
 import axios from "axios";
-import { FaShieldAlt, FaClock, FaLock, FaCertificate, FaCog } from "react-icons/fa";
+import { useState } from "react";
+import { FaCertificate, FaClock, FaCog, FaLock, FaShieldAlt } from "react-icons/fa";
 import CustomInput from "../../../component/config/component/customInput/CustomInput";
 
 export default function QuizSettingsForm({ initialData = {}, onSaved }: { initialData?: any, onSaved?: (id?: string) => void }) {
@@ -309,18 +304,18 @@ export default function QuizSettingsForm({ initialData = {}, onSaved }: { initia
                 />
               </SimpleGrid>
               
-              <SimpleGrid columns={{ base: 1, md: 3 }} spacing={6}>
-                <FormControl display="flex" alignItems="center">
-                  <Switch id="shuffle-q" colorScheme="blue" isChecked={shuffleQuestions} onChange={(e) => setShuffleQuestions(e.target.checked)} mr={3} />
-                  <FormLabel htmlFor="shuffle-q" mb="0" color={secondaryTextColor}>Shuffle Questions</FormLabel>
+              <SimpleGrid columns={{ base: 1, md: 3 }} spacing={{ base: 3, md: 4 }}>
+                <FormControl display="flex" alignItems="center" justifyContent="space-between" bg={cardBg} p={3} rounded="xl" borderWidth="1px" borderColor={borderColor}>
+                  <FormLabel htmlFor="shuffle-q" mb="0" color={headingColor} fontSize="xs" fontWeight="500">Shuffle questions</FormLabel>
+                  <Switch id="shuffle-q" size="sm" colorScheme="brand" isChecked={shuffleQuestions} onChange={(e) => setShuffleQuestions(e.target.checked)} />
                 </FormControl>
-                <FormControl display="flex" alignItems="center">
-                  <Switch id="shuffle-o" colorScheme="blue" isChecked={shuffleOptions} onChange={(e) => setShuffleOptions(e.target.checked)} mr={3} />
-                  <FormLabel htmlFor="shuffle-o" mb="0" color={secondaryTextColor}>Shuffle Options</FormLabel>
+                <FormControl display="flex" alignItems="center" justifyContent="space-between" bg={cardBg} p={3} rounded="xl" borderWidth="1px" borderColor={borderColor}>
+                  <FormLabel htmlFor="shuffle-o" mb="0" color={headingColor} fontSize="xs" fontWeight="500">Shuffle options</FormLabel>
+                  <Switch id="shuffle-o" size="sm" colorScheme="brand" isChecked={shuffleOptions} onChange={(e) => setShuffleOptions(e.target.checked)} />
                 </FormControl>
-                <FormControl display="flex" alignItems="center">
-                  <Switch id="show-res" colorScheme="blue" isChecked={showResultsImmediately} onChange={(e) => setShowResultsImmediately(e.target.checked)} mr={3} />
-                  <FormLabel htmlFor="show-res" mb="0" color={secondaryTextColor}>Show Results Instantly</FormLabel>
+                <FormControl display="flex" alignItems="center" justifyContent="space-between" bg={cardBg} p={3} rounded="xl" borderWidth="1px" borderColor={borderColor}>
+                  <FormLabel htmlFor="show-res" mb="0" color={headingColor} fontSize="xs" fontWeight="500">Show results instantly</FormLabel>
+                  <Switch id="show-res" size="sm" colorScheme="brand" isChecked={showResultsImmediately} onChange={(e) => setShowResultsImmediately(e.target.checked)} />
                 </FormControl>
               </SimpleGrid>
             </AccordionPanel>
@@ -362,14 +357,14 @@ export default function QuizSettingsForm({ initialData = {}, onSaved }: { initia
                 </Box>
               </SimpleGrid>
               
-              <SimpleGrid columns={{ base: 1, md: 2 }} spacing={6}>
-                <FormControl display="flex" alignItems="center">
-                  <Switch id="copy-paste" colorScheme="red" isChecked={disableCopyPaste} onChange={(e) => setDisableCopyPaste(e.target.checked)} mr={3} />
-                  <FormLabel htmlFor="copy-paste" mb="0" color={secondaryTextColor}>Disable Copy & Paste</FormLabel>
+              <SimpleGrid columns={{ base: 1, md: 2 }} spacing={{ base: 3, md: 4 }}>
+                <FormControl display="flex" alignItems="center" justifyContent="space-between" bg={cardBg} p={3} rounded="xl" borderWidth="1px" borderColor={borderColor}>
+                  <FormLabel htmlFor="copy-paste" mb="0" color={headingColor} fontSize="xs" fontWeight="500">Disable copy & paste</FormLabel>
+                  <Switch id="copy-paste" size="sm" colorScheme="red" isChecked={disableCopyPaste} onChange={(e) => setDisableCopyPaste(e.target.checked)} />
                 </FormControl>
-                <FormControl display="flex" alignItems="center">
-                  <Switch id="fullscreen" colorScheme="red" isChecked={enforceFullScreen} onChange={(e) => setEnforceFullScreen(e.target.checked)} mr={3} />
-                  <FormLabel htmlFor="fullscreen" mb="0" color={secondaryTextColor}>Enforce Full Screen</FormLabel>
+                <FormControl display="flex" alignItems="center" justifyContent="space-between" bg={cardBg} p={3} rounded="xl" borderWidth="1px" borderColor={borderColor}>
+                  <FormLabel htmlFor="fullscreen" mb="0" color={headingColor} fontSize="xs" fontWeight="500">Enforce full screen</FormLabel>
+                  <Switch id="fullscreen" size="sm" colorScheme="red" isChecked={enforceFullScreen} onChange={(e) => setEnforceFullScreen(e.target.checked)} />
                 </FormControl>
               </SimpleGrid>
             </AccordionPanel>
@@ -386,11 +381,11 @@ export default function QuizSettingsForm({ initialData = {}, onSaved }: { initia
               </AccordionButton>
             </h2>
             <AccordionPanel pb={{ base: 4, md: 5 }} px={{ base: 3.5, md: 5 }}>
-              <FormControl display="flex" alignItems="center">
-                <Switch id="cert" colorScheme="orange" isChecked={issueCertificateOnPass} onChange={(e) => setIssueCertificateOnPass(e.target.checked)} mr={3} />
-                <FormLabel htmlFor="cert" mb="0" color={secondaryTextColor} fontSize="sm" fontWeight="400">
+              <FormControl display="flex" alignItems="center" justifyContent="space-between" bg={cardBg} p={3} rounded="xl" borderWidth="1px" borderColor={borderColor}>
+                <FormLabel htmlFor="cert" mb="0" color={headingColor} fontSize="xs" fontWeight="500">
                   Automatically issue certificate on pass
                 </FormLabel>
+                <Switch id="cert" size="sm" colorScheme="brand" isChecked={issueCertificateOnPass} onChange={(e) => setIssueCertificateOnPass(e.target.checked)} />
               </FormControl>
             </AccordionPanel>
           </AccordionItem>

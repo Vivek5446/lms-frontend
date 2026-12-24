@@ -217,7 +217,7 @@ export default function QuizDashboardPage() {
           borderColor={borderColor}
           borderRadius={{ base: "xl", md: "2xl" }}
           px={{ base: 2.5, md: 4 }}
-          py={{ base: 2, md: 3 }}
+          py={2}
           boxShadow="xs"
         >
           <Flex

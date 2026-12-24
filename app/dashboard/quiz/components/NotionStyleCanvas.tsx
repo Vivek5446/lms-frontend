@@ -1,30 +1,25 @@
 "use client";
 
 import {
+  Badge,
   Box,
+  Button,
   Flex,
   Heading,
-  Icon,
-  Text,
-  VStack,
   HStack,
+  Icon,
   IconButton,
+  Input,
+  Spinner,
+  Text,
+  Textarea,
   useColorModeValue,
   useToast,
-  Input,
-  Button,
-  Textarea,
-  Popover,
-  PopoverTrigger,
-  PopoverContent,
-  PopoverBody,
-  Divider,
-  Spinner,
-  Badge
+  VStack
 } from "@chakra-ui/react";
-import { useState, useRef, useEffect } from "react";
-import { FaPlus, FaTrash, FaRobot, FaMagic, FaCheckCircle, FaList, FaImage, FaGripVertical } from "react-icons/fa";
 import axios from "axios";
+import { useState } from "react";
+import { FaCheckCircle, FaGripVertical, FaImage, FaList, FaMagic, FaPlus, FaRobot, FaTrash } from "react-icons/fa";
 
 // Represents a block in our Notion-style canvas
 type BlockType = "text" | "mcq" | "sequence" | "matrix" | "image";
