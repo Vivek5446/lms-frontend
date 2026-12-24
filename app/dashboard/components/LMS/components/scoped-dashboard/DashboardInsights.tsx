@@ -192,7 +192,7 @@ export function DashboardInsights({
                       {learner.department} · {formatDate(learner.lastActivity)}
                     </Text>
                   </Box>
-                  <Badge colorScheme="orange" borderRadius="full">
+                  <Badge colorScheme="orange" borderRadius="full" h={'fit-content'} px={2} py={1}>
                     {learner.progress || 0}%
                   </Badge>
                 </Flex>
@@ -223,7 +223,7 @@ export function DashboardInsights({
                       {learner.completedCourses || 0} completed
                     </Text>
                   </Box>
-                  <Badge colorScheme="teal" borderRadius="full">
+                  <Badge colorScheme="teal" borderRadius="full" h={'fit-content'} px={2} py={1}>
                     {learner.progress || 0}%
                   </Badge>
                 </Flex>
@@ -291,7 +291,7 @@ export function DashboardInsights({
                     <Text fontSize="sm" fontWeight="500" noOfLines={1}>{course.title}</Text>
                     <Text fontSize="xs" color="gray.500">{course.averageProgress || 0}% average progress</Text>
                   </Box>
-                  <Badge colorScheme={course.completionRate < 40 ? "red" : "orange"} borderRadius="full">{course.completionRate || 0}%</Badge>
+                  <Badge h={'fit-content'} px={2} py={1} colorScheme={course.completionRate < 40 ? "red" : "orange"} borderRadius="full">{course.completionRate || 0}%</Badge>
                 </Flex>
               ))}
             </Stack>
@@ -307,7 +307,7 @@ export function DashboardInsights({
                     <Text fontSize="sm" fontWeight="500" noOfLines={1}>{learner.name}</Text>
                     <Text fontSize="xs" color="gray.500">{formatDate(learner.lastActivity)}</Text>
                   </Box>
-                  <Badge colorScheme="green" borderRadius="full">{learner.progress || 0}%</Badge>
+                  <Badge h={'fit-content'} px={2} py={1} colorScheme="green" borderRadius="full">{learner.progress || 0}%</Badge>
                 </Flex>
               ))}
             </Stack>

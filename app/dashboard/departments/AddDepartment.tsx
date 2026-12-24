@@ -43,10 +43,13 @@ const AddDepartmentModal = ({
   const modalBg = useColorModeValue("white", "gray.900");
   const borderColor = useColorModeValue("gray.200", "whiteAlpha.200");
   const softBg = useColorModeValue("gray.50", "whiteAlpha.100");
-  const titleColor = useColorModeValue("gray.900", "white");
+  const titleColor = useColorModeValue("gray.800", "gray.100");
   const mutedTextColor = useColorModeValue("gray.500", "gray.400");
   const companyTextColor = useColorModeValue("gray.700", "gray.200");
+  const iconBg = useColorModeValue("brand.50", "whiteAlpha.100");
+  const iconColor = useColorModeValue("brand.600", "brand.300");
   const warningBg = useColorModeValue("orange.50", "orange.900");
+  const warningBorder = useColorModeValue("orange.100", "orange.700");
   const warningText = useColorModeValue("orange.700", "orange.200");
 
   useEffect(() => {
@@ -99,16 +102,16 @@ const AddDepartmentModal = ({
       motionPreset="slideInBottom"
       size={{ base: "xs", sm: "sm", md: "md" }}
     >
-      <ModalOverlay backdropFilter="blur(8px)" bg="blackAlpha.400" />
+      <ModalOverlay backdropFilter="blur(4px)" bg="blackAlpha.400" />
 
       <ModalContent
         mx={{ base: 3, sm: 4 }}
-        borderRadius={{ base: "2xl", md: "3xl" }}
-        boxShadow="2xl"
+        borderRadius="2xl"
+        boxShadow="xl"
         bg={modalBg}
         overflow="hidden"
       >
-        <Box h="1" bgGradient="linear(to-r, blue.400, purple.500, pink.400)" />
+        <Box h="3px" bg="brand.500" />
 
         <ModalHeader
           px={{ base: 4, md: 6 }}
@@ -116,37 +119,37 @@ const AddDepartmentModal = ({
           borderBottomWidth="1px"
           borderColor={borderColor}
         >
-          <HStack spacing={3} align="flex-start" pr={8}>
+          <HStack spacing={3} align="center" pr={8}>
             <Box
               display="flex"
               alignItems="center"
               justifyContent="center"
-              w={{ base: 9, md: 10 }}
-              h={{ base: 9, md: 10 }}
+              w={9}
+              h={9}
               borderRadius="xl"
-              bgGradient="linear(to-br, blue.500, purple.600)"
-              color="white"
+              bg={iconBg}
+              color={iconColor}
               flexShrink={0}
             >
-              <Icon as={FiLayers} boxSize={{ base: 4, md: 5 }} />
+              <Icon as={FiLayers} boxSize={4} />
             </Box>
 
             <Box minW={0}>
               <Text
                 fontSize={{ base: "md", md: "lg" }}
-                fontWeight="800"
+                fontWeight="600"
                 color={titleColor}
                 lineHeight="1.2"
               >
-                {isEditMode ? "Update Department" : "New Department"}
+                {isEditMode ? "Update department" : "New department"}
               </Text>
 
               <Text
-                mt={1}
-                fontSize={{ base: "xs", md: "sm" }}
+                mt={0.5}
+                fontSize="xs"
                 color={mutedTextColor}
-                fontWeight="500"
-                noOfLines={2}
+                fontWeight="400"
+                noOfLines={1}
               >
                 {isEditMode
                   ? "Edit department name and code."
@@ -159,47 +162,38 @@ const AddDepartmentModal = ({
         <ModalCloseButton top={{ base: 3, md: 4 }} right={{ base: 3, md: 4 }} />
 
         <ModalBody px={{ base: 4, md: 6 }} py={{ base: 4, md: 5 }}>
-          <Stack spacing={{ base: 4, md: 5 }}>
+          <Stack spacing={4}>
             <Box
-              p={{ base: 3, md: 4 }}
+              p={{ base: 3, md: 3.5 }}
               bg={softBg}
-              borderRadius="2xl"
+              borderRadius="xl"
               borderWidth="1px"
               borderColor={borderColor}
-              borderStyle="dashed"
             >
-              <HStack spacing={3} align="flex-start">
+              <HStack spacing={3} align="center">
                 <Box
                   display="flex"
                   alignItems="center"
                   justifyContent="center"
-                  w="8"
-                  h="8"
+                  w={8}
+                  h={8}
                   borderRadius="lg"
-                  bg={useColorModeValue("blue.50", "blue.900")}
-                  color={useColorModeValue("blue.500", "blue.300")}
+                  bg={iconBg}
+                  color={iconColor}
                   flexShrink={0}
                 >
                   <Icon as={FiBriefcase} boxSize={4} />
                 </Box>
 
                 <Box minW={0}>
-                  <Text
-                    fontSize="xs"
-                    fontWeight="800"
-                    color={mutedTextColor}
-                    textTransform="uppercase"
-                    letterSpacing="wide"
-                  >
+                  <Text fontSize="11px" fontWeight="500" color={mutedTextColor}>
                     Company
                   </Text>
-
                   <Text
-                    mt={0.5}
-                    fontSize={{ base: "sm", md: "md" }}
-                    fontWeight="700"
+                    fontSize="sm"
+                    fontWeight="500"
                     color={companyTextColor}
-                    noOfLines={2}
+                    noOfLines={1}
                   >
                     {companyName || "No company selected"}
                   </Text>
@@ -214,16 +208,16 @@ const AddDepartmentModal = ({
                 bg={warningBg}
                 borderRadius="xl"
                 borderWidth="1px"
-                borderColor={useColorModeValue("orange.100", "orange.700")}
+                borderColor={warningBorder}
               >
-                <Text fontSize="xs" fontWeight="600" color={warningText}>
+                <Text fontSize="xs" fontWeight="500" color={warningText}>
                   Please select a company before creating a department.
                 </Text>
               </Box>
             ) : null}
 
             <CustomInput
-              label="Department Name"
+              label="Department name"
               placeholder="e.g. Engineering"
               name="name"
               value={formData.name}
@@ -236,7 +230,7 @@ const AddDepartmentModal = ({
             />
 
             <CustomInput
-              label="Department Code"
+              label="Department code"
               placeholder="e.g. ENG-01"
               name="code"
               value={formData.code}
@@ -249,12 +243,12 @@ const AddDepartmentModal = ({
             />
 
             <Text fontSize="xs" color={mutedTextColor} lineHeight="1.5">
-              Department code should be short and easy to identify, for example{" "}
-              <Text as="span" fontWeight="700">
+              Keep codes short and easy to identify, e.g.{" "}
+              <Text as="span" fontWeight="500" color={companyTextColor}>
                 ENG
               </Text>{" "}
               or{" "}
-              <Text as="span" fontWeight="700">
+              <Text as="span" fontWeight="500" color={companyTextColor}>
                 HR-01
               </Text>
               .
@@ -264,43 +258,37 @@ const AddDepartmentModal = ({
 
         <ModalFooter
           px={{ base: 4, md: 6 }}
-          py={{ base: 4, md: 5 }}
-          gap={3}
+          py={{ base: 3.5, md: 4 }}
+          gap={2}
           borderTopWidth="1px"
           borderColor={borderColor}
           flexDirection={{ base: "column-reverse", sm: "row" }}
         >
           <Button
             variant="ghost"
+            size="sm"
             onClick={onClose}
-            fontWeight="600"
+            fontWeight="500"
             width={{ base: "100%", sm: "auto" }}
-            rounded="full"
+            borderRadius="xl"
           >
             Cancel
           </Button>
 
           <Button
-            colorScheme="blue"
-            px={6}
-            fontWeight="800"
+            colorScheme="brand"
+            size="sm"
+            h="38px"
+            px={5}
+            fontWeight="500"
             onClick={handleSave}
             isDisabled={isDisabled}
             isLoading={departmentStore.isSubmitting}
             loadingText={isEditMode ? "Saving..." : "Creating..."}
             width={{ base: "100%", sm: "auto" }}
-            rounded="full"
-            bgGradient="linear(to-r, blue.500, purple.600)"
-            color="white"
-            _hover={{
-              bgGradient: "linear(to-r, blue.600, purple.700)",
-              transform: "translateY(-1px)",
-              boxShadow: "lg",
-            }}
-            _active={{ transform: "translateY(0)" }}
-            transition="all 0.2s"
+            borderRadius="xl"
           >
-            {isEditMode ? "Update Changes" : "Create Department"}
+            {isEditMode ? "Update changes" : "Create department"}
           </Button>
         </ModalFooter>
       </ModalContent>
