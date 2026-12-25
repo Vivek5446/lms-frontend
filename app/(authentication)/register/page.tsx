@@ -665,7 +665,7 @@ const Register = observer(() => {
         const renderActionButton = () => {
           switch (step) {
             case "phone":
-              return <PrimaryButton loading={busy} disabled={!isValidPhoneNumber(phone)} onClick={sendOtp}>Send OTP <ArrowRight className="h-4 w-4" /></PrimaryButton>;
+              return <PrimaryButton loading={busy} disabled={!isValidPhoneNumber(phone)} onClick={sendOtp}>Send OTPss <ArrowRight className="h-4 w-4" /></PrimaryButton>;
             case "otp":
               return <PrimaryButton loading={busy} disabled={otpValue.length !== 6} onClick={() => handleVerifyOtp(otpValue)}>Verify <CheckCircle2 className="h-4 w-4" /></PrimaryButton>;
             case "profile":

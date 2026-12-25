@@ -65,10 +65,12 @@ function Panel({
       <Flex mb={{ base: 2.5, md: 4 }} justify="space-between" align="center" gap={2}>
         <HStack spacing={2}>
           <Box color={primaryThemeColor}>{icon}</Box>
-          <Heading size={{ base: "xs", md: "sm" }}>{title}</Heading>
+          <Heading fontSize={{ base: "sm", md: "md" }} fontWeight="600" letterSpacing="-0.01em">
+            {title}
+          </Heading>
         </HStack>
         {href ? (
-          <Button as={Link} href={href} size="xs" variant="ghost" color={primaryThemeColor}>
+          <Button as={Link} href={href} size="xs" variant="ghost" color={primaryThemeColor} fontWeight="500">
             View details
           </Button>
         ) : null}
@@ -130,7 +132,7 @@ export function DashboardInsights({
                       <HStack>
                         <Avatar size="xs" name={learner.name} />
                         <Box minW={0}>
-                          <Text fontSize="sm" fontWeight="semibold" noOfLines={1}>
+                          <Text fontSize="sm" fontWeight="500" noOfLines={1}>
                             {learner.name}
                           </Text>
                           <Text fontSize="xs" color="gray.500" noOfLines={1}>
@@ -169,7 +171,7 @@ export function DashboardInsights({
         )}
       </Panel>
 
-      <Grid templateColumns={{ base: "1fr", xl: "repeat(3, minmax(0, 1fr))" }} gap={4}>
+      <Grid templateColumns={{ base: "1fr", xl: "repeat(3, minmax(0, 1fr))" }} gap={{ base: 2.5, md: 4 }}>
         <Panel title="Learners at risk" icon={<FiAlertTriangle />} href="/dashboard/learner-progress" primaryThemeColor={primaryThemeColor}>
           {lowEngagement.length ? (
             <Stack spacing={3}>
@@ -183,14 +185,14 @@ export function DashboardInsights({
                   borderColor={borderColor}
                 >
                   <Box minW={0}>
-                    <Text fontSize="sm" fontWeight="semibold" noOfLines={1}>
+                    <Text fontSize="sm" fontWeight="500" noOfLines={1}>
                       {learner.name}
                     </Text>
                     <Text fontSize="xs" color="gray.500" noOfLines={1}>
                       {learner.department} · {formatDate(learner.lastActivity)}
                     </Text>
                   </Box>
-                  <Badge colorScheme="orange" borderRadius="full">
+                  <Badge colorScheme="orange" borderRadius="full" h={'fit-content'} px={2} py={1}>
                     {learner.progress || 0}%
                   </Badge>
                 </Flex>
@@ -214,14 +216,14 @@ export function DashboardInsights({
                   borderColor={borderColor}
                 >
                   <Box minW={0}>
-                    <Text fontSize="sm" fontWeight="semibold" noOfLines={1}>
+                    <Text fontSize="sm" fontWeight="500" noOfLines={1}>
                       {learner.name}
                     </Text>
                     <Text fontSize="xs" color="gray.500">
                       {learner.completedCourses || 0} completed
                     </Text>
                   </Box>
-                  <Badge colorScheme="teal" borderRadius="full">
+                  <Badge colorScheme="teal" borderRadius="full" h={'fit-content'} px={2} py={1}>
                     {learner.progress || 0}%
                   </Badge>
                 </Flex>
@@ -237,7 +239,7 @@ export function DashboardInsights({
             <Stack spacing={3}>
               {expiringEnrollments.slice(0, 3).map((item: any) => (
                 <Box key={item._id}>
-                  <Text fontSize="sm" fontWeight="semibold" noOfLines={1}>
+                  <Text fontSize="sm" fontWeight="500" noOfLines={1}>
                     {item.courseTitle}
                   </Text>
                   <Text fontSize="xs" color="gray.500" noOfLines={1}>
@@ -247,7 +249,7 @@ export function DashboardInsights({
               ))}
               {expiringBatches.slice(0, 2).map((item: any) => (
                 <Box key={item._id}>
-                  <Text fontSize="sm" fontWeight="semibold" noOfLines={1}>
+                  <Text fontSize="sm" fontWeight="500" noOfLines={1}>
                     {item.name}
                   </Text>
                   <Text fontSize="xs" color="gray.500">
@@ -262,15 +264,15 @@ export function DashboardInsights({
         </Panel>
       </Grid>
 
-      <Grid templateColumns={{ base: "1fr", xl: "repeat(3, minmax(0, 1fr))" }} gap={4}>
+      <Grid templateColumns={{ base: "1fr", xl: "repeat(3, minmax(0, 1fr))" }} gap={{ base: 2.5, md: 4 }}>
         <Panel title="Most engaged courses" icon={<FiAward />} href="/dashboard/course" primaryThemeColor={primaryThemeColor}>
           {mostEngagedCourses.length ? (
             <Stack spacing={3}>
               {mostEngagedCourses.slice(0, 5).map((course: any) => (
                 <Box key={course._id}>
                   <Flex justify="space-between" gap={3} mb={1}>
-                    <Text fontSize="sm" fontWeight="semibold" noOfLines={1}>{course.title}</Text>
-                    <Text fontSize="xs" fontWeight="bold">{course.averageProgress || 0}%</Text>
+                    <Text fontSize="sm" fontWeight="500" noOfLines={1}>{course.title}</Text>
+                    <Text fontSize="xs" fontWeight="600" sx={{ fontVariantNumeric: "tabular-nums" }}>{course.averageProgress || 0}%</Text>
                   </Flex>
                   <Progress value={course.averageProgress || 0} size="sm" borderRadius="full" colorScheme="teal" />
                   <Text mt={1} fontSize="xs" color="gray.500">{course.enrollmentCount || 0} enrollments · {course.completionRate || 0}% complete</Text>
@@ -286,10 +288,10 @@ export function DashboardInsights({
               {coursesNeedingAttention.slice(0, 5).map((course: any) => (
                 <Flex key={course._id} justify="space-between" gap={3} pb={2} borderBottomWidth="1px" borderColor={borderColor}>
                   <Box minW={0}>
-                    <Text fontSize="sm" fontWeight="semibold" noOfLines={1}>{course.title}</Text>
+                    <Text fontSize="sm" fontWeight="500" noOfLines={1}>{course.title}</Text>
                     <Text fontSize="xs" color="gray.500">{course.averageProgress || 0}% average progress</Text>
                   </Box>
-                  <Badge colorScheme={course.completionRate < 40 ? "red" : "orange"} borderRadius="full">{course.completionRate || 0}%</Badge>
+                  <Badge h={'fit-content'} px={2} py={1} colorScheme={course.completionRate < 40 ? "red" : "orange"} borderRadius="full">{course.completionRate || 0}%</Badge>
                 </Flex>
               ))}
             </Stack>
@@ -302,10 +304,10 @@ export function DashboardInsights({
               {recentlyActiveLearners.slice(0, 5).map((learner: any) => (
                 <Flex key={learner._id} justify="space-between" gap={3}>
                   <Box minW={0}>
-                    <Text fontSize="sm" fontWeight="semibold" noOfLines={1}>{learner.name}</Text>
+                    <Text fontSize="sm" fontWeight="500" noOfLines={1}>{learner.name}</Text>
                     <Text fontSize="xs" color="gray.500">{formatDate(learner.lastActivity)}</Text>
                   </Box>
-                  <Badge colorScheme="green" borderRadius="full">{learner.progress || 0}%</Badge>
+                  <Badge h={'fit-content'} px={2} py={1} colorScheme="green" borderRadius="full">{learner.progress || 0}%</Badge>
                 </Flex>
               ))}
             </Stack>
@@ -313,7 +315,7 @@ export function DashboardInsights({
         </Panel>
       </Grid>
 
-      <Grid templateColumns={{ base: "1fr", xl: "repeat(2, minmax(0, 1fr))" }} gap={4}>
+      <Grid templateColumns={{ base: "1fr", xl: "repeat(2, minmax(0, 1fr))" }} gap={{ base: 2.5, md: 4 }}>
         <Panel title="Recent activity" icon={<FiActivity />} primaryThemeColor={primaryThemeColor}>
           {recentActivity.length ? (
             <Stack spacing={3}>
@@ -327,7 +329,7 @@ export function DashboardInsights({
                   borderColor={borderColor}
                 >
                   <Box minW={0}>
-                    <Text fontSize="sm" fontWeight="semibold" noOfLines={1}>
+                    <Text fontSize="sm" fontWeight="500" noOfLines={1}>
                       {item.title}
                     </Text>
                     <Text fontSize="xs" color="gray.500" noOfLines={1}>
@@ -352,14 +354,14 @@ export function DashboardInsights({
                 <Box key={batch._id}>
                   <Flex justify="space-between" mb={1}>
                     <Box minW={0}>
-                      <Text fontSize="sm" fontWeight="semibold" noOfLines={1}>
+                      <Text fontSize="sm" fontWeight="500" noOfLines={1}>
                         {batch.name}
                       </Text>
                       <Text fontSize="xs" color="gray.500">
                         {batch.userCount || 0} learners · {batch.status}
                       </Text>
                     </Box>
-                    <Text fontSize="sm" fontWeight="bold">
+                    <Text fontSize="sm" fontWeight="600" sx={{ fontVariantNumeric: "tabular-nums" }}>
                       {batch.completionRate || 0}%
                     </Text>
                   </Flex>

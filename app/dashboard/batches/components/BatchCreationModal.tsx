@@ -1,5 +1,7 @@
 "use client";
 
+import CommonDrawer from "@/app/component/common/Drawer/CommonDrawer";
+import CustomInput from "@/app/component/config/component/customInput/CustomInput";
 import CourseMultiSelectInput from "@/app/dashboard/course/components/CourseMultiSelectInput";
 import {
   batchStore,
@@ -18,20 +20,11 @@ import {
   Box,
   Button,
   Divider,
-  Drawer,
-  DrawerBody,
-  DrawerCloseButton,
-  DrawerContent,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerOverlay,
   Flex,
   Grid,
   HStack,
   Icon,
   Input,
-  InputGroup,
-  InputLeftElement,
   SimpleGrid,
   SlideFade,
   Stack,
@@ -60,7 +53,6 @@ import {
   FiCheck,
   FiCheckCircle,
   FiFileText,
-  FiSearch,
   FiUploadCloud,
   FiUsers
 } from "react-icons/fi";
@@ -118,31 +110,29 @@ const SectionHeader = ({
   title: string;
   description?: string;
 }) => (
-  <Stack spacing={1.5}>
+  <Stack spacing={1}>
     {eyebrow ? (
       <Text
-        color="blue.600"
+        color="brand.600"
         fontSize="xs"
-        fontWeight="900"
-        textTransform="uppercase"
-        letterSpacing="0.08em"
+        fontWeight="600"
       >
         {eyebrow}
       </Text>
     ) : null}
 
     <Text
-      color="gray.950"
-      fontSize={{ base: "lg", md: "xl" }}
-      fontWeight="900"
-      letterSpacing="-0.04em"
-      lineHeight="1.15"
+      color="gray.900"
+      fontSize={{ base: "md", md: "lg" }}
+      fontWeight="600"
+      letterSpacing="-0.01em"
+      lineHeight="1.25"
     >
       {title}
     </Text>
 
     {description ? (
-      <Text color="gray.500" fontSize="sm" lineHeight="1.6">
+      <Text color="gray.500" fontSize="xs" lineHeight="1.5">
         {description}
       </Text>
     ) : null}
@@ -358,12 +348,12 @@ const ReviewRow = ({
         <Icon as={icon} boxSize={4} />
       </Flex>
 
-      <Text fontSize="sm" fontWeight="800" color="gray.700" noOfLines={1}>
+      <Text fontSize="sm" fontWeight="700" color="gray.700" noOfLines={1}>
         {label}
       </Text>
     </HStack>
 
-    <Text fontSize="sm" fontWeight="900" color="gray.950" flexShrink={0}>
+    <Text fontSize="sm" fontWeight="700" color="gray.950" flexShrink={0}>
       {value}
     </Text>
   </HStack>
@@ -769,88 +759,128 @@ const BatchCreationModal = observer(
         ? !uploadCanSubmit
         : !manualCanSubmit);
 
+    const drawerFooter = (
+      <Flex
+        direction={{ base: "column-reverse", sm: "row" }}
+        justify="space-between"
+        align={{ base: "stretch", sm: "center" }}
+        gap={3}
+        w="full"
+      >
+        <Button
+          h="40px"
+          borderRadius="xl"
+          variant="ghost"
+          colorScheme="gray"
+          fontWeight="500"
+          onClick={() => (step === 0 ? handleClose() : setStep(0))}
+        >
+          {step === 0 ? "Cancel" : "Back to details"}
+        </Button>
+
+        {step === 0 ? (
+          <Button
+            h="40px"
+            borderRadius="xl"
+            colorScheme="brand"
+            fontWeight="500"
+            onClick={() => setStep(1)}
+            isDisabled={!canContinueFromDetails}
+            px={6}
+          >
+            Continue to setup
+          </Button>
+        ) : (
+          <Button
+            h="40px"
+            borderRadius="xl"
+            colorScheme="brand"
+            fontWeight="500"
+            onClick={handleSubmit}
+            isLoading={batchStore.isSubmitting}
+            isDisabled={isSubmitDisabled}
+            px={6}
+            leftIcon={<Icon as={FiCheckCircle} />}
+          >
+            {actionLabel}
+          </Button>
+        )}
+      </Flex>
+    );
+
     return (
-      <Drawer isOpen={isOpen} placement="right" size="full" onClose={handleClose}>
-        <DrawerOverlay backdropFilter="blur(8px)" bg="blackAlpha.400" />
-
-        <DrawerContent bg="gray.50" maxW={{ base: "100vw", xl: "82vw" }}>
-          <DrawerCloseButton mt={2} />
-
-          <DrawerHeader
+      <CommonDrawer
+        isOpen={isOpen}
+        onClose={handleClose}
+        title={isEditMode ? "Update batch" : "Create batch"}
+        subtitle="Configure batch schedule, courses, and learners"
+        width={{ base: "100vw", xl: "82vw" }}
+        isFullHeight
+        bodyProps={{ p: { base: 3.5, md: 6 }, bg: "gray.50" }}
+        footer={drawerFooter}
+      >
+        <Stack spacing={5}>
+          {/* Stepper */}
+          <Box
             bg="white"
-            borderBottomWidth="1px"
+            borderWidth="1px"
             borderColor="gray.200"
-            px={{ base: 4, md: 8 }}
-            py={{ base: 4, md: 6 }}
+            borderRadius="xl"
+            p={{ base: 3.5, md: 4 }}
           >
             <Grid
-              templateColumns={{ base: "1fr", lg: "minmax(0, 1fr) 420px" }}
-              gap={{ base: 5, lg: 8 }}
+              templateColumns={{ base: "1fr", lg: "minmax(0, 1fr) 360px" }}
+              gap={{ base: 3, lg: 6 }}
               alignItems="center"
             >
-              <Stack spacing={3}>
-                <Badge
-                  alignSelf="start"
-                  colorScheme={isEditMode ? "purple" : "blue"}
-                  borderRadius="full"
-                  px={3}
-                  py={1}
-                  textTransform="none"
-                  fontSize="xs"
-                >
-                  {isEditMode ? "Edit existing batch" : "Create new batch"}
-                </Badge>
-
-                <Box>
-                  <Text
-                    color="gray.950"
-                    fontSize={{ base: "2xl", md: "3xl" }}
-                    fontWeight="950"
-                    letterSpacing="-0.055em"
-                    lineHeight="1.05"
-                  >
-                    {isEditMode ? "Update batch setup" : "Create a clear learning batch"}
-                  </Text>
-
-                  <Text color="gray.500" fontSize="sm" mt={2} maxW="720px" lineHeight="1.7">
-                    Add the basic details first, then choose how learners and courses should be assigned.
-                    The review panel will show exactly what will be created.
-                  </Text>
-                </Box>
-              </Stack>
-
               <Box>
-                <Stepper index={step} size="sm" colorScheme="blue">
-                  {STEPS.map((item) => (
-                    <Step key={item.title}>
-                      <StepIndicator>
-                        <StepStatus
-                          complete={<StepNumber />}
-                          incomplete={<StepNumber />}
-                          active={<StepNumber />}
-                        />
-                      </StepIndicator>
-
-                      <Box flexShrink="0">
-                        <StepTitle>{item.title}</StepTitle>
-                        <StepDescription>{item.description}</StepDescription>
-                      </Box>
-
-                      <StepSeparator />
-                    </Step>
-                  ))}
-                </Stepper>
+                <Badge
+                  colorScheme="brand"
+                  variant="subtle"
+                  borderRadius="full"
+                  px={2.5}
+                  py={0.5}
+                  textTransform="none"
+                  fontSize="11px"
+                  fontWeight="500"
+                  mb={1.5}
+                >
+                  {isEditMode ? "Edit existing batch" : "New batch"}
+                </Badge>
+                <Text color="gray.600" fontSize="xs" lineHeight="1.5">
+                  Add the basic details first, then choose how learners and courses should be assigned.
+                </Text>
               </Box>
-            </Grid>
-          </DrawerHeader>
 
-          <DrawerBody px={{ base: 4, md: 8 }} py={{ base: 5, md: 6 }}>
-            <SlideFade in offsetY="8px">
-              <Stack spacing={5}>
+              <Stepper index={step} size="sm" colorScheme="brand">
+                {STEPS.map((item) => (
+                  <Step key={item.title}>
+                    <StepIndicator>
+                      <StepStatus
+                        complete={<StepNumber />}
+                        incomplete={<StepNumber />}
+                        active={<StepNumber />}
+                      />
+                    </StepIndicator>
+
+                    <Box flexShrink="0">
+                      <StepTitle>{item.title}</StepTitle>
+                      <StepDescription>{item.description}</StepDescription>
+                    </Box>
+
+                    <StepSeparator />
+                  </Step>
+                ))}
+              </Stepper>
+            </Grid>
+          </Box>
+
+          <SlideFade in offsetY="8px">
+            <Stack spacing={5}>
                 {isCompanyInactive ? (
                   <Alert
                     status="warning"
-                    borderRadius="18px"
+                    borderRadius="xl"
                     bg="orange.50"
                     color="orange.900"
                     borderWidth="1px"
@@ -874,71 +904,49 @@ const BatchCreationModal = observer(
                     alignItems="start"
                   >
                     <Surface p={{ base: 4, md: 6 }}>
-                      <Stack spacing={6}>
+                      <Stack spacing={5}>
                         <SectionHeader
                           eyebrow="Step 1"
                           title="Batch details"
                           description="Give this batch a clear name and schedule so admins and learners can understand it quickly."
                         />
 
-                        <Stack spacing={5}>
+                        <Stack spacing={4}>
                           <Box>
-                            <Text fontSize="sm" fontWeight="800" color="gray.700" mb={2}>
-                              Batch Name
-                            </Text>
-
-                            <Input
+                            <CustomInput
+                              type="text"
+                              name="batchName"
+                              label="Batch name"
+                              required
                               value={name}
-                              onChange={(event) => setName(event.target.value)}
+                              onChange={(event: any) => setName(event.target.value)}
                               placeholder="Example: Q3 Sales Onboarding"
-                              bg="white"
-                              borderRadius="16px"
-                              borderColor="gray.200"
-                              h="46px"
-                              _focus={focusRing}
                             />
-
-                            <Text fontSize="xs" color="gray.500" mt={2}>
+                            <Text fontSize="xs" color="gray.500" mt={1.5}>
                               Use a name that explains the audience, purpose, or timeline.
                             </Text>
                           </Box>
 
                           <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4}>
-                            <Box>
-                              <Text fontSize="sm" fontWeight="800" color="gray.700" mb={2}>
-                                Start Date
-                              </Text>
-
-                              <Input
-                                type="date"
-                                value={startDate}
-                                onChange={(event) => setStartDate(event.target.value)}
-                                bg="white"
-                                borderRadius="16px"
-                                borderColor="gray.200"
-                                h="46px"
-                                _focus={focusRing}
-                              />
-                            </Box>
+                            <CustomInput
+                              type="date"
+                              name="startDate"
+                              label="Start date"
+                              required
+                              value={startDate}
+                              onChange={(event: any) => setStartDate(event.target.value)}
+                            />
 
                             <Box>
-                              <Text fontSize="sm" fontWeight="800" color="gray.700" mb={2}>
-                                End Date
-                              </Text>
-
-                              <Input
+                              <CustomInput
                                 type="date"
+                                name="endDate"
+                                label="End date"
+                                minDate={startDate || undefined}
                                 value={endDate}
-                                min={startDate || undefined}
-                                onChange={(event) => setEndDate(event.target.value)}
-                                bg="white"
-                                borderRadius="16px"
-                                borderColor="gray.200"
-                                h="46px"
-                                _focus={focusRing}
+                                onChange={(event: any) => setEndDate(event.target.value)}
                               />
-
-                              <Text fontSize="xs" color="gray.500" mt={2}>
+                              <Text fontSize="xs" color="gray.500" mt={1.5}>
                                 Leave empty for an open-ended batch.
                               </Text>
                             </Box>
@@ -989,7 +997,7 @@ const BatchCreationModal = observer(
 
                         <Alert status="info" borderRadius="16px" bg="blue.50">
                           <AlertIcon color="blue.500" />
-                          <Text fontSize="sm" color="blue.900" lineHeight="1.6">
+                          <Text fontSize="xs" color="blue.900" lineHeight="1.6">
                             Next, you will add courses and learners manually or through a validated Excel upload.
                           </Text>
                         </Alert>
@@ -1099,22 +1107,13 @@ const BatchCreationModal = observer(
                                 description="Search users by name, email, code, or department, then click a user to add or remove them."
                               />
 
-                              <InputGroup>
-                                <InputLeftElement pointerEvents="none">
-                                  <Icon as={FiSearch} color="gray.400" />
-                                </InputLeftElement>
-
-                                <Input
-                                  value={userSearch}
-                                  onChange={(event) => setUserSearch(event.target.value)}
-                                  placeholder="Search learners..."
-                                  bg="white"
-                                  borderRadius="16px"
-                                  borderColor="gray.200"
-                                  h="46px"
-                                  _focus={focusRing}
-                                />
-                              </InputGroup>
+                              <CustomInput
+                                type="text"
+                                name="userSearch"
+                                value={userSearch}
+                                onChange={(event: any) => setUserSearch(event.target.value)}
+                                placeholder="Search learners..."
+                              />
 
                               <Box
                                 borderWidth="1px"
@@ -1868,62 +1867,10 @@ const BatchCreationModal = observer(
                     ) : null}
                   </Stack>
                 ) : null}
-              </Stack>
-            </SlideFade>
-          </DrawerBody>
-
-          <DrawerFooter
-            borderTopWidth="1px"
-            borderColor="gray.200"
-            p={{ base: 4, md: 5 }}
-            bg="white"
-          >
-            <Flex
-              direction={{ base: "column-reverse", sm: "row" }}
-              justify="space-between"
-              align={{ base: "stretch", sm: "center" }}
-              gap={3}
-              w="full"
-            >
-              <Button
-                h="44px"
-                borderRadius="16px"
-                variant="ghost"
-                colorScheme="gray"
-                onClick={() => (step === 0 ? handleClose() : setStep(0))}
-              >
-                {step === 0 ? "Cancel" : "Back to Details"}
-              </Button>
-
-              {step === 0 ? (
-                <Button
-                  h="44px"
-                  borderRadius="16px"
-                  colorScheme="blue"
-                  onClick={() => setStep(1)}
-                  isDisabled={!canContinueFromDetails}
-                  px={8}
-                >
-                  Continue to Setup
-                </Button>
-              ) : (
-                <Button
-                  h="44px"
-                  borderRadius="16px"
-                  colorScheme="blue"
-                  onClick={handleSubmit}
-                  isLoading={batchStore.isSubmitting}
-                  isDisabled={isSubmitDisabled}
-                  px={8}
-                  leftIcon={<Icon as={FiCheckCircle} />}
-                >
-                  {actionLabel}
-                </Button>
-              )}
-            </Flex>
-          </DrawerFooter>
-        </DrawerContent>
-      </Drawer>
+            </Stack>
+          </SlideFade>
+        </Stack>
+      </CommonDrawer>
     );
   }
 );

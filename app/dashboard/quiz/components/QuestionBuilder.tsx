@@ -1,72 +1,80 @@
 "use client";
 
 import {
+  Badge,
   Box,
   Button,
-  Center,
-  Flex,
-  Heading,
-  Icon,
-  SimpleGrid,
-  Text,
-  VStack,
-  FormControl,
-  FormLabel,
-  Input,
-  Select,
-  Textarea,
-  Switch,
-  HStack,
-  IconButton,
-  useColorModeValue,
-  useToast,
-  Badge,
   Collapse,
   Divider,
-  Tooltip,
-  Spinner,
+  Flex,
+  Heading,
+  HStack,
+  Icon,
+  IconButton,
   Menu,
   MenuButton,
+  MenuItem,
   MenuList,
-  MenuItem
+  SimpleGrid,
+  Stack,
+  Text,
+  Tooltip,
+  useColorModeValue,
+  useToast,
+  VStack,
 } from "@chakra-ui/react";
-import { useState } from "react";
-import { FaClipboardList, FaPlus, FaTrash, FaEdit, FaChevronDown, FaChevronUp, FaLightbulb, FaArrowUp, FaArrowDown, FaLink, FaMagic, FaRobot } from "react-icons/fa";
-import { FiCheckCircle, FiStar, FiImage, FiVideo, FiList, FiGrid, FiArrowLeft } from "react-icons/fi";
+import CustomInput from "../../../component/config/component/customInput/CustomInput";
 import axios from "axios";
+import { useState } from "react";
+import {
+  FaArrowDown,
+  FaArrowUp,
+  FaChevronDown,
+  FaChevronUp,
+  FaClipboardList,
+  FaEdit,
+  FaLink,
+  FaPlus,
+  FaTrash,
+} from "react-icons/fa";
+import { FiArrowLeft, FiGrid, FiImage, FiList, FiStar, FiVideo } from "react-icons/fi";
 
-export default function QuestionBuilder({ 
-  quizId, 
+export default function QuestionBuilder({
+  quizId,
   initialQuestions = [],
-  themeColor = "#0078D4",
   quizTitle = "",
-  quizDescription = ""
-}: { 
-  quizId: string, 
-  initialQuestions?: any[],
-  themeColor?: string,
-  quizTitle?: string,
-  quizDescription?: string
+  quizDescription = "",
+}: {
+  quizId: string;
+  initialQuestions?: any[];
+  themeColor?: string;
+  quizTitle?: string;
+  quizDescription?: string;
 }) {
   const toast = useToast();
   const [questions, setQuestions] = useState<any[]>(initialQuestions);
   const [isAddingQuestion, setIsAddingQuestion] = useState(false);
   const [isSavingQuestion, setIsSavingQuestion] = useState(false);
   const [editingQuestionId, setEditingQuestionId] = useState<string | null>(null);
-  const [isGenerating, setIsGenerating] = useState(false);
 
   // Form State
   const [questionText, setQuestionText] = useState("");
   const [subtitle, setSubtitle] = useState("");
-  const [questionType, setQuestionType] = useState("choice"); 
+  const [questionType, setQuestionType] = useState("choice");
   const [isRequired, setIsRequired] = useState(true);
   const [isMultipleChoice, setIsMultipleChoice] = useState(false);
   const [ratingConfig, setRatingConfig] = useState({ levels: 5, symbol: "Star" });
-  
+
   const [points, setPoints] = useState(1);
-  const [options, setOptions] = useState([{ answer: "", correct: false, sequenceOrder: 1, description: "", matrixMatchId: "" }, { answer: "", correct: false, sequenceOrder: 2, description: "", matrixMatchId: "" }]);
-  const [matrixColumns, setMatrixColumns] = useState([{ text: "Column 1" }, { text: "Column 2" }]);
-  
+  const [options, setOptions] = useState([
+    { answer: "", correct: false, sequenceOrder: 1, description: "", matrixMatchId: "" },
+    { answer: "", correct: false, sequenceOrder: 2, description: "", matrixMatchId: "" },
+  ]);
+  const [matrixColumns, setMatrixColumns] = useState([
+    { text: "Column 1" },
+    { text: "Column 2" },
+  ]);
+
   // Advanced Features State
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [difficultyLevel, setDifficultyLevel] = useState("Medium");
@@ -74,72 +82,72 @@ export default function QuestionBuilder({
   const [allowPartialCredit, setAllowPartialCredit] = useState(false);
   const [explanation, setExplanation] = useState("");
 
+  // Theme-aware tokens (all top-level)
   const cardBg = useColorModeValue("white", "gray.800");
+  const softBg = useColorModeValue("gray.50", "whiteAlpha.50");
+  const inputBg = useColorModeValue("white", "gray.900");
   const borderColor = useColorModeValue("gray.200", "gray.700");
-  const headingColor = useColorModeValue("gray.800", "white");
-  const secondaryTextColor = useColorModeValue("gray.600", "gray.400");
-  
-  const getDifficultyColor = (level: string) => {
-    if (level === "Easy") return "green";
-    if (level === "Medium") return "yellow";
-    if (level === "Hard") return "red";
-    return "gray";
-  };
+  const headingColor = useColorModeValue("gray.800", "gray.100");
+  const secondaryTextColor = useColorModeValue("gray.500", "gray.400");
+  const backBg = useColorModeValue("gray.100", "whiteAlpha.100");
+  const backHoverBg = useColorModeValue("gray.200", "whiteAlpha.200");
+  const hoverCardBg = useColorModeValue("gray.50", "whiteAlpha.50");
+  const hoverCardBorder = useColorModeValue("brand.300", "brand.400");
+  const infoBoxBg = useColorModeValue("brand.50", "whiteAlpha.100");
+  const infoBoxText = useColorModeValue("brand.700", "brand.200");
+  const advancedHoverBg = useColorModeValue("brand.100", "whiteAlpha.200");
+  const deleteHoverBg = useColorModeValue("red.50", "rgba(239, 68, 68, 0.14)");
 
-  const getQuestionTypeIcon = (type: string) => {
-    switch (type) {
-      case "image": return FiImage;
-      case "video": return FiVideo;
-      case "sequence": return FiList;
-      case "matrix": return FiGrid;
-      default: return FiStar;
-    }
-  };
-
-  const handleDeleteQuestion = async (qId: string) => {
+  const handleDeleteQuestion = async (qId: string, e?: React.MouseEvent) => {
+    e?.stopPropagation();
     if (!confirm("Are you sure you want to permanently delete this question?")) return;
     try {
       await axios.delete(`/quiz/${quizId}/questions/${qId}`);
-      setQuestions(questions.filter(q => q._id !== qId));
-      toast({ title: "Question deleted", status: "success" });
-    } catch (error: any) {
+      setQuestions(questions.filter((q) => q._id !== qId));
+      toast({ title: "Question deleted", status: "success", duration: 2000 });
+    } catch {
       toast({ title: "Failed to delete question", status: "error" });
     }
   };
 
   // Option Handlers
   const handleAddOption = () => {
-    setOptions([...options, { answer: "", correct: false, sequenceOrder: options.length + 1, description: "", matrixMatchId: "" }]);
+    setOptions([
+      ...options,
+      {
+        answer: "",
+        correct: false,
+        sequenceOrder: options.length + 1,
+        description: "",
+        matrixMatchId: "",
+      },
+    ]);
   };
-  
+
   const handleOptionChange = (index: number, field: string, value: any) => {
     const newOptions = [...options];
     newOptions[index] = { ...newOptions[index], [field]: value };
     setOptions(newOptions);
   };
-  
+
   const handleRemoveOption = (index: number) => {
     const newOptions = [...options];
     newOptions.splice(index, 1);
-    // Re-assign sequence order
-    newOptions.forEach((opt, idx) => opt.sequenceOrder = idx + 1);
+    newOptions.forEach((opt, idx) => (opt.sequenceOrder = idx + 1));
     setOptions(newOptions);
   };
 
   const handleMoveOption = (index: number, direction: "up" | "down") => {
     if (direction === "up" && index === 0) return;
     if (direction === "down" && index === options.length - 1) return;
-    
+
     const newOptions = [...options];
     const swapIndex = direction === "up" ? index - 1 : index + 1;
-    
-    // Swap items
     const temp = newOptions[index];
     newOptions[index] = newOptions[swapIndex];
     newOptions[swapIndex] = temp;
-    
-    // Update sequence orders
-    newOptions.forEach((opt, idx) => opt.sequenceOrder = idx + 1);
+
+    newOptions.forEach((opt, idx) => (opt.sequenceOrder = idx + 1));
     setOptions(newOptions);
   };
 
@@ -152,16 +160,32 @@ export default function QuestionBuilder({
     setIsMultipleChoice(q.isMultipleChoice || false);
     setRatingConfig(q.ratingConfig || { levels: 5, symbol: "Star" });
     setPoints(q.points || 1);
-    setOptions(q.answers?.length > 0 ? q.answers : [{ answer: "", correct: false, sequenceOrder: 1, description: "", matrixMatchId: "" }]);
-    setMatrixColumns(q.matrixColumns?.length > 0 ? q.matrixColumns : [{ text: "Column 1" }, { text: "Column 2" }]);
-    
+    setOptions(
+      q.answers?.length > 0
+        ? q.answers
+        : [{ answer: "", correct: false, sequenceOrder: 1, description: "", matrixMatchId: "" }]
+    );
+    setMatrixColumns(
+      q.matrixColumns?.length > 0
+        ? q.matrixColumns
+        : [{ text: "Column 1" }, { text: "Column 2" }]
+    );
+
     setDifficultyLevel(q.difficultyLevel || "Medium");
     setNegativePoints(q.negativePoints || 0);
     setAllowPartialCredit(q.allowPartialCredit || false);
     setExplanation(q.explanation || "");
-    
+
     setIsAddingQuestion(true);
-    setShowAdvanced(!!q.explanation || q.negativePoints > 0 || q.allowPartialCredit || q.difficultyLevel !== "Medium" || q.points !== 1);
+    setShowAdvanced(
+      Boolean(
+        q.explanation ||
+          q.negativePoints > 0 ||
+          q.allowPartialCredit ||
+          (q.difficultyLevel && q.difficultyLevel !== "Medium") ||
+          (q.points && q.points !== 1)
+      )
+    );
   };
 
   const resetQuestionForm = () => {
@@ -172,9 +196,12 @@ export default function QuestionBuilder({
     setIsMultipleChoice(false);
     setRatingConfig({ levels: 5, symbol: "Star" });
     setPoints(1);
-    setOptions([{ answer: "", correct: false, sequenceOrder: 1, description: "", matrixMatchId: "" }, { answer: "", correct: false, sequenceOrder: 2, description: "", matrixMatchId: "" }]);
+    setOptions([
+      { answer: "", correct: false, sequenceOrder: 1, description: "", matrixMatchId: "" },
+      { answer: "", correct: false, sequenceOrder: 2, description: "", matrixMatchId: "" },
+    ]);
     setMatrixColumns([{ text: "Column 1" }, { text: "Column 2" }]);
-    
+
     setDifficultyLevel("Medium");
     setNegativePoints(0);
     setAllowPartialCredit(false);
@@ -186,7 +213,7 @@ export default function QuestionBuilder({
   };
 
   const handleSaveQuestion = async () => {
-    if (!questionText) {
+    if (!questionText.trim()) {
       toast({ title: "Question prompt is required.", status: "warning" });
       return;
     }
@@ -206,62 +233,109 @@ export default function QuestionBuilder({
         difficultyLevel,
         negativePoints,
         allowPartialCredit,
-        explanation
+        explanation,
       };
 
-      let response;
       if (editingQuestionId) {
-        response = await axios.put(`/quiz/${quizId}/questions/${editingQuestionId}`, payload);
-        setQuestions(questions.map(q => q._id === editingQuestionId ? response.data.data : q));
-        toast({ title: "Question Updated", status: "success" });
+        const response = await axios.put(
+          `/quiz/${quizId}/questions/${editingQuestionId}`,
+          payload
+        );
+        setQuestions(
+          questions.map((q) => (q._id === editingQuestionId ? response.data.data : q))
+        );
+        toast({ title: "Question updated", status: "success", duration: 2000 });
       } else {
-        response = await axios.post(`/quiz/${quizId}/questions`, payload);
+        const response = await axios.post(`/quiz/${quizId}/questions`, payload);
         setQuestions([...questions, response.data.data]);
-        toast({ title: "Question Created", status: "success" });
+        toast({ title: "Question created", status: "success", duration: 2000 });
       }
-      
+
       resetQuestionForm();
-    } catch (error: any) {
+    } catch {
       toast({ title: "Failed to save question", status: "error" });
     } finally {
       setIsSavingQuestion(false);
     }
   };
 
-  const handleAIGenerate = () => {
-    setIsGenerating(true);
-    setTimeout(() => {
-      setIsGenerating(false);
-      toast({ title: "AI Generation simulated!", description: "In production, this would query OpenAI and populate the list.", status: "success" });
-    }, 2000);
+  const formatTypeLabel = (type?: string) => {
+    const map: Record<string, string> = {
+      choice: "Choice",
+      text_input: "Text",
+      text: "Text",
+      rating: "Rating",
+      date: "Date",
+      fill_in_blanks: "Fill in blanks",
+      matching: "Matching",
+      matrix: "Matrix",
+      sequence: "Sequence",
+      image: "Image",
+      video: "Video",
+    };
+    return map[type || "choice"] || "Choice";
   };
 
   return (
-    <Box>
-      {/* Sleek MS Forms Title Card */}
-      <Box bg={cardBg} rounded="xl" p={0} shadow="md" mb={6} overflow="hidden" borderWidth="1px" borderColor={borderColor}>
-        <Box h="8px" w="full" bgGradient={`linear(to-r, ${themeColor}, ${themeColor}80)`} />
-        <Box px={6} py={4}>
-          <HStack align="flex-start" spacing={4}>
+    <Box minW={0}>
+      {/* Title Card */}
+      <Box
+        bg={cardBg}
+        borderRadius={{ base: "xl", md: "2xl" }}
+        boxShadow="xs"
+        mb={{ base: 3, md: 5 }}
+        overflow="hidden"
+        borderWidth="1px"
+        borderColor={borderColor}
+      >
+        <Box h="4px" w="full" bg="brand.500" />
+        <Box px={{ base: 3.5, md: 5 }} py={{ base: 3, md: 4 }}>
+          <HStack align="center" spacing={3}>
             {isAddingQuestion && (
               <IconButton
-                aria-label="Back to Questions"
+                aria-label="Back to questions"
                 icon={<FiArrowLeft size={16} />}
                 variant="ghost"
                 color={secondaryTextColor}
-                bg={useColorModeValue("gray.100", "whiteAlpha.100")}
+                bg={backBg}
                 onClick={resetQuestionForm}
                 size="sm"
-                w="32px" h="32px"
-                rounded="full"
-                mt={0.5}
-                _hover={{ bg: useColorModeValue("gray.200", "whiteAlpha.200"), color: headingColor, transform: "translateX(-2px)" }}
-                transition="all 0.2s"
+                w="32px"
+                h="32px"
+                borderRadius="lg"
+                _hover={{ bg: backHoverBg, color: headingColor }}
+                flexShrink={0}
               />
             )}
-            <Box>
-              <Heading size="md" color={headingColor} fontWeight="700" letterSpacing="tight" mb={1}>{quizTitle || "Untitled Quiz"}</Heading>
-              <Text color={secondaryTextColor} fontSize="sm">{quizDescription || "No description provided."}</Text>
+            <Box minW={0} flex={1}>
+              <Flex align="center" justify="space-between" gap={2}>
+                <Heading
+                  fontSize={{ base: "sm", md: "md" }}
+                  color={headingColor}
+                  fontWeight="600"
+                  noOfLines={1}
+                >
+                  {quizTitle || "Untitled quiz"}
+                </Heading>
+                <Badge
+                  colorScheme="brand"
+                  variant="subtle"
+                  borderRadius="full"
+                  px={2.5}
+                  py={0.5}
+                  fontSize="11px"
+                  fontWeight="500"
+                  textTransform="none"
+                  flexShrink={0}
+                >
+                  {questions.length} {questions.length === 1 ? "question" : "questions"}
+                </Badge>
+              </Flex>
+              {quizDescription && (
+                <Text color={secondaryTextColor} fontSize="xs" mt={0.5} noOfLines={2}>
+                  {quizDescription}
+                </Text>
+              )}
             </Box>
           </HStack>
         </Box>
@@ -269,400 +343,851 @@ export default function QuestionBuilder({
 
       {/* Saved Questions List */}
       {questions.length > 0 && !isAddingQuestion && (
-        <VStack spacing={4} align="stretch" mb={8}>
+        <Stack spacing={{ base: 2.5, md: 3 }} mb={{ base: 4, md: 6 }}>
           {questions.map((q, idx) => (
-            <Box 
-              key={q._id || idx} 
-              p={6} 
-              bg={cardBg} 
-              borderWidth="1px" 
-              borderColor={borderColor} 
-              rounded="lg" 
-              shadow="sm"
+            <Box
+              key={q._id || idx}
+              p={{ base: 3.5, md: 5 }}
+              bg={cardBg}
+              borderWidth="1px"
+              borderColor={borderColor}
+              borderRadius={{ base: "xl", md: "2xl" }}
+              boxShadow="xs"
               cursor="pointer"
-              _hover={{ bg: useColorModeValue("gray.50", "gray.700") }}
+              transition="border-color 0.2s, background 0.2s"
+              _hover={{ bg: hoverCardBg, borderColor: hoverCardBorder }}
               onClick={() => handleEditQuestion(q)}
             >
-              <HStack align="flex-start" spacing={4}>
-                <Text fontWeight="600" color={headingColor} fontSize="md">{idx + 1}.</Text>
-                <Box flex="1">
-                  <Text fontWeight="600" fontSize="md" color={headingColor} mb={1}>
-                    {q.question}
-                  </Text>
-                  {q.subtitle && <Text fontSize="sm" color={secondaryTextColor} mb={4}>{q.subtitle}</Text>}
-                  
-                  {/* Read-only view of options */}
-                  <VStack align="start" spacing={2} mt={3}>
-                    {q.answers?.map((ans: any, aIdx: number) => (
-                      <HStack key={aIdx} spacing={3}>
-                        {q.questionType === "choice" || q.questionType === "text" ? (
-                          <Box w="16px" h="16px" rounded={q.isMultipleChoice ? "sm" : "full"} borderWidth="1px" borderColor={secondaryTextColor} />
-                        ) : null}
-                        <Text color={secondaryTextColor}>{ans.answer}</Text>
-                      </HStack>
-                    ))}
-                  </VStack>
-                </Box>
-              </HStack>
+              <Flex justify="space-between" align="flex-start" gap={3}>
+                <HStack align="flex-start" spacing={3} flex={1} minW={0}>
+                  <Flex
+                    w="26px"
+                    h="26px"
+                    borderRadius="lg"
+                    bg={infoBoxBg}
+                    color={infoBoxText}
+                    align="center"
+                    justify="center"
+                    fontSize="xs"
+                    fontWeight="600"
+                    flexShrink={0}
+                    mt={0.5}
+                  >
+                    {idx + 1}
+                  </Flex>
+
+                  <Box flex="1" minW={0}>
+                    <Text
+                      fontWeight="500"
+                      fontSize={{ base: "sm", md: "md" }}
+                      color={headingColor}
+                      mb={1}
+                    >
+                      {q.question}
+                    </Text>
+                    {q.subtitle && (
+                      <Text fontSize="xs" color={secondaryTextColor} mb={2.5}>
+                        {q.subtitle}
+                      </Text>
+                    )}
+
+                    <HStack spacing={2} mb={q.answers?.length ? 2.5 : 0} flexWrap="wrap">
+                      <Badge
+                        colorScheme="brand"
+                        variant="subtle"
+                        borderRadius="md"
+                        px={2}
+                        fontSize="10px"
+                        fontWeight="500"
+                        textTransform="none"
+                      >
+                        {formatTypeLabel(q.questionType)}
+                      </Badge>
+                      {q.isRequired && (
+                        <Badge
+                          colorScheme="gray"
+                          variant="subtle"
+                          borderRadius="md"
+                          px={2}
+                          fontSize="10px"
+                          fontWeight="500"
+                          textTransform="none"
+                        >
+                          Required
+                        </Badge>
+                      )}
+                    </HStack>
+
+                    {/* Read-only preview of options */}
+                    {q.answers?.length > 0 && (
+                      <VStack align="start" spacing={1.5} mt={2}>
+                        {q.answers.map((ans: any, aIdx: number) => (
+                          <HStack key={aIdx} spacing={2.5}>
+                            {(q.questionType === "choice" ||
+                              q.questionType === "text" ||
+                              !q.questionType) && (
+                              <Box
+                                w="14px"
+                                h="14px"
+                                borderRadius={q.isMultipleChoice ? "sm" : "full"}
+                                borderWidth="1.5px"
+                                borderColor={ans.correct ? "green.500" : secondaryTextColor}
+                                bg={ans.correct ? "green.500" : "transparent"}
+                                flexShrink={0}
+                              />
+                            )}
+                            <Text fontSize="xs" color={secondaryTextColor}>
+                              {ans.answer}
+                            </Text>
+                          </HStack>
+                        ))}
+                      </VStack>
+                    )}
+                  </Box>
+                </HStack>
+
+                <Tooltip label="Delete question" hasArrow>
+                  <IconButton
+                    aria-label="Delete question"
+                    icon={<Icon as={FaTrash} boxSize={3} />}
+                    size="xs"
+                    variant="ghost"
+                    colorScheme="red"
+                    borderRadius="lg"
+                    _hover={{ bg: deleteHoverBg }}
+                    onClick={(e) => handleDeleteQuestion(q._id, e)}
+                    flexShrink={0}
+                  />
+                </Tooltip>
+              </Flex>
             </Box>
           ))}
-        </VStack>
+        </Stack>
       )}
 
-      {/* Add Button Toolbar */}
+      {/* Add Question Toolbar */}
       {!isAddingQuestion ? (
-        <Flex mt={8} mb={12} justify="center">
-          <Flex 
-            bg={useColorModeValue("white", "gray.800")} 
-            p={2} 
-            rounded="full" 
-            shadow="md" 
-            borderWidth="1px" 
-            borderColor={borderColor} 
-            alignItems="center" 
+        <Flex mt={{ base: 4, md: 6 }} mb={{ base: 6, md: 8 }} justify="center">
+          <Flex
+            bg={cardBg}
+            p={{ base: 2, md: 1.5 }}
+            borderRadius={{ base: "xl", md: "full" }}
+            boxShadow="sm"
+            borderWidth="1px"
+            borderColor={borderColor}
+            alignItems="center"
+            justify="center"
+            flexWrap="wrap"
             gap={1}
-            _hover={{ shadow: "lg", transform: "translateY(-1px)" }}
-            transition="all 0.3s"
+            w={{ base: "full", md: "auto" }}
           >
-            <Button size="sm" rounded="full" leftIcon={<Icon as={FaPlus} />} variant="ghost" colorScheme="blue" fontWeight="600" onClick={() => { resetQuestionForm(); setQuestionType("choice"); setIsAddingQuestion(true); }}>Choice</Button>
-            <Button size="sm" rounded="full" leftIcon={<Icon as={FaEdit} />} variant="ghost" colorScheme="blue" fontWeight="600" onClick={() => { resetQuestionForm(); setQuestionType("text_input"); setIsAddingQuestion(true); }}>Text</Button>
-            <Button size="sm" rounded="full" leftIcon={<Icon as={FiStar} />} variant="ghost" colorScheme="blue" fontWeight="600" onClick={() => { resetQuestionForm(); setQuestionType("rating"); setIsAddingQuestion(true); }}>Rating</Button>
-            <Button size="sm" rounded="full" leftIcon={<Icon as={FaClipboardList} />} variant="ghost" colorScheme="blue" fontWeight="600" onClick={() => { resetQuestionForm(); setQuestionType("date"); setIsAddingQuestion(true); }}>Date</Button>
-            
-            <Box w="1px" h="20px" bg={borderColor} mx={1} />
-            
+            <Button
+              size="sm"
+              borderRadius="full"
+              leftIcon={<Icon as={FaPlus} boxSize={3} />}
+              variant="ghost"
+              colorScheme="brand"
+              fontWeight="500"
+              fontSize="xs"
+              onClick={() => {
+                resetQuestionForm();
+                setQuestionType("choice");
+                setIsAddingQuestion(true);
+              }}
+            >
+              Choice
+            </Button>
+            <Button
+              size="sm"
+              borderRadius="full"
+              leftIcon={<Icon as={FaEdit} boxSize={3} />}
+              variant="ghost"
+              colorScheme="brand"
+              fontWeight="500"
+              fontSize="xs"
+              onClick={() => {
+                resetQuestionForm();
+                setQuestionType("text_input");
+                setIsAddingQuestion(true);
+              }}
+            >
+              Text
+            </Button>
+            <Button
+              size="sm"
+              borderRadius="full"
+              leftIcon={<Icon as={FiStar} boxSize={3.5} />}
+              variant="ghost"
+              colorScheme="brand"
+              fontWeight="500"
+              fontSize="xs"
+              onClick={() => {
+                resetQuestionForm();
+                setQuestionType("rating");
+                setIsAddingQuestion(true);
+              }}
+            >
+              Rating
+            </Button>
+            <Button
+              size="sm"
+              borderRadius="full"
+              leftIcon={<Icon as={FaClipboardList} boxSize={3} />}
+              variant="ghost"
+              colorScheme="brand"
+              fontWeight="500"
+              fontSize="xs"
+              onClick={() => {
+                resetQuestionForm();
+                setQuestionType("date");
+                setIsAddingQuestion(true);
+              }}
+            >
+              Date
+            </Button>
+
+            <Box
+              w="1px"
+              h="18px"
+              bg={borderColor}
+              mx={1}
+              display={{ base: "none", sm: "block" }}
+            />
+
             <Menu placement="bottom-end">
-              <MenuButton as={Button} size="sm" rounded="full" rightIcon={<FaChevronDown size={10} />} variant="ghost" colorScheme="gray" fontWeight="600">
+              <MenuButton
+                as={Button}
+                size="sm"
+                borderRadius="full"
+                rightIcon={<FaChevronDown size={10} />}
+                variant="ghost"
+                colorScheme="gray"
+                fontWeight="500"
+                fontSize="xs"
+              >
                 More
               </MenuButton>
-              <MenuList shadow="xl" rounded="xl" border="none" py={2} minW="180px">
-                <MenuItem icon={<FiList />} onClick={() => { resetQuestionForm(); setQuestionType("fill_in_blanks"); setIsAddingQuestion(true); }}>Fill in the Blanks</MenuItem>
-                <MenuItem icon={<FaLink />} onClick={() => { resetQuestionForm(); setQuestionType("matching"); setIsAddingQuestion(true); }}>Matching</MenuItem>
-                <MenuItem icon={<FiGrid />} onClick={() => { resetQuestionForm(); setQuestionType("matrix"); setIsAddingQuestion(true); }}>Matrix</MenuItem>
-                <MenuItem icon={<FaArrowUp />} onClick={() => { resetQuestionForm(); setQuestionType("sequence"); setIsAddingQuestion(true); }}>Sequence</MenuItem>
-                <MenuItem icon={<FiImage />} onClick={() => { resetQuestionForm(); setQuestionType("image"); setIsAddingQuestion(true); }}>Image Upload</MenuItem>
-                <MenuItem icon={<FiVideo />} onClick={() => { resetQuestionForm(); setQuestionType("video"); setIsAddingQuestion(true); }}>Video Response</MenuItem>
+              <MenuList shadow="lg" rounded="xl" borderColor={borderColor} py={1.5} minW="180px">
+                <MenuItem
+                  fontSize="sm"
+                  icon={<FiList />}
+                  onClick={() => {
+                    resetQuestionForm();
+                    setQuestionType("fill_in_blanks");
+                    setIsAddingQuestion(true);
+                  }}
+                >
+                  Fill in the blanks
+                </MenuItem>
+                <MenuItem
+                  fontSize="sm"
+                  icon={<FaLink />}
+                  onClick={() => {
+                    resetQuestionForm();
+                    setQuestionType("matching");
+                    setIsAddingQuestion(true);
+                  }}
+                >
+                  Matching
+                </MenuItem>
+                <MenuItem
+                  fontSize="sm"
+                  icon={<FiGrid />}
+                  onClick={() => {
+                    resetQuestionForm();
+                    setQuestionType("matrix");
+                    setIsAddingQuestion(true);
+                  }}
+                >
+                  Matrix
+                </MenuItem>
+                <MenuItem
+                  fontSize="sm"
+                  icon={<FaArrowUp />}
+                  onClick={() => {
+                    resetQuestionForm();
+                    setQuestionType("sequence");
+                    setIsAddingQuestion(true);
+                  }}
+                >
+                  Sequence
+                </MenuItem>
+                <MenuItem
+                  fontSize="sm"
+                  icon={<FiImage />}
+                  onClick={() => {
+                    resetQuestionForm();
+                    setQuestionType("image");
+                    setIsAddingQuestion(true);
+                  }}
+                >
+                  Image upload
+                </MenuItem>
+                <MenuItem
+                  fontSize="sm"
+                  icon={<FiVideo />}
+                  onClick={() => {
+                    resetQuestionForm();
+                    setQuestionType("video");
+                    setIsAddingQuestion(true);
+                  }}
+                >
+                  Video response
+                </MenuItem>
               </MenuList>
             </Menu>
           </Flex>
         </Flex>
       ) : (
-        /* MS Forms Edit Mode */
-        <Box bg={cardBg} rounded="lg" p={6} shadow="md" mt={4} mb={8} borderLeftWidth="4px" borderLeftColor="blue.500">
-          <VStack spacing={4} align="stretch">
-            
-            <FormControl isRequired>
-              <Input 
-                value={questionText} 
-                onChange={(e) => setQuestionText(e.target.value)} 
-                placeholder="Question" 
-                size="md"
-                variant="flushed"
-                fontSize="md"
-                fontWeight="600"
-                focusBorderColor="blue.500"
-                bg={useColorModeValue("gray.50", "gray.800")}
-                p={3}
-                rounded="sm"
-              />
-            </FormControl>
-            
-            <FormControl>
-              <Input 
-                value={subtitle} 
-                onChange={(e) => setSubtitle(e.target.value)} 
-                placeholder="Enter a subtitle (optional)" 
-                variant="flushed"
-                color={secondaryTextColor}
-                focusBorderColor="blue.400"
-              />
-            </FormControl>
+        /* Edit / Add Question Form */
+   <Box
+          bg={cardBg}
+          borderRadius="2xl"
+          boxShadow="sm"
+          mt={3}
+          mb={6}
+          borderWidth="1px"
+          borderColor={borderColor}
+          overflow="hidden"
+        >
+          {/* Header */}
+          <Box px={{ base: 4, md: 6 }} py={{ base: 3, md: 4 }} borderBottomWidth="1px" borderColor={borderColor}>
+            <Text color={headingColor} fontSize={{ base: "md", md: "lg" }} fontWeight="600">
+              {editingQuestionId ? "Edit question" : "New question"}
+            </Text>
+            <Text color={secondaryTextColor} fontSize="xs">
+              Write the question, set up the answers, then save.
+            </Text>
+          </Box>
 
-            {/* Dynamic Options Section based on Type */}
-            <Box mt={4}>
-              
+          <VStack spacing={6} align="stretch" p={{ base: 4, md: 6 }}>
+            {/* Question */}
+            <SimpleGrid columns={{ base: 1, lg: 2 }} spacing={4}>
+              <CustomInput
+                type="text"
+                name="question"
+                label="Question"
+                required
+                value={questionText}
+                onChange={(e: any) => setQuestionText(e.target.value)}
+                placeholder="Enter your question..."
+              />
+              <CustomInput
+                type="text"
+                name="subtitle"
+                label="Subtitle (optional)"
+                value={subtitle}
+                onChange={(e: any) => setSubtitle(e.target.value)}
+                placeholder="Subtitle or hint"
+              />
+            </SimpleGrid>
+
+            {/* Answers, based on type */}
+            <Box>
+              <Text color={headingColor} fontSize="sm" fontWeight="600" mb={3}>
+                Answers
+              </Text>
+
               {questionType === "text_input" && (
-                <Box>
-                  <Textarea placeholder="Users will type their answer here..." isDisabled rows={3} bg={useColorModeValue("gray.50", "gray.800")} rounded="md" mb={4} />
-                  <Box p={4} bg={useColorModeValue("gray.50", "gray.800")} rounded="lg" borderWidth="1px" borderColor={borderColor}>
-                    <FormLabel color={secondaryTextColor} fontWeight="semibold" fontSize="sm">Correct Answer(s) for Auto-grading</FormLabel>
-                    <Text fontSize="xs" color={secondaryTextColor} mb={4}>If provided, the system will auto-grade if the student's text matches any of these. If left empty, it requires manual grading.</Text>
-                    <VStack align="stretch" spacing={3}>
+                <VStack align="stretch" spacing={3}>
+                  <CustomInput
+                    type="textarea"
+                    name="textPreview"
+                    placeholder="Learners will type their answer here..."
+                    disabled
+                    rows={2}
+                    value=""
+                    onChange={() => {}}
+                  />
+                  <Box p={{ base: 3, md: 4 }} bg={softBg} borderRadius="xl">
+                    <Text color={headingColor} fontWeight="500" fontSize="sm">
+                      Accepted answers for auto-grading
+                    </Text>
+                    <Text fontSize="xs" color={secondaryTextColor} mb={3}>
+                      Leave empty to grade this question manually.
+                    </Text>
+                    <VStack align="stretch" spacing={2}>
                       {options.map((opt, idx) => (
-                         <HStack key={`txt-ans-${idx}`}>
-                           <Input 
-                             placeholder="Enter an accepted correct answer"
-                             value={opt.answer}
-                             onChange={(e) => {
-                               const newOptions = [...options];
-                               newOptions[idx].answer = e.target.value;
-                               newOptions[idx].correct = true;
-                               setOptions(newOptions);
-                             }}
-                             size="sm"
-                             rounded="md"
-                             bg={useColorModeValue("white", "gray.900")}
-                           />
-                           <IconButton aria-label="Remove" icon={<FaTrash />} size="sm" variant="ghost" colorScheme="red" onClick={() => {
-                             const newOptions = [...options];
-                             newOptions.splice(idx, 1);
-                             setOptions(newOptions);
-                           }} />
-                         </HStack>
+                        <HStack key={`txt-ans-${idx}`}>
+                          <Box flex={1} minW={0}>
+                            <CustomInput
+                              type="text"
+                              name={`acceptedAnswer-${idx}`}
+                              placeholder="Enter an accepted answer"
+                              value={opt.answer}
+                              onChange={(e: any) =>
+                                setOptions(
+                                  options.map((o, i) =>
+                                    i === idx ? { ...o, answer: e.target.value, correct: true } : o
+                                  )
+                                )
+                              }
+                            />
+                          </Box>
+                          <IconButton
+                            aria-label="Remove answer"
+                            icon={<FaTrash size={12} />}
+                            size="sm"
+                            variant="ghost"
+                            colorScheme="red"
+                            onClick={() => setOptions(options.filter((_, i) => i !== idx))}
+                          />
+                        </HStack>
                       ))}
-                      <Button size="sm" colorScheme="blue" variant="ghost" onClick={() => setOptions([...options, { answer: "", correct: true, sequenceOrder: options.length + 1, description: "", matrixMatchId: "" }])} alignSelf="flex-start">
-                         + Add correct answer
+                      <Button
+                        size="sm"
+                        leftIcon={<FaPlus size={11} />}
+                        variant="outline"
+                        borderStyle="dashed"
+                        colorScheme="brand"
+                        borderRadius="xl"
+                        fontWeight="500"
+                        onClick={() =>
+                          setOptions([
+                            ...options,
+                            {
+                              answer: "",
+                              correct: true,
+                              sequenceOrder: options.length + 1,
+                              description: "",
+                              matrixMatchId: "",
+                            },
+                          ])
+                        }
+                      >
+                        Add accepted answer
                       </Button>
                     </VStack>
                   </Box>
-                </Box>
+                </VStack>
               )}
-              
+
               {questionType === "rating" && (
-                <Flex align="center" gap={4} p={6} bg={useColorModeValue("gray.50", "gray.800")} rounded="xl" borderWidth="1px" borderColor={borderColor}>
-                  <FormControl w="auto">
-                    <FormLabel>Levels</FormLabel>
-                    <Select value={ratingConfig.levels} onChange={(e) => setRatingConfig({...ratingConfig, levels: Number(e.target.value)})}>
-                      {[2,3,4,5,6,7,8,9,10].map(n => <option key={n} value={n}>{n}</option>)}
-                    </Select>
-                  </FormControl>
-                  <FormControl w="auto">
-                    <FormLabel>Symbol</FormLabel>
-                    <Select value={ratingConfig.symbol} onChange={(e) => setRatingConfig({...ratingConfig, symbol: e.target.value})}>
-                      <option value="Star">Star (⭐)</option>
-                      <option value="Number">Number (1, 2, 3)</option>
-                    </Select>
-                  </FormControl>
-                </Flex>
+                <SimpleGrid columns={{ base: 1, sm: 2 }} spacing={4} p={{ base: 3, md: 4 }} bg={softBg} borderRadius="xl">
+                  <CustomInput
+                    type="select"
+                    name="ratingLevels"
+                    label="Levels"
+                    options={[2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => ({
+                      label: String(n),
+                      value: String(n),
+                    }))}
+                    value={{ label: String(ratingConfig.levels), value: String(ratingConfig.levels) }}
+                    onChange={(selected: any) =>
+                      setRatingConfig({ ...ratingConfig, levels: Number(selected?.value || 5) })
+                    }
+                  />
+                  <CustomInput
+                    type="select"
+                    name="ratingSymbol"
+                    label="Symbol"
+                    options={[
+                      { label: "Star", value: "Star" },
+                      { label: "Number (1, 2, 3)", value: "Number" },
+                    ]}
+                    value={[
+                      { label: "Star", value: "Star" },
+                      { label: "Number (1, 2, 3)", value: "Number" },
+                    ].find((o) => o.value === ratingConfig.symbol)}
+                    onChange={(selected: any) =>
+                      setRatingConfig({ ...ratingConfig, symbol: selected?.value || "Star" })
+                    }
+                  />
+                </SimpleGrid>
               )}
 
               {questionType === "date" && (
-                <Box>
-                  <Input type="date" isDisabled bg={useColorModeValue("gray.50", "gray.800")} rounded="md" maxW="300px" mb={4} />
-                  <Box p={4} bg={useColorModeValue("gray.50", "gray.800")} rounded="lg" borderWidth="1px" borderColor={borderColor}>
-                    <FormLabel color={secondaryTextColor} fontWeight="semibold" fontSize="sm">Correct Date for Auto-grading (Optional)</FormLabel>
-                    <Text fontSize="xs" color={secondaryTextColor} mb={4}>If provided, the system will auto-grade if the student selects this exact date. Leave empty for manual grading.</Text>
-                    <Input 
-                       type="date"
-                       maxW="300px"
-                       value={options.length > 0 ? options[0].answer : ""}
-                       onChange={(e) => {
-                         const newOptions = [...options];
-                         if (newOptions.length === 0) {
-                           newOptions.push({ answer: e.target.value, correct: true, sequenceOrder: 1, description: "", matrixMatchId: "" });
-                         } else {
-                           newOptions[0].answer = e.target.value;
-                           newOptions[0].correct = true;
-                         }
-                         setOptions(newOptions);
-                       }}
-                       size="md"
-                       rounded="md"
-                       bg={useColorModeValue("white", "gray.900")}
-                    />
+                <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4} p={{ base: 3, md: 4 }} bg={softBg} borderRadius="xl">
+                  <Box>
+                    <Text color={headingColor} fontWeight="500" fontSize="sm" mb={2}>
+                      Learner preview
+                    </Text>
+                    <CustomInput type="date" name="datePreview" disabled value="" onChange={() => {}} />
                   </Box>
-                </Box>
+                  <Box>
+                    <Text color={headingColor} fontWeight="500" fontSize="sm" mb={2}>
+                      Correct date (optional)
+                    </Text>
+                    <CustomInput
+                      type="date"
+                      name="correctDate"
+                      value={options.length > 0 ? options[0].answer : ""}
+                      onChange={(e: any) => {
+                        const answer = e.target.value;
+                        setOptions(
+                          options.length === 0
+                            ? [{ answer, correct: true, sequenceOrder: 1, description: "", matrixMatchId: "" }]
+                            : options.map((o, i) => (i === 0 ? { ...o, answer, correct: true } : o))
+                        );
+                      }}
+                    />
+                    <Text fontSize="xs" color={secondaryTextColor} mt={1}>
+                      Leave empty for manual grading.
+                    </Text>
+                  </Box>
+                </SimpleGrid>
               )}
-              
+
               {questionType === "fill_in_blanks" && (
-                <Box bg="blue.50" p={4} rounded="md" borderLeftWidth="4px" borderLeftColor="blue.400">
-                  <Text fontSize="sm" color="blue.700">
-                    <strong>Instructions:</strong> Type your sentence in the Question box above and use brackets to specify the blanks. 
-                    For example: <em>The capital of France is [Paris]</em>.
+                <Box bg={infoBoxBg} p={4} borderRadius="xl">
+                  <Text fontSize="sm" color={infoBoxText}>
+                    Type your sentence in the Question box and wrap each blank word in brackets, for
+                    example <em>The capital of France is [Paris]</em>.
                   </Text>
                 </Box>
               )}
 
               {(questionType === "image" || questionType === "video") && (
-                <Box bg="blue.50" p={4} rounded="md" borderLeftWidth="4px" borderLeftColor="blue.400">
-                  <Text fontSize="sm" color="blue.700">
-                    <strong>Instructions:</strong> Write the prompt above. Students will see an upload button to submit their {questionType} response.
+                <Box bg={infoBoxBg} p={4} borderRadius="xl">
+                  <Text fontSize="sm" color={infoBoxText}>
+                    Write your prompt above. Learners will get an upload control to submit their{" "}
+                    {questionType} response.
                   </Text>
                 </Box>
               )}
 
-              {((questionType as string) === "choice" || (questionType as string) === "text" || (questionType as string) === "sequence" || (questionType as string) === "matching" || (questionType as string) === "matrix") && (
-                <Box>
+              {["choice", "text", "sequence", "matching", "matrix"].includes(questionType) && (
+                <VStack spacing={2.5} align="stretch">
                   {questionType === "matrix" && (
-                    <Box mb={6}>
-                      <FormLabel color={secondaryTextColor} fontWeight="semibold">Columns (Options)</FormLabel>
-                      <VStack align="stretch" spacing={2}>
+                    <Box p={{ base: 3, md: 4 }} bg={softBg} borderRadius="xl" mb={2}>
+                      <Text color={headingColor} fontSize="sm" fontWeight="500" mb={3}>
+                        Columns
+                      </Text>
+                      <SimpleGrid columns={{ base: 1, md: 2 }} spacing={2}>
                         {matrixColumns.map((col, idx) => (
                           <HStack key={`col-${idx}`}>
-                            <Input value={col.text} onChange={(e) => {
-                              const newCols = [...matrixColumns];
-                              newCols[idx].text = e.target.value;
-                              setMatrixColumns(newCols);
-                            }} placeholder={`Column ${idx + 1} (e.g. Strongly Agree)`} size="sm" rounded="md" />
-                            <IconButton aria-label="Remove" icon={<FaTrash />} size="sm" variant="ghost" colorScheme="red" onClick={() => {
-                              const newCols = [...matrixColumns];
-                              newCols.splice(idx, 1);
-                              setMatrixColumns(newCols);
-                            }} />
+                            <Box flex={1} minW={0}>
+                              <CustomInput
+                                type="text"
+                                name={`matrixCol-${idx}`}
+                                value={col.text}
+                                placeholder={`Column ${idx + 1} (e.g. Strongly agree)`}
+                                onChange={(e: any) =>
+                                  setMatrixColumns(
+                                    matrixColumns.map((c, i) =>
+                                      i === idx ? { ...c, text: e.target.value } : c
+                                    )
+                                  )
+                                }
+                              />
+                            </Box>
+                            <IconButton
+                              aria-label="Remove column"
+                              icon={<FaTrash size={12} />}
+                              size="sm"
+                              variant="ghost"
+                              colorScheme="red"
+                              onClick={() => setMatrixColumns(matrixColumns.filter((_, i) => i !== idx))}
+                            />
                           </HStack>
                         ))}
-                        <Button size="sm" leftIcon={<FaPlus />} variant="ghost" onClick={() => setMatrixColumns([...matrixColumns, { text: `Column ${matrixColumns.length + 1}` }])}>Add Column</Button>
-                      </VStack>
-                      <FormLabel color={secondaryTextColor} fontWeight="semibold" mt={4}>Rows (Statements)</FormLabel>
+                      </SimpleGrid>
+                      <Button
+                        size="sm"
+                        mt={2}
+                        leftIcon={<FaPlus size={11} />}
+                        variant="ghost"
+                        colorScheme="brand"
+                        fontWeight="500"
+                        onClick={() =>
+                          setMatrixColumns([...matrixColumns, { text: `Column ${matrixColumns.length + 1}` }])
+                        }
+                      >
+                        Add column
+                      </Button>
                     </Box>
                   )}
-                  <VStack spacing={3} align="stretch">
-                {options.map((opt, idx) => (
-                  <HStack w="100%" key={idx} bg={cardBg} p={3} rounded="lg" shadow="sm" borderWidth="1px" borderColor={opt.correct && questionType === "text" ? "green.400" : borderColor}>
-                    
-                    {/* Sequence Badges */}
-                    {questionType === "sequence" ? (
-                      <Badge colorScheme="blue" px={3} py={2} rounded="md" fontSize="md">Step {opt.sequenceOrder}</Badge>
-                    ) : (
-                      <Badge colorScheme="gray" px={2} py={1} rounded="md">{String.fromCharCode(65 + idx)}</Badge>
-                    )}
 
-                    {/* Primary Input */}
-                    <Input 
-                      placeholder={questionType === "matching" ? `Prompt A${idx + 1} (Left Side)` : questionType === "matrix" ? `Row ${idx + 1}` : `Option ${idx + 1}`} 
-                      value={opt.answer} 
-                      onChange={(e) => handleOptionChange(idx, "answer", e.target.value)} 
-                      variant="unstyled"
-                      px={2}
-                      fontWeight="medium"
-                    />
+                  {(questionType === "choice" || questionType === "text") && (
+                    <Text fontSize="xs" color={secondaryTextColor}>
+                      Switch on the correct answer.
+                    </Text>
+                  )}
+                  {questionType === "matrix" && (
+                    <Text color={headingColor} fontSize="sm" fontWeight="500">
+                      Rows
+                    </Text>
+                  )}
 
-                    {/* Secondary Input for Matching */}
-                    {questionType === "matching" && (
-                      <>
-                        <Icon as={FaLink} color="blue.400" mx={2} />
-                        <Input 
-                          placeholder={`Match B${idx + 1} (Right Side)`} 
-                          value={opt.matrixMatchId} 
-                          onChange={(e) => handleOptionChange(idx, "matrixMatchId", e.target.value)} 
-                          variant="unstyled"
-                          px={2}
-                          fontWeight="medium"
-                          borderLeftWidth="1px"
-                          borderColor={borderColor}
-                          pl={4}
-                        />
-                      </>
-                    )}
-
-                    {/* Standard Text/Choice Options */}
-                    {((questionType as string) === "choice" || (questionType as string) === "text" || (questionType as string) === "image" || (questionType as string) === "video") && (
-                      <FormControl display="flex" alignItems="center" w="auto" mr={2}>
-                        <FormLabel mb="0" whiteSpace="nowrap" color={opt.correct ? "green.500" : secondaryTextColor} fontSize="sm" fontWeight={opt.correct ? "bold" : "normal"}>
-                          {opt.correct ? "Correct Answer" : "Mark Correct"}
-                        </FormLabel>
-                        <Switch colorScheme="green" isChecked={opt.correct} onChange={(e) => handleOptionChange(idx, "correct", e.target.checked)} />
-                      </FormControl>
-                    )}
-
-                    {/* Sequence Controls */}
-                    {questionType === "sequence" && (
-                      <HStack spacing={1} mr={2}>
-                        <IconButton aria-label="Move Up" icon={<FaArrowUp />} size="sm" variant="ghost" onClick={() => handleMoveOption(idx, "up")} isDisabled={idx === 0} />
-                        <IconButton aria-label="Move Down" icon={<FaArrowDown />} size="sm" variant="ghost" onClick={() => handleMoveOption(idx, "down")} isDisabled={idx === options.length - 1} />
+                  {options.map((opt, idx) => (
+                    <Flex
+                      key={idx}
+                      direction={{ base: "column", md: "row" }}
+                      align={{ base: "stretch", md: "center" }}
+                      gap={{ base: 2, md: 3 }}
+                      p={{ base: 3, md: 2.5 }}
+                      bg={softBg}
+                      borderRadius="xl"
+                      borderWidth="1px"
+                      borderColor={opt.correct && questionType === "choice" ? "green.400" : "transparent"}
+                      _focusWithin={{ borderColor: "brand.500" }}
+                      transition="border-color 0.2s"
+                    >
+                      <HStack flex={1} minW={0} spacing={3}>
+                        <Flex
+                          w="28px"
+                          h="28px"
+                          flexShrink={0}
+                          align="center"
+                          justify="center"
+                          borderRadius={questionType === "sequence" ? "full" : "lg"}
+                          bg={opt.correct && questionType === "choice" ? "green.500" : cardBg}
+                          color={opt.correct && questionType === "choice" ? "white" : secondaryTextColor}
+                          fontSize="xs"
+                          fontWeight="600"
+                        >
+                          {questionType === "sequence" ? opt.sequenceOrder : String.fromCharCode(65 + idx)}
+                        </Flex>
+                        <Box flex={1} minW={0}>
+                          <CustomInput
+                            type="text"
+                            name={`option-${idx}`}
+                            placeholder={
+                              questionType === "matching"
+                                ? `Prompt ${idx + 1}`
+                                : questionType === "matrix"
+                                  ? `Row ${idx + 1}`
+                                  : `Option ${idx + 1}`
+                            }
+                            value={opt.answer}
+                            onChange={(e: any) => handleOptionChange(idx, "answer", e.target.value)}
+                          />
+                        </Box>
                       </HStack>
-                    )}
 
-                    <IconButton aria-label="Remove" icon={<FaTrash />} colorScheme="gray" color="gray.400" variant="ghost" size="sm" _hover={{ color: "red.500", bg: "gray.100" }} onClick={() => handleRemoveOption(idx)} />
-                  </HStack>
-                ))}
-                <Flex w="full">
-                  <Button 
+                      {questionType === "matching" && (
+                        <HStack flex={1} minW={0} spacing={3}>
+                          <Flex w="28px" justify="center" flexShrink={0}>
+                            <Icon as={FaLink} color="brand.500" boxSize={3} />
+                          </Flex>
+                          <Box flex={1} minW={0}>
+                            <CustomInput
+                              type="text"
+                              name={`match-${idx}`}
+                              placeholder={`Match ${idx + 1}`}
+                              value={opt.matrixMatchId}
+                              onChange={(e: any) => handleOptionChange(idx, "matrixMatchId", e.target.value)}
+                            />
+                          </Box>
+                        </HStack>
+                      )}
+
+                      <HStack justify={{ base: "space-between", md: "flex-end" }} flexShrink={0}>
+                        {(questionType === "choice" || questionType === "text") && (
+                          <HStack spacing={2}>
+                            <CustomInput
+                              type="switch"
+                              name={`correct-${idx}`}
+                              size="sm"
+                              colorScheme="green"
+                              value={opt.correct}
+                              onChange={(e: any) => handleOptionChange(idx, "correct", e.target.checked)}
+                            />
+                            <Text
+                              fontSize="xs"
+                              fontWeight="500"
+                              minW="52px"
+                              color={opt.correct ? "green.500" : secondaryTextColor}
+                            >
+                              {opt.correct ? "Correct" : "Incorrect"}
+                            </Text>
+                          </HStack>
+                        )}
+                        {questionType === "sequence" && (
+                          <HStack spacing={1}>
+                            <IconButton
+                              aria-label="Move up"
+                              icon={<FaArrowUp size={11} />}
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => handleMoveOption(idx, "up")}
+                              isDisabled={idx === 0}
+                            />
+                            <IconButton
+                              aria-label="Move down"
+                              icon={<FaArrowDown size={11} />}
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => handleMoveOption(idx, "down")}
+                              isDisabled={idx === options.length - 1}
+                            />
+                          </HStack>
+                        )}
+                        <IconButton
+                          ml="auto"
+                          aria-label="Remove option"
+                          icon={<FaTrash size={12} />}
+                          colorScheme="red"
+                          variant="ghost"
+                          size="sm"
+                          _hover={{ bg: deleteHoverBg }}
+                          onClick={() => handleRemoveOption(idx)}
+                        />
+                      </HStack>
+                    </Flex>
+                  ))}
+
+                  <Button
                     w="full"
-                    size="sm" 
-                    leftIcon={<FaPlus />} 
-                    variant="outline" 
+                    h="40px"
+                    leftIcon={<FaPlus size={11} />}
+                    variant="outline"
                     borderStyle="dashed"
-                    borderWidth="2px"
-                    colorScheme="blue" 
-                    mt={4} 
+                    colorScheme="brand"
+                    borderRadius="xl"
+                    fontSize="sm"
+                    fontWeight="500"
                     onClick={handleAddOption}
                   >
-                    {questionType === "matching" ? "Add Pair" : questionType === "matrix" ? "Add Row" : questionType === "sequence" ? "Add Sequence Step" : "Add Option"}
+                    {questionType === "matching"
+                      ? "Add pair"
+                      : questionType === "matrix"
+                        ? "Add row"
+                        : questionType === "sequence"
+                          ? "Add step"
+                          : "Add option"}
                   </Button>
-                </Flex>
-              </VStack>
-              </Box>
+                </VStack>
               )}
             </Box>
 
-            {/* Toggles (Required, Multiple) */}
-            <Flex justify="flex-end" mb={4} mt={4}>
-              <HStack spacing={6}>
-                {(questionType === "choice" || questionType === "image") && (
-                  <FormControl display="flex" alignItems="center" w="auto">
-                    <FormLabel htmlFor="multiple-switch" mb="0" fontSize="sm" fontWeight="medium" color={secondaryTextColor} mr={3}>Multiple Answers</FormLabel>
-                    <Switch id="multiple-switch" colorScheme="blue" isChecked={isMultipleChoice} onChange={(e) => setIsMultipleChoice(e.target.checked)} />
-                  </FormControl>
-                )}
-                
-                <FormControl display="flex" alignItems="center" w="auto">
-                  <FormLabel htmlFor="required-switch" mb="0" fontSize="sm" fontWeight="medium" color={secondaryTextColor} mr={3}>Required</FormLabel>
-                  <Switch id="required-switch" colorScheme="blue" isChecked={isRequired} onChange={(e) => setIsRequired(e.target.checked)} />
-                </FormControl>
-              </HStack>
-            </Flex>
+            {/* Question settings */}
+            <SimpleGrid columns={{ base: 1, sm: 2 }} spacing={3}>
+              <Flex justify="space-between" align="center" px={4} py={3} borderWidth="1px" borderColor={borderColor} borderRadius="xl">
+                <Text fontSize="sm" fontWeight="500" color={headingColor}>
+                  Required
+                </Text>
+                <Box>
+                  <CustomInput
+                    type="switch"
+                    name="required"
+                    size="sm"
+                    value={isRequired}
+                    onChange={(e: any) => setIsRequired(e.target.checked)}
+                  />
+                </Box>
+              </Flex>
+              {(questionType === "choice" || questionType === "image") && (
+                <Flex justify="space-between" align="center" px={4} py={3} borderWidth="1px" borderColor={borderColor} borderRadius="xl">
+                  <Text fontSize="sm" fontWeight="500" color={headingColor}>
+                    Multiple answers
+                  </Text>
+                  <Box>
+                    <CustomInput
+                      type="switch"
+                      name="multipleAnswers"
+                      size="sm"
+                      value={isMultipleChoice}
+                      onChange={(e: any) => setIsMultipleChoice(e.target.checked)}
+                    />
+                  </Box>
+                </Flex>
+              )}
+            </SimpleGrid>
 
-            {/* Advanced Settings Toggle */}
-            <Box w="full" mt={2}>
-              <Button 
+            {/* Advanced */}
+            <Box borderWidth="1px" borderColor={borderColor} borderRadius="xl" overflow="hidden">
+              <Button
                 w="full"
-                variant="ghost" 
-                colorScheme="blue" 
-                bg={useColorModeValue("blue.50", "whiteAlpha.100")}
-                rightIcon={showAdvanced ? <FaChevronUp /> : <FaChevronDown />} 
-                onClick={() => setShowAdvanced(!showAdvanced)}
-                size="sm"
+                h="44px"
+                variant="ghost"
+                borderRadius="0"
                 justifyContent="space-between"
                 px={4}
-                _hover={{ bg: useColorModeValue("blue.100", "whiteAlpha.200") }}
+                fontSize="sm"
+                fontWeight="500"
+                color={headingColor}
+                rightIcon={showAdvanced ? <FaChevronUp /> : <FaChevronDown />}
+                aria-expanded={showAdvanced}
+                _hover={{ bg: advancedHoverBg }}
+                onClick={() => setShowAdvanced(!showAdvanced)}
               >
-                {showAdvanced ? "Hide Advanced Scoring & Settings" : "Show Advanced Scoring & Settings"}
+                Scoring and explanation
               </Button>
               <Collapse in={showAdvanced} animateOpacity>
-                <Box p={6} mt={4} borderWidth="1px" borderColor={borderColor} rounded="xl" bg={useColorModeValue("blue.50", "blue.900")}>
-                  <VStack spacing={6} align="stretch">
-                    <SimpleGrid columns={{ base: 1, md: 2 }} spacing={6}>
-                      <FormControl>
-                        <FormLabel color={secondaryTextColor} fontWeight="semibold">Negative Points (Penalty)</FormLabel>
-                        <Input type="number" value={negativePoints} onChange={(e) => setNegativePoints(Number(e.target.value))} bg={cardBg} />
-                        <Text fontSize="xs" color="gray.500" mt={1}>Points deducted for a wrong answer.</Text>
-                      </FormControl>
-                      <FormControl display="flex" flexDirection="column" justifyContent="center">
-                        <FormLabel color={secondaryTextColor} fontWeight="semibold">Partial Credit</FormLabel>
-                        <Switch colorScheme="blue" size="lg" isChecked={allowPartialCredit} onChange={(e) => setAllowPartialCredit(e.target.checked)} />
-                        <Text fontSize="xs" color="gray.500" mt={1}>Allow points for selecting some correct answers in MSQ.</Text>
-                      </FormControl>
-                    </SimpleGrid>
-                    
-                    <Divider borderColor={borderColor} />
-                    
-                    <FormControl>
-                      <FormLabel color={secondaryTextColor} fontWeight="semibold">Post-Grading Explanation</FormLabel>
-                      <Textarea 
-                        value={explanation} 
-                        onChange={(e) => setExplanation(e.target.value)} 
-                        placeholder="Explain why the answer is correct. This is shown to students after they submit the quiz." 
-                        rows={3} 
-                        bg={cardBg}
+                <VStack spacing={4} align="stretch" p={{ base: 3, md: 4 }} bg={softBg}>
+                  <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4}>
+                    <Box>
+                      <CustomInput
+                        type="number"
+                        name="negativePoints"
+                        label="Negative points (penalty)"
+                        value={negativePoints}
+                        onChange={(e: any) => setNegativePoints(Number(e.target.value))}
                       />
-                    </FormControl>
-                  </VStack>
-                </Box>
+                      <Text fontSize="xs" color={secondaryTextColor} mt={1}>
+                        Points deducted for a wrong answer.
+                      </Text>
+                    </Box>
+                    <Flex justify="space-between" align="center" gap={3}>
+                      <Box>
+                        <Text color={headingColor} fontSize="sm" fontWeight="500">
+                          Partial credit
+                        </Text>
+                        <Text fontSize="xs" color={secondaryTextColor}>
+                          Award points for partly correct multi-select answers.
+                        </Text>
+                      </Box>
+                      <Box>
+                        <CustomInput
+                          type="switch"
+                          name="partialCredit"
+                          size="sm"
+                          value={allowPartialCredit}
+                          onChange={(e: any) => setAllowPartialCredit(e.target.checked)}
+                        />
+                      </Box>
+                    </Flex>
+                  </SimpleGrid>
+                  <Divider borderColor={borderColor} />
+                  <CustomInput
+                    type="textarea"
+                    name="explanation"
+                    label="Post-grading explanation"
+                    value={explanation}
+                    onChange={(e: any) => setExplanation(e.target.value)}
+                    placeholder="Explain why the answer is correct (shown after submission)."
+                    rows={3}
+                  />
+                </VStack>
               </Collapse>
             </Box>
-
-            <Flex justify="flex-end" align="center" pt={6} mt={6} borderTopWidth="1px" borderColor={borderColor}>
-              <HStack spacing={3}>
-                <Button variant="ghost" onClick={resetQuestionForm} color={secondaryTextColor}>
-                  Cancel
-                </Button>
-                <Button bg="blue.500" color="white" size="md" onClick={handleSaveQuestion} isLoading={isSavingQuestion} shadow="sm" _hover={{ bg: "blue.600" }} px={8}>
-                  {editingQuestionId ? "Update" : "Save"}
-                </Button>
-              </HStack>
-            </Flex>
           </VStack>
+
+          {/* Actions */}
+          <Flex
+            direction={{ base: "column-reverse", sm: "row" }}
+            justify="flex-end"
+            gap={2}
+            px={{ base: 4, md: 6 }}
+            py={4}
+            borderTopWidth="1px"
+            borderColor={borderColor}
+          >
+            <Button
+              variant="ghost"
+              h="40px"
+              borderRadius="xl"
+              fontSize="sm"
+              fontWeight="500"
+              color={secondaryTextColor}
+              onClick={resetQuestionForm}
+            >
+              Cancel
+            </Button>
+            <Button
+              colorScheme="brand"
+              h="40px"
+              px={8}
+              borderRadius="xl"
+              fontSize="sm"
+              fontWeight="500"
+              onClick={handleSaveQuestion}
+              isLoading={isSavingQuestion}
+            >
+              {editingQuestionId ? "Update question" : "Save question"}
+            </Button>
+          </Flex>
         </Box>
       )}
     </Box>

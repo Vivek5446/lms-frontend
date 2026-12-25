@@ -59,6 +59,7 @@ const MainBatchesPage = observer(() => {
           borderColor={borderColor}
           bg={heroBg}
           overflow="hidden"
+          
         >
           <Box
             position="absolute"
@@ -203,7 +204,7 @@ const MainBatchesPage = observer(() => {
   }
 
   return (
-    <Box minH="100vh" bg={pageBg}>
+    <Box minH="100vh" bg={pageBg} px={{base:2,md:12}}>
       <BatchesWorkspace courseBasePath="/course" />
     </Box>
   );

@@ -34,6 +34,8 @@ import {
   FiBookOpen,
   FiBriefcase,
   FiCheckCircle,
+  FiChevronDown,
+  FiChevronUp,
   FiClock,
   FiDollarSign,
   FiGrid,
@@ -77,6 +79,7 @@ const ScopedDashboard = observer(() => {
   const {
     dashboardStore: { fetchScopedSummary, scopedSummary, scopedSummaryError, scopedSummaryLoading },
   } = stores;
+  const [showAllStats, setShowAllStats] = useState(false);
   const [draftFilters, setDraftFilters] =
     useState<ScopedDashboardFilters>(EMPTY_SCOPED_FILTERS);
   const [appliedFilters, setAppliedFilters] =
@@ -84,6 +87,16 @@ const ScopedDashboard = observer(() => {
 
   const heroBg = useColorModeValue("white", "gray.800");
   const heroBorder = useColorModeValue("gray.200", "gray.700");
+  const headingColor = useColorModeValue("gray.800", "gray.100");
+  const subTextColor = useColorModeValue("gray.500", "gray.400");
+  const heroShadow = useColorModeValue(
+    "0 4px 18px rgba(15, 23, 42, 0.05)",
+    "0 4px 18px rgba(0, 0, 0, 0.22)"
+  );
+  const heroGlowOpacity = useColorModeValue(0.45, 0.06);
+  const badgeBg = useColorModeValue("purple.50", "rgba(98, 105, 255, 0.12)");
+  const badgeColor = useColorModeValue("purple.600", "purple.300");
+  const badgeBorder = useColorModeValue("purple.100", "whiteAlpha.100");
   const summary = scopedSummary as ScopedDashboardSummary | SuperadminDashboardSummary | null;
   const role = String(summary?.role || "").toLowerCase();
 
@@ -192,7 +205,7 @@ const ScopedDashboard = observer(() => {
           label: "Active batches",
           value: stats.activeBatches || 0,
           helper: `${stats.totalBatches || 0} total batches`,
-          icon: FiGrid,
+          icon: FiLayers,
           colorScheme: "orange",
           href: "/dashboard/batches",
         },
@@ -285,17 +298,12 @@ const ScopedDashboard = observer(() => {
     stores.auth?.user?.companyDetails?.primaryThemeColor ||
     "#6269FF";
 
-  const dashboardTitle = isAdmin ? scope.companyName || "COMPANY DASHBOARD" : scope.departmentName || "DEPARTMENT DASHBOARD";
-  const titleWords = dashboardTitle.split(" ");
-  const titleFirstWord = titleWords[0] || "";
-  const titleRest = titleWords.slice(1).join(" ");
+  const dashboardTitle = isAdmin
+    ? scope.companyName || "Company dashboard"
+    : scope.departmentName || "Department dashboard";
 
   return (
-    <Box
-      bg="transparent"
-      px={0}
-      py={{ base: 0.5, md: 0 }}
-    >
+    <Box bg="transparent" px={0} py={{ base: 0.5, md: 0 }}>
       <Stack spacing={{ base: 2.5, md: 5 }}>
         <Box
           position="relative"
@@ -304,12 +312,9 @@ const ScopedDashboard = observer(() => {
           borderWidth="1px"
           borderColor={heroBorder}
           borderRadius={{ base: "xl", md: "24px" }}
-          px={{ base: 3, md: 6 }}
+          px={{ base: 3.5, md: 6 }}
           py={{ base: 3, md: 5 }}
-          boxShadow={useColorModeValue(
-            "0 4px 18px rgba(15, 23, 42, 0.05)",
-            "0 4px 18px rgba(0, 0, 0, 0.22)"
-          )}
+          boxShadow={heroShadow}
           _before={{
             content: '""',
             position: "absolute",
@@ -319,32 +324,28 @@ const ScopedDashboard = observer(() => {
             h: { base: "120px", md: "180px" },
             borderRadius: "full",
             bgGradient: `linear(to-br, ${companyThemeColor}20, blue.100)`,
-            opacity: useColorModeValue(0.5, 0.06),
+            opacity: heroGlowOpacity,
             pointerEvents: "none",
           }}
         >
           <Flex
             position="relative"
             zIndex={1}
-            direction={{ base: "column", md: "row" }}
+            direction="row"
             justify="space-between"
-            align={{ base: "stretch", md: "center" }}
+            align="center"
             gap={{ base: 2.5, md: 5 }}
           >
-            <HStack
-              spacing={{ base: 2.5, md: 4 }}
-              align="center"
-              minW={0}
-            >
+            <HStack spacing={{ base: 2.5, md: 4 }} align="center" minW={0} flex={1}>
               <Flex
-                w={{ base: "36px", md: "48px" }}
-                h={{ base: "36px", md: "48px" }}
+                w={{ base: "36px", md: "46px" }}
+                h={{ base: "36px", md: "46px" }}
                 flexShrink={0}
                 align="center"
                 justify="center"
                 bg={companyThemeColor}
                 borderRadius={{ base: "xl", md: "2xl" }}
-                boxShadow={`0 6px 16px ${companyThemeColor}40`}
+                boxShadow={`0 6px 16px ${companyThemeColor}35`}
               >
                 <Icon
                   as={isAdmin ? FiBriefcase : FiLayers}
@@ -355,42 +356,24 @@ const ScopedDashboard = observer(() => {
 
               <Box minW={0}>
                 <Heading
-                  fontSize={{ base: "md", md: "2xl" }}
-                  fontWeight="800"
-                  letterSpacing="-0.03em"
-                  lineHeight="1.15"
+                  fontSize={{ base: "md", md: "xl" }}
+                  fontWeight="600"
+                  color={headingColor}
+                  letterSpacing="-0.015em"
+                  lineHeight="1.2"
                   noOfLines={1}
                 >
-                  <Box
-                    as="span"
-                    color={useColorModeValue("gray.900", "white")}
-                  >
-                    {titleFirstWord}
-                    {titleRest ? " " : ""}
-                  </Box>
-
-                  {titleRest && (
-                    <Box
-                      as="span"
-                      bg={companyThemeColor}
-                      bgClip="text"
-                    >
-                      {titleRest}
-                    </Box>
-                  )}
+                  {dashboardTitle}
                 </Heading>
 
                 <Text
                   mt={0.5}
                   maxW="650px"
-                  fontSize={{ base: "11px", md: "sm" }}
-                  fontWeight="500"
+                  fontSize={{ base: "xs", md: "sm" }}
+                  fontWeight="400"
                   lineHeight="1.4"
                   noOfLines={{ base: 1, md: 2 }}
-                  color={useColorModeValue(
-                    "gray.500",
-                    "gray.400"
-                  )}
+                  color={subTextColor}
                 >
                   {isAdmin
                     ? "Monitor learning activity, people engagement and course performance."
@@ -401,44 +384,24 @@ const ScopedDashboard = observer(() => {
               </Box>
             </HStack>
 
-            <Flex
-              align="center"
-              justify={{
-                base: "space-between",
-                md: "flex-end",
-              }}
-              gap={2}
-              w={{ base: "100%", md: "auto" }}
-              flexShrink={0}
-            >
+            <Flex align="center" justify="flex-end" gap={2} flexShrink={0}>
               <Badge
-                display="inline-flex"
+                display={{ base: "none", sm: "inline-flex" }}
                 alignItems="center"
-                px={{ base: 2.5, md: 3 }}
-                h={{ base: "32px", md: "36px" }}
+                px={3}
+                h="36px"
                 borderRadius="full"
-                bg={useColorModeValue(
-                  "purple.50",
-                  "rgba(98, 105, 255, 0.12)"
-                )}
-                color={useColorModeValue(
-                  "purple.600",
-                  "purple.300"
-                )}
+                bg={badgeBg}
+                color={badgeColor}
                 borderWidth="1px"
-                borderColor={useColorModeValue(
-                  "purple.100",
-                  "whiteAlpha.100"
-                )}
-                fontSize="10px"
-                fontWeight="800"
-                letterSpacing="0.04em"
+                borderColor={badgeBorder}
+                fontSize="xs"
+                fontWeight="500"
+                textTransform="none"
               >
                 <HStack spacing={1.5}>
                   <Icon as={FiTarget} boxSize={3} />
-                  <Text>
-                    {isAdmin ? "Company" : "Department"}
-                  </Text>
+                  <Text>{isAdmin ? "Company" : "Department"}</Text>
                 </HStack>
               </Badge>
 
@@ -489,10 +452,10 @@ const ScopedDashboard = observer(() => {
                 flex={{ base: 1, md: "none" }}
                 justifyContent="center"
                 fontSize="xs"
-                fontWeight="700"
+                fontWeight="500"
                 px={{ base: 2.5, md: 4 }}
                 py={{ base: 1.5, md: 2 }}
-                _selected={{ bg: companyThemeColor, color: "white", boxShadow: "md" }}
+                _selected={{ bg: companyThemeColor, color: "white", boxShadow: "sm" }}
               >
                 <HStack spacing={1.5}>
                   <Icon as={FiActivity} boxSize={3.5} />
@@ -503,10 +466,10 @@ const ScopedDashboard = observer(() => {
                 flex={{ base: 1, md: "none" }}
                 justifyContent="center"
                 fontSize="xs"
-                fontWeight="700"
+                fontWeight="500"
                 px={{ base: 2.5, md: 4 }}
                 py={{ base: 1.5, md: 2 }}
-                _selected={{ bg: companyThemeColor, color: "white", boxShadow: "md" }}
+                _selected={{ bg: companyThemeColor, color: "white", boxShadow: "sm" }}
               >
                 <HStack spacing={1.5}>
                   <Icon as={FiDollarSign} boxSize={3.5} />
@@ -518,18 +481,40 @@ const ScopedDashboard = observer(() => {
             <TabPanels mt={{ base: 2.5, md: 4 }}>
               <TabPanel p={0}>
                 <Stack spacing={{ base: 2.5, md: 5 }}>
-                  <SimpleGrid
-                    columns={{
-                      base: 2,
-                      sm: 2,
-                      xl: 4,
-                    }}
-                    spacing={{ base: 2, md: 4 }}
-                  >
-                    {statCards.map((card, index) => (
-                      <StatCard key={card.label} {...card} animationDelay={index * 0.035} />
-                    ))}
-                  </SimpleGrid>
+                  <Box>
+                    <SimpleGrid
+                      columns={{
+                        base: 2,
+                        sm: 2,
+                        xl: 5,
+                      }}
+                      spacing={{ base: 2, md: 3 }}
+                    >
+                      {statCards.map((card, index) => (
+                        <Box
+                          key={card.label}
+                          display={index >= 4 && !showAllStats ? { base: "none", md: "block" } : "block"}
+                        >
+                          <StatCard {...card} animationDelay={index * 0.035} />
+                        </Box>
+                      ))}
+                    </SimpleGrid>
+
+                    <Flex justify="center" mt={2} display={{ base: "flex", md: "none" }}>
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        color={subTextColor}
+                        fontWeight="500"
+                        rightIcon={showAllStats ? <FiChevronUp size={14} /> : <FiChevronDown size={14} />}
+                        onClick={() => setShowAllStats((prev) => !prev)}
+                      >
+                        {showAllStats
+                          ? "Show fewer metrics"
+                          : `Show all ${statCards.length} metrics`}
+                      </Button>
+                    </Flex>
+                  </Box>
 
                   <DashboardCharts
                     role={role as "admin" | "departmenthead"}
@@ -560,18 +545,40 @@ const ScopedDashboard = observer(() => {
           </Tabs>
         ) : (
           <Stack spacing={{ base: 2.5, md: 5 }}>
-            <SimpleGrid
-              columns={{
-                base: 2,
-                sm: 2,
-                xl: 4,
-              }}
-              spacing={{ base: 2, md: 4 }}
-            >
-              {statCards.map((card, index) => (
-                <StatCard key={card.label} {...card} animationDelay={index * 0.035} />
-              ))}
-            </SimpleGrid>
+            <Box>
+              <SimpleGrid
+                columns={{
+                  base: 2,
+                  sm: 2,
+                  xl: 4,
+                }}
+                spacing={{ base: 2, md: 4 }}
+              >
+                {statCards.map((card, index) => (
+                  <Box
+                    key={card.label}
+                    display={index >= 4 && !showAllStats ? { base: "none", md: "block" } : "block"}
+                  >
+                    <StatCard {...card} animationDelay={index * 0.035} />
+                  </Box>
+                ))}
+              </SimpleGrid>
+
+              <Flex justify="center" mt={2} display={{ base: "flex", md: "none" }}>
+                <Button
+                  size="xs"
+                  variant="ghost"
+                  color={subTextColor}
+                  fontWeight="500"
+                  rightIcon={showAllStats ? <FiChevronUp size={14} /> : <FiChevronDown size={14} />}
+                  onClick={() => setShowAllStats((prev) => !prev)}
+                >
+                  {showAllStats
+                    ? "Show fewer metrics"
+                    : `Show all ${statCards.length} metrics`}
+                </Button>
+              </Flex>
+            </Box>
 
             <DailyRegistrationChart
               role={role as "admin" | "departmenthead"}

@@ -274,7 +274,7 @@ export function createLearnerBrandScale(primaryColor?: string): BrandScale {
 
 export function shouldUseCompanyDashboardBranding(user?: Record<string, any> | null) {
   const role = String(user?.userType || user?.role || "").trim().toLowerCase();
-  return role === "admin" || role === "department head" || role === "department_head";
+  return role === "admin" || role === "department head" || role === "department_head" || role === "departmenthead";
 }
 
 function createAccentBrandScale(primaryColor?: string, targetHex = "#312E81", amount = 0.18) {
@@ -298,6 +298,7 @@ export function buildAppTheme(options: ThemeBuildOptions = {}) {
 
   const mergedColors = {
     ...baseColors,
+    ...(themeConfig.colors || {}),
     ...(shouldApplyBranding
       ? {
           blue: learnerBrandScale,
@@ -317,7 +318,6 @@ export function buildAppTheme(options: ThemeBuildOptions = {}) {
           },
         }
       : {}),
-    ...(themeConfig.colors || {}),
   };
 
   return extendTheme({

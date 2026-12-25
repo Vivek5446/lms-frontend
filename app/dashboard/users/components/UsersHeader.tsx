@@ -78,7 +78,7 @@ const UsersHeader = ({
             <Heading
               as="h1"
               fontSize={{ base: "md", md: "xl" }}
-              fontWeight="700"
+              fontWeight="600"
               color={titleColor}
               letterSpacing="-0.01em"
               lineHeight="1.2"
@@ -149,13 +149,10 @@ const UsersHeader = ({
                     icon={<Icon as={FiPlus} boxSize={4} />}
                     onClick={onOpenCreate}
                     size="sm"
-                    // w="34px"
-                    // h="34px"
+                    w="34px"
+                    h="34px"
                     borderRadius="lg"
-                    bg="#4F46E5"
-                    color="white"
-                    _hover={{ bg: "#4338CA" }}
-                    _active={{ bg: "#3730A3" }}
+                    colorScheme="brand"
                     boxShadow="xs"
                   />
                 </Tooltip>
@@ -163,16 +160,13 @@ const UsersHeader = ({
                   display={{ base: "none", sm: "inline-flex" }}
                   leftIcon={<Icon as={FiUserPlus} boxSize={3.5} />}
                   onClick={onOpenCreate}
-                  // size="md"
-                  // h="38px"
-                  // px={4}
+                  size="sm"
+                  h="38px"
+                  px={4}
                   borderRadius="xl"
-                  bg="#4F46E5"
-                  color="white"
-                  fontWeight="600"
+                  colorScheme="brand"
+                  fontWeight="500"
                   fontSize="sm"
-                  _hover={{ bg: "#4338CA" }}
-                  _active={{ bg: "#3730A3" }}
                   boxShadow="xs"
                 >
                   Add User

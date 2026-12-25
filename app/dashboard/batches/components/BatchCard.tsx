@@ -76,12 +76,10 @@ const MiniMetric = ({
         <Icon as={icon} boxSize={3} color={iconColor} flexShrink={0} />
 
         <Text
-          fontSize="2xs"
+          fontSize="11px"
           color={mutedText}
-          fontWeight="800"
+          fontWeight="500"
           noOfLines={1}
-          textTransform="uppercase"
-          letterSpacing="wide"
         >
           {label}
         </Text>
@@ -89,10 +87,11 @@ const MiniMetric = ({
 
       <Text
         fontSize={{ base: "xs", md: "sm" }}
-        fontWeight="900"
+        fontWeight="600"
         color={textColor}
         noOfLines={1}
         textTransform={label === "Status" ? "capitalize" : "none"}
+        sx={{ fontVariantNumeric: "tabular-nums" }}
       >
         {value}
       </Text>
@@ -103,9 +102,12 @@ const MiniMetric = ({
 const BatchCard = ({ batch, onClick, isLearner }: BatchCardProps) => {
   const cardBg = useColorModeValue("white", "gray.800");
   const borderColor = useColorModeValue("gray.200", "gray.700");
-  const textColor = useColorModeValue("gray.900", "white");
+  const hoverBorderColor = useColorModeValue("brand.300", "brand.400");
+  const iconBg = useColorModeValue("brand.50", "whiteAlpha.100");
+  const iconColor = useColorModeValue("brand.600", "brand.300");
+  const textColor = useColorModeValue("gray.800", "gray.100");
   const mutedText = useColorModeValue("gray.500", "gray.400");
-  const footerBg = useColorModeValue("gray.50", "whiteAlpha.100");
+  const footerBg = useColorModeValue("gray.50", "whiteAlpha.50");
 
   const status = batch.status || "active";
   const startDate = formatDate(batch.startDate);
@@ -116,53 +118,43 @@ const BatchCard = ({ batch, onClick, isLearner }: BatchCardProps) => {
       bg={cardBg}
       borderWidth="1px"
       borderColor={borderColor}
-      rounded={{ base: "2xl", md: "3xl" }}
-      p={{ base: 3, md: 5 }}
-      shadow="sm"
+      rounded={{ base: "xl", md: "2xl" }}
+      p={{ base: 3.5, md: 5 }}
+      boxShadow="xs"
       cursor="pointer"
-      transition="all 0.2s ease"
+      transition="border-color 0.2s, box-shadow 0.2s"
       position="relative"
       overflow="hidden"
       _hover={{
-        transform: { base: "none", md: "translateY(-3px)" },
-        shadow: { base: "sm", md: "lg" },
-        borderColor: "blue.300",
+        boxShadow: "sm",
+        borderColor: hoverBorderColor,
       }}
       onClick={onClick}
     >
-      {/* <Box
-        position="absolute"
-        insetX={0}
-        top={0}
-        h="1"
-        bgGradient="linear(to-r, blue.400, purple.500, pink.400)"
-      /> */}
-
       <Stack spacing={{ base: 3, md: 4 }}>
         <Flex align="flex-start" justify="space-between" gap={3}>
           <HStack spacing={3} minW={0} flex="1">
             <Box
-              w={{ base: 9, md: 12 }}
-              h={{ base: 9, md: 12 }}
-              rounded={{ base: "xl", md: "2xl" }}
-              bgGradient="linear(to-br, blue.300, purple.400)"
-              color="white"
+              w={{ base: 9, md: 11 }}
+              h={{ base: 9, md: 11 }}
+              rounded="xl"
+              bg={iconBg}
+              color={iconColor}
               display="flex"
               alignItems="center"
               justifyContent="center"
               flexShrink={0}
-              shadow="sm"
             >
               <Icon as={FiGrid} boxSize={{ base: 4, md: 5 }} />
             </Box>
 
             <Box minW={0}>
               <Text
-                fontSize={{ base: "sm", md: "lg" }}
-                fontWeight="900"
+                fontSize={{ base: "sm", md: "md" }}
+                fontWeight="600"
                 color={textColor}
                 noOfLines={1}
-                lineHeight="1.25"
+                lineHeight="1.3"
               >
                 {batch.name}
               </Text>

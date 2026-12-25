@@ -20,7 +20,7 @@ import { getMetadataForPath, PageMetadata } from "./metadata";
 
 const RootLayout = observer(({ children }: { children: React.ReactNode }) => {
   const {
-    companyStore: { getCompanyDetails },
+    companyStore: { getCompanyDetails, companyDetails },
     auth: { user, company },
     themeStore: { themeConfig },
   } = stores;
@@ -88,7 +88,13 @@ const RootLayout = observer(({ children }: { children: React.ReactNode }) => {
     : JSON.stringify(themeConfig || {});
 
   const isCreatedByAdmin = Boolean(user?.createdBy);
-  const activeLearnerPrimaryColor = isCreatedByAdmin ? user?.companyDetails?.primaryThemeColor : undefined;
+  const activeDashboardPrimaryColor =
+    companyDetails?.primaryThemeColor ||
+    user?.companyOrg?.primaryThemeColor ||
+    user?.companyDetails?.primaryThemeColor;
+  const activeLearnerPrimaryColor = isCreatedByAdmin
+    ? activeDashboardPrimaryColor
+    : undefined;
 
   const activeTheme = useMemo(
     () =>
@@ -96,7 +102,7 @@ const RootLayout = observer(({ children }: { children: React.ReactNode }) => {
         enableLearnerBranding: isLearnerThemeEnabled,
         enableDashboardBranding: isDashboardThemeEnabled,
         learnerPrimaryColor: activeLearnerPrimaryColor,
-        dashboardPrimaryColor: user?.companyDetails?.primaryThemeColor,
+        dashboardPrimaryColor: activeDashboardPrimaryColor,
         themeConfig: isLearnerThemeEnabled ? {} : JSON.parse(themeConfigSnapshot),
       }),
     [
@@ -104,7 +110,7 @@ const RootLayout = observer(({ children }: { children: React.ReactNode }) => {
       isDashboardThemeEnabled,
       themeConfigSnapshot,
       activeLearnerPrimaryColor,
-      user?.companyDetails?.primaryThemeColor,
+      activeDashboardPrimaryColor,
     ]
   );
 

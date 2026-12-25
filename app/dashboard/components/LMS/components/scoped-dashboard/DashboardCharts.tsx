@@ -68,8 +68,10 @@ function ChartCard({
           <FiBarChart2 size={15} />
         </Box>
         <Box minW={0}>
-          <Heading size={{ base: "xs", md: "sm" }}>{title}</Heading>
-          <Text mt={0.5} fontSize={{ base: "11px", md: "xs" }} color="gray.500" noOfLines={1}>
+          <Heading fontSize={{ base: "sm", md: "md" }} fontWeight="600" letterSpacing="-0.01em">
+            {title}
+          </Heading>
+          <Text mt={0.5} fontSize="xs" fontWeight="400" color="gray.500" noOfLines={1}>
             {subtitle}
           </Text>
         </Box>

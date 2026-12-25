@@ -95,8 +95,8 @@ const TableActions: React.FC<any> = ({ actions, column, row }) => {
               variant="ghost"
               color={iconColor}
               _hover={{
-                bg: "var(--color-primary-light, #EFF6FF)",
-                color: "var(--color-primary-600, #1D4ED8)",
+                bg: "brand.50",
+                color: "brand.600",
                 transform: "scale(1.12) rotate(8deg)",
               }}
               transition="all 0.25s cubic-bezier(0.4, 0, 0.2, 1)"
@@ -117,8 +117,8 @@ const TableActions: React.FC<any> = ({ actions, column, row }) => {
               variant="ghost"
               color={iconColor}
               _hover={{
-                bg: "var(--color-primary-light, #EFF6FF)",
-                color: "var(--color-primary-600, #1D4ED8)",
+                bg: "brand.50",
+                color: "brand.600",
                 transform: "scale(1.12)",
               }}
               transition="all 0.25s cubic-bezier(0.4, 0, 0.2, 1)"
@@ -139,8 +139,8 @@ const TableActions: React.FC<any> = ({ actions, column, row }) => {
               variant="ghost"
               color={iconColor}
               _hover={{
-                bg: "var(--color-primary-light, #EFF6FF)",
-                color: "var(--color-primary-600, #1D4ED8)",
+                bg: "brand.50",
+                color: "brand.600",
                 transform: "scale(1.12)",
               }}
               transition="all 0.25s cubic-bezier(0.4, 0, 0.2, 1)"
@@ -160,7 +160,7 @@ const TableActions: React.FC<any> = ({ actions, column, row }) => {
               size="sm"
               variant="ghost"
               color={iconColor}
-              _hover={{ bg: "var(--color-primary-light, #EFF6FF)", color: "var(--color-primary-600, #1D4ED8)", transform: "scale(1.12)" }}
+              _hover={{ bg: "brand.50", color: "brand.600", transform: "scale(1.12)" }}
               transition="all 0.25s cubic-bezier(0.4, 0, 0.2, 1)"
               onClick={(e) => { e.stopPropagation(); actionBtn?.onboardingKey?.function?.(row); }}
             />
@@ -175,7 +175,7 @@ const TableActions: React.FC<any> = ({ actions, column, row }) => {
               size="sm"
               variant="ghost"
               color={iconColor}
-              _hover={{ bg: "var(--color-primary-light, #EFF6FF)", color: "var(--color-primary-700, #1D4ED8)", transform: "scale(1.12)" }}
+              _hover={{ bg: "brand.50", color: "brand.700", transform: "scale(1.12)" }}
               transition="all 0.25s cubic-bezier(0.4, 0, 0.2, 1)"
               onClick={(e) => { e.stopPropagation(); actionBtn?.financeFormKey?.function?.(row); }}
             />
@@ -190,7 +190,7 @@ const TableActions: React.FC<any> = ({ actions, column, row }) => {
               size="sm"
               variant="ghost"
               color={iconColor}
-              _hover={{ bg: "var(--color-primary-light, #EFF6FF)", color: "var(--color-primary-700, #1D4ED8)", transform: "scale(1.12)" }}
+              _hover={{ bg: "brand.50", color: "brand.700", transform: "scale(1.12)" }}
               transition="all 0.25s cubic-bezier(0.4, 0, 0.2, 1)"
               onClick={(e) => { e.stopPropagation(); actionBtn?.configureSchemaKey?.function?.(row); }}
             />
@@ -256,10 +256,10 @@ const baseCellProps = {
       return (
         <Td
           {...baseCellProps}
-          color="var(--color-primary-600, #1D4ED8)"
+          color="brand.600"
           fontWeight="medium"
           cursor="pointer"
-          _hover={{ color: "var(--color-primary-700, #1E40AF)", textDecoration: "underline" }}
+          _hover={{ color: "brand.700", textDecoration: "underline" }}
           onClick={() => column?.function?.(row)}
         >
           {row[column.key] || "--"}
@@ -287,7 +287,7 @@ const baseCellProps = {
               size="sm"
               variant="ghost"
               color="gray.500"
-              _hover={{ color: "var(--color-primary-600, #1D4ED8)", transform: "rotate(12deg)" }}
+              _hover={{ color: "brand.600", transform: "rotate(12deg)" }}
               transition="all 0.25s cubic-bezier(0.4, 0, 0.2, 1)"
             />
           </Tooltip>
@@ -331,7 +331,7 @@ const CustomTable: React.FC<CustomTableProps> = ({
   const headerBg = useColorModeValue("white", "brand.800");
   const accent = useColorModeValue("brand.600", "brand.400");
   const borderColor = useColorModeValue("white", "brand.700");
-  const rowHover = useColorModeValue("var(--color-primary-light, #EFF6FF)", "gray.800");
+  const rowHover = useColorModeValue("brand.50", "whiteAlpha.50");
   const searchBg = useColorModeValue("white", "gray.800");
   const resetColor = useColorModeValue("gray.700", "gray.200");
   const resetHoverBg = useColorModeValue("gray.100", "gray.700");
@@ -397,7 +397,7 @@ const CustomTable: React.FC<CustomTableProps> = ({
               borderColor={"brand.200"}
               _focus={{
                 borderColor: accent,
-                boxShadow: "0 0 0 3px var(--color-primary-ring, rgba(37, 99, 235, 0.2))",
+                boxShadow: "0 0 0 3px var(--chakra-colors-brand-100)",
               }}
               transition="all 0.2s ease"
             />
@@ -414,14 +414,14 @@ const CustomTable: React.FC<CustomTableProps> = ({
               {actions?.datePicker?.onApply && (
                 <Button
                   size="sm"
-                  bg="var(--color-primary-600, #1D4ED8)"
+                  bg="brand.500"
                   color="#FFFFFF"
                   _hover={{
-                    bg: "var(--color-primary-700, #1E40AF)",
+                    bg: "brand.700",
                     transform: "translateY(-1px)",
                     shadow: "sm",
                   }}
-                  _active={{ bg: "var(--color-primary-800, #1E3A8A)" }}
+                  _active={{ bg: "brand.800" }}
                   borderRadius="full"
                   px={4}
                   h="36px"
@@ -443,7 +443,7 @@ const CustomTable: React.FC<CustomTableProps> = ({
                   color={resetColor}
                   _hover={{
                     bg: resetHoverBg,
-                    borderColor: "var(--color-primary-500, #2563EB)",
+                    borderColor: "brand.500",
                   }}
                   borderRadius="full"
                   px={4}
@@ -513,10 +513,10 @@ const CustomTable: React.FC<CustomTableProps> = ({
                 <Menu>
                   <MenuButton
                     as={Button}
-                    bg="var(--color-primary-600, #1D4ED8)"
+                    bg="brand.500"
                     color="#FFFFFF"
-                    _hover={{ bg: "var(--color-primary-700, #1E40AF)", transform: "translateY(-1px)", shadow: "lg" }}
-                    _active={{ bg: "var(--color-primary-800, #1E3A8A)" }}
+                    _hover={{ bg: "brand.700", transform: "translateY(-1px)", shadow: "lg" }}
+                    _active={{ bg: "brand.800" }}
                     borderRadius="full"
                     leftIcon={<IoMdAdd />}
                     size="md"
@@ -545,10 +545,10 @@ const CustomTable: React.FC<CustomTableProps> = ({
                 <>
                   {actions?.actionBtn?.addKey?.showAddButton && (
                     <Button
-                      bg="var(--color-primary-600, #1D4ED8)"
+                      bg="brand.500"
                       color="#FFFFFF"
-                      _hover={{ bg: "var(--color-primary-700, #1E40AF)", transform: "translateY(-1px)", shadow: "lg" }}
-                      _active={{ bg: "var(--color-primary-800, #1E3A8A)" }}
+                      _hover={{ bg: "brand.700", transform: "translateY(-1px)", shadow: "lg" }}
+                      _active={{ bg: "brand.800" }}
                       borderRadius="full"
                       leftIcon={<IoMdAdd />}
                       size="md"
@@ -602,15 +602,15 @@ const CustomTable: React.FC<CustomTableProps> = ({
         background: 'transparent',
       },
       '&::-webkit-scrollbar-thumb': {
-        background: 'var(--color-primary-600, #60A5FA)',
+        background: 'var(--chakra-colors-brand-400)',
         borderRadius: '9999px',
       },
       '&::-webkit-scrollbar-thumb:hover': {
-        background: 'var(--color-primary-600, #1D4ED8)',
+        background: 'var(--chakra-colors-brand-600)',
       },
       scrollbarWidth: 'thin',
       scrollbarColor:
-        'var(--color-primary-600, #60A5FA) transparent',
+        'var(--chakra-colors-brand-400) transparent',
     }}
     {...tableProps.tableBox}
   >
@@ -632,11 +632,11 @@ const CustomTable: React.FC<CustomTableProps> = ({
               <Th
                 fontSize="xs"
                 textTransform="uppercase"
-                letterSpacing="wider"
+                letterSpacing="0.04em"
                 color="#FFFFFF"
                 bg={tableHeaderBg}
-                fontWeight="700"
-                py={4}
+                fontWeight="600"
+                py={3.5}
                 px={5}
                 borderBottom="none"
               >
@@ -664,11 +664,11 @@ const CustomTable: React.FC<CustomTableProps> = ({
                 textAlign="left"
                 fontSize="xs"
                 textTransform="uppercase"
-                letterSpacing="wider"
+                letterSpacing="0.04em"
                 color="#FFFFFF"
                 whiteSpace="nowrap"
-                fontWeight="700"
-                py={4}
+                fontWeight="600"
+                py={3.5}
                 px={5}
                 position={
                   col?.props?.isSticky

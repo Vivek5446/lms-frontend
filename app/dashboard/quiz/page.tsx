@@ -1,37 +1,115 @@
 "use client";
 
 import {
-  Box, Button, Center, Flex, Heading, Icon, Stack, Text, useColorModeValue,
-  Badge, Spinner, IconButton, useToast, HStack, useDisclosure, AlertDialog,
-  AlertDialogOverlay, AlertDialogContent, AlertDialogHeader, AlertDialogBody,
-  AlertDialogFooter, Switch, Tooltip, VStack, Divider
+  AlertDialog,
+  AlertDialogBody,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogOverlay,
+  Badge,
+  Box,
+  Button,
+  Center,
+  Divider,
+  Flex,
+  Heading,
+  HStack,
+  Icon,
+  IconButton,
+  Input,
+  InputGroup,
+  InputLeftElement,
+  Skeleton,
+  SkeletonCircle,
+  Stack,
+  Switch,
+  Text,
+  Tooltip,
+  useColorModeValue,
+  useDisclosure,
+  useToast,
 } from "@chakra-ui/react";
-import { useEffect, useState, useRef } from "react";
-import { FaClipboardList, FaPlus, FaTrash, FaEdit, FaMagic, FaRegClock, FaGlobe } from "react-icons/fa";
-import { FiArrowLeft } from "react-icons/fi";
 import axios from "axios";
 import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  FiArrowLeft,
+  FiClipboard,
+  FiClock,
+  FiEdit2,
+  FiGlobe,
+  FiPlus,
+  FiSearch,
+  FiTrash2,
+} from "react-icons/fi";
+
+type StatusFilter = "all" | "active" | "inactive";
+
+function formatDate(value?: string) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function formatVisibility(value?: string) {
+  if (!value) return "Private";
+  const text = String(value).replace(/[_-]/g, " ").toLowerCase();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
 
 export default function QuizDashboardPage() {
   const router = useRouter();
   const toast = useToast();
-  
+
   const [quizzes, setQuizzes] = useState<any[]>([]);
   const [isFetching, setIsFetching] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
-  // Community Chat Premium Tokens
-  const pageBg = useColorModeValue("gray.50", "gray.900");
+  // Consistent calm tokens (matching Dashboard & Users pages)
   const cardBg = useColorModeValue("white", "gray.800");
   const borderColor = useColorModeValue("gray.200", "gray.700");
-  const headingColor = useColorModeValue("gray.900", "white");
+  const softBorder = useColorModeValue("gray.100", "whiteAlpha.100");
+  const headingColor = useColorModeValue("gray.800", "gray.100");
   const subColor = useColorModeValue("gray.500", "gray.400");
-  const iconBg = useColorModeValue("gray.100", "gray.700");
+  const backBg = useColorModeValue("gray.50", "whiteAlpha.100");
+  const backHoverBg = useColorModeValue("gray.100", "whiteAlpha.200");
+  const backColor = useColorModeValue("gray.600", "gray.300");
+  const activeIconBg = useColorModeValue("brand.50", "whiteAlpha.100");
+  const activeIconColor = useColorModeValue("brand.600", "brand.300");
+  const inactiveIconBg = useColorModeValue("gray.100", "whiteAlpha.100");
+  const inactiveIconColor = useColorModeValue("gray.400", "gray.500");
+  const hoverBorder = useColorModeValue("brand.200", "brand.400");
+  const livePillBg = useColorModeValue("green.50", "rgba(72, 187, 120, 0.12)");
+  const livePillBorder = useColorModeValue("green.100", "rgba(72, 187, 120, 0.25)");
+  const livePillColor = useColorModeValue("green.700", "green.300");
+  const offPillBg = useColorModeValue("gray.50", "whiteAlpha.50");
+  const editHoverBg = useColorModeValue("brand.50", "whiteAlpha.100");
+  const deleteHoverBg = useColorModeValue("red.50", "rgba(239, 68, 68, 0.12)");
+  const inputBg = useColorModeValue("white", "gray.800");
+  const pillActiveBg = useColorModeValue("brand.50", "whiteAlpha.150");
+  const pillActiveBorder = useColorModeValue("brand.300", "brand.400");
+  const pillActiveColor = useColorModeValue("brand.600", "brand.200");
 
-  const { isOpen: isDeleteOpen, onOpen: onDeleteOpen, onClose: onDeleteClose } = useDisclosure();
+  const {
+    isOpen: isDeleteOpen,
+    onOpen: onDeleteOpen,
+    onClose: onDeleteClose,
+  } = useDisclosure();
   const deleteCancelRef = useRef<HTMLButtonElement>(null);
   const [quizToDelete, setQuizToDelete] = useState<string | null>(null);
 
-  const { isOpen: isStatusOpen, onOpen: onStatusOpen, onClose: onStatusClose } = useDisclosure();
+  const {
+    isOpen: isStatusOpen,
+    onOpen: onStatusOpen,
+    onClose: onStatusClose,
+  } = useDisclosure();
   const statusCancelRef = useRef<HTMLButtonElement>(null);
   const [quizToToggle, setQuizToToggle] = useState<any>(null);
   const [targetStatus, setTargetStatus] = useState<boolean>(false);
@@ -40,8 +118,8 @@ export default function QuizDashboardPage() {
     setIsFetching(true);
     try {
       const response = await axios.get("/quiz");
-      setQuizzes(response.data.data.data || []);
-    } catch (error: any) {
+      setQuizzes(response.data?.data?.data || []);
+    } catch {
       toast({ title: "Failed to load quizzes", status: "error" });
     } finally {
       setIsFetching(false);
@@ -51,6 +129,26 @@ export default function QuizDashboardPage() {
   useEffect(() => {
     fetchQuizzes();
   }, []);
+
+  const counts = useMemo(() => {
+    const active = quizzes.filter((q) => q.isActive ?? true).length;
+    return {
+      all: quizzes.length,
+      active,
+      inactive: quizzes.length - active,
+    };
+  }, [quizzes]);
+
+  const filteredQuizzes = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return quizzes.filter((quiz) => {
+      const isActive = quiz.isActive ?? true;
+      if (statusFilter === "active" && !isActive) return false;
+      if (statusFilter === "inactive" && isActive) return false;
+      if (!query) return true;
+      return String(quiz.title || "").toLowerCase().includes(query);
+    });
+  }, [quizzes, searchQuery, statusFilter]);
 
   const triggerDelete = (id: string) => {
     setQuizToDelete(id);
@@ -67,9 +165,9 @@ export default function QuizDashboardPage() {
     if (!quizToDelete) return;
     try {
       await axios.delete(`/quiz/${quizToDelete}`);
-      toast({ title: "Quiz deleted successfully", status: "success" });
+      toast({ title: "Quiz deleted", status: "success", duration: 2000 });
       fetchQuizzes();
-    } catch (error: any) {
+    } catch {
       toast({ title: "Failed to delete quiz", status: "error" });
     } finally {
       onDeleteClose();
@@ -79,12 +177,23 @@ export default function QuizDashboardPage() {
 
   const handleConfirmToggleActive = async () => {
     if (!quizToToggle) return;
+    const prev = quizzes;
     try {
-      setQuizzes(quizzes.map(q => q._id === quizToToggle._id ? { ...q, isActive: targetStatus } : q));
-      await axios.patch(`/quiz/${quizToToggle._id}/status`, { isActive: targetStatus });
-      toast({ title: `Quiz ${targetStatus ? 'Activated' : 'Deactivated'}`, status: targetStatus ? "success" : "info", duration: 2000 });
-    } catch (error: any) {
-      setQuizzes(quizzes.map(q => q._id === quizToToggle._id ? { ...q, isActive: !targetStatus } : q));
+      setQuizzes(
+        quizzes.map((q) =>
+          q._id === quizToToggle._id ? { ...q, isActive: targetStatus } : q
+        )
+      );
+      await axios.patch(`/quiz/${quizToToggle._id}/status`, {
+        isActive: targetStatus,
+      });
+      toast({
+        title: `Quiz ${targetStatus ? "activated" : "deactivated"}`,
+        status: targetStatus ? "success" : "info",
+        duration: 2000,
+      });
+    } catch {
+      setQuizzes(prev);
       toast({ title: "Failed to update quiz status", status: "error" });
     } finally {
       onStatusClose();
@@ -92,218 +201,480 @@ export default function QuizDashboardPage() {
     }
   };
 
+  const filterOptions: { key: StatusFilter; label: string; count: number }[] = [
+    { key: "all", label: "All", count: counts.all },
+    { key: "active", label: "Live", count: counts.active },
+    { key: "inactive", label: "Off", count: counts.inactive },
+  ];
+
   return (
-    <Box bg="transparent">
-      {/* Header Area */}
-      <Box 
-        bg={cardBg} 
-        borderWidth="1px" 
-        borderColor={borderColor} 
-        rounded="2xl"
-        px={{ base: 4, md: 6 }} 
-        py={{ base: 4, md: 5 }}
-        shadow="sm"
-        mb={6}
-      >
-        <Flex w="full" justify="space-between" align={{ base: "flex-start", md: "center" }} direction={{ base: "column", md: "row" }} gap={{ base: 5, md: 4 }}>
-          <HStack spacing={{ base: 3, md: 4 }} align="center">
-            <Box 
-              as="button"
-              onClick={() => window.history.back()}
-              color={subColor}
-              bg={useColorModeValue("gray.100", "whiteAlpha.100")}
-              w={{ base: "36px", md: "40px" }} h={{ base: "36px", md: "40px" }}
-              rounded="full"
-              flexShrink={0}
-              display="flex"
-              alignItems="center"
-              justifyContent="center"
-              _hover={{ bg: useColorModeValue("gray.200", "whiteAlpha.200"), color: "blue.500", transform: "translateX(-3px)" }}
-              transition="all 0.2s"
-            >
-              <FiArrowLeft size={18} />
-            </Box>
-            <Box display={{ base: "none", md: "flex" }} p={3} bg={useColorModeValue("blue.50", "rgba(98,105,255,0.15)")} rounded="2xl">
-              <Icon as={FaClipboardList} boxSize={6} color="blue.500" />
-            </Box>
-            <Box>
-              <Heading size={{ base: "sm", md: "lg" }} fontWeight="900" letterSpacing="tight" lineHeight="1.2">
-                <Box as="span" color={headingColor}>QUIZ </Box>
-                <Box as="span" bgGradient={useColorModeValue("linear(to-r, purple.500, purple.700)", "linear(to-r, purple.300, purple.500)")} bgClip="text">
-                  SPACES
-                </Box>
-              </Heading>
-              <Text mt={1} fontSize={{ base: "2xs", md: "xs" }} fontWeight="700" color={subColor} letterSpacing="0.1em" textTransform="uppercase" noOfLines={1}>
-                MANAGE ASSESSMENTS
-              </Text>
-            </Box>
-          </HStack>
-
-          <Button 
-            bgGradient="linear(to-r, blue.500, blue.600)"
-            color="white"
-            size={{ base: "md", md: "lg" }}
-            rounded="xl"
-            px={{ base: 6, md: 8 }}
-            h={{ base: "48px", md: "52px" }}
-            fontWeight="800"
-            letterSpacing="0.05em"
-            leftIcon={<FaPlus />}
-            onClick={() => router.push("/dashboard/quiz/create")}
-            shadow="0 4px 14px rgba(49,130,206,0.35)"
-            _hover={{ bgGradient: "linear(to-r, blue.600, blue.700)", transform: "translateY(-2px)", shadow: "0 8px 25px rgba(49,130,206,0.5)" }}
-            _active={{ transform: "translateY(0)" }}
-            transition="all 0.2s"
+    <Box bg="transparent" minW={0}>
+      <Stack spacing={{ base: 3, md: 4 }}>
+        {/* Header (matches UsersHeader layout) */}
+        <Box
+          bg={cardBg}
+          borderWidth="1px"
+          borderColor={borderColor}
+          borderRadius={{ base: "xl", md: "2xl" }}
+          px={{ base: 2.5, md: 4 }}
+          py={2}
+          boxShadow="xs"
+        >
+          <Flex
+            direction="row"
+            justify="space-between"
+            align="center"
+            gap={{ base: 2, sm: 4 }}
           >
-            CREATE QUIZ
-          </Button>
-        </Flex>
-      </Box>
+            <HStack spacing={{ base: 2.5, md: 3 }} align="center" minW={0}>
+              <IconButton
+                aria-label="Go back"
+                icon={<FiArrowLeft size={16} />}
+                onClick={() => window.history.back()}
+                size="sm"
+                w={{ base: "32px", md: "36px" }}
+                h={{ base: "32px", md: "36px" }}
+                borderRadius="lg"
+                bg={backBg}
+                color={backColor}
+                borderWidth="1px"
+                borderColor={borderColor}
+                _hover={{ bg: backHoverBg }}
+                flexShrink={0}
+              />
+              <Box minW={0}>
+                <Heading
+                  as="h1"
+                  fontSize={{ base: "md", md: "xl" }}
+                  fontWeight="600"
+                  color={headingColor}
+                  letterSpacing="-0.01em"
+                  lineHeight="1.2"
+                  noOfLines={1}
+                >
+                  Quizzes
+                </Heading>
+                <Text
+                  display={{ base: "none", sm: "block" }}
+                  fontSize="13px"
+                  fontWeight="400"
+                  color={subColor}
+                  mt={0.5}
+                  noOfLines={1}
+                >
+                  Manage assessments, visibility, and status
+                </Text>
+              </Box>
+            </HStack>
 
-      {/* Main Content Area */}
-      <Box w="full" px={0} py={2}>
-        
-        {isFetching ? (
-          <Center py={20} flexDir="column" gap={4}>
-            <Spinner size="xl" color="blue.500" thickness="3px" speed="0.8s" />
-            <Text fontSize="10px" fontWeight="800" color={subColor} letterSpacing="0.15em">LOADING QUIZZES</Text>
-          </Center>
-        ) : quizzes.length === 0 ? (
-          <Center flexDirection="column" py={20}>
-            <Box p={8} bg={iconBg} rounded="full" mb={6} border="2px dashed" borderColor={borderColor}>
-              <Icon as={FaClipboardList} boxSize={12} color="gray.400" />
+            <Box flexShrink={0}>
+              <Tooltip label="Create quiz" hasArrow>
+                <IconButton
+                  display={{ base: "inline-flex", sm: "none" }}
+                  aria-label="Create quiz"
+                  icon={<Icon as={FiPlus} boxSize={4} />}
+                  onClick={() => router.push("/dashboard/quiz/create")}
+                  size="sm"
+                  w="34px"
+                  h="34px"
+                  borderRadius="lg"
+                  colorScheme="brand"
+                  boxShadow="xs"
+                />
+              </Tooltip>
+              <Button
+                display={{ base: "none", sm: "inline-flex" }}
+                leftIcon={<Icon as={FiPlus} boxSize={4} />}
+                onClick={() => router.push("/dashboard/quiz/create")}
+                size="sm"
+                h="38px"
+                px={4}
+                borderRadius="xl"
+                colorScheme="brand"
+                fontWeight="500"
+                fontSize="sm"
+                boxShadow="xs"
+              >
+                Create quiz
+              </Button>
             </Box>
-            <Heading size="md" color={headingColor} mb={2} fontWeight="800" letterSpacing="tight">No Quizzes Found</Heading>
-            <Text color={subColor} fontWeight="500">You haven't created any assessments yet.</Text>
+          </Flex>
+        </Box>
+
+        {/* Search & status filter bar */}
+        {!isFetching && quizzes.length > 0 && (
+          <Flex
+            direction={{ base: "column", sm: "row" }}
+            justify="space-between"
+            align={{ base: "stretch", sm: "center" }}
+            gap={{ base: 2, md: 3 }}
+          >
+            <InputGroup size="sm" maxW={{ base: "full", sm: "280px" }}>
+              <InputLeftElement pointerEvents="none">
+                <Icon as={FiSearch} color={subColor} boxSize={3.5} />
+              </InputLeftElement>
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search quizzes..."
+                bg={inputBg}
+                borderColor={borderColor}
+                borderRadius="xl"
+                fontSize="xs"
+                _focus={{
+                  borderColor: "brand.500",
+                  boxShadow: "0 0 0 1px var(--chakra-colors-brand-500)",
+                }}
+              />
+            </InputGroup>
+
+            <HStack spacing={1.5} overflowX="auto" flexShrink={0}>
+              {filterOptions.map((option) => {
+                const selected = statusFilter === option.key;
+                return (
+                  <Button
+                    key={option.key}
+                    size="xs"
+                    h="30px"
+                    px={3}
+                    borderRadius="full"
+                    variant="outline"
+                    borderColor={selected ? pillActiveBorder : borderColor}
+                    bg={selected ? pillActiveBg : cardBg}
+                    color={selected ? pillActiveColor : subColor}
+                    fontWeight="500"
+                    onClick={() => setStatusFilter(option.key)}
+                    _hover={{ bg: selected ? pillActiveBg : backBg }}
+                  >
+                    {option.label}
+                    <Text
+                      as="span"
+                      ml={1.5}
+                      fontSize="11px"
+                      opacity={0.75}
+                      sx={{ fontVariantNumeric: "tabular-nums" }}
+                    >
+                      {option.count}
+                    </Text>
+                  </Button>
+                );
+              })}
+            </HStack>
+          </Flex>
+        )}
+
+        {/* Main Content */}
+        {isFetching ? (
+          <Stack spacing={{ base: 2.5, md: 3 }}>
+            {Array.from({ length: 4 }).map((_, index) => (
+              <Box
+                key={index}
+                bg={cardBg}
+                borderWidth="1px"
+                borderColor={borderColor}
+                borderRadius="xl"
+                p={{ base: 3.5, md: 4 }}
+              >
+                <Flex justify="space-between" align="center" gap={4}>
+                  <HStack spacing={3} flex={1}>
+                    <SkeletonCircle size="40px" borderRadius="xl" />
+                    <Box flex={1}>
+                      <Skeleton h="14px" w={{ base: "60%", md: "220px" }} mb={2} />
+                      <Skeleton h="11px" w={{ base: "45%", md: "160px" }} />
+                    </Box>
+                  </HStack>
+                  <Skeleton h="28px" w="96px" borderRadius="lg" display={{ base: "none", sm: "block" }} />
+                </Flex>
+              </Box>
+            ))}
+          </Stack>
+        ) : quizzes.length === 0 ? (
+          <Center
+            flexDirection="column"
+            py={{ base: 14, md: 20 }}
+            px={4}
+            bg={cardBg}
+            borderWidth="1px"
+            borderColor={borderColor}
+            borderRadius="2xl"
+            textAlign="center"
+          >
+            <Flex
+              w="56px"
+              h="56px"
+              bg={inactiveIconBg}
+              color={subColor}
+              borderRadius="2xl"
+              align="center"
+              justify="center"
+              mb={4}
+            >
+              <Icon as={FiClipboard} boxSize={6} />
+            </Flex>
+            <Heading fontSize="md" fontWeight="600" color={headingColor} mb={1}>
+              No quizzes yet
+            </Heading>
+            <Text fontSize="sm" color={subColor} mb={5}>
+              Create your first assessment to get started.
+            </Text>
+            <Button
+              size="sm"
+              h="38px"
+              px={4}
+              borderRadius="xl"
+              leftIcon={<FiPlus size={15} />}
+              colorScheme="brand"
+              fontWeight="500"
+              onClick={() => router.push("/dashboard/quiz/create")}
+            >
+              Create quiz
+            </Button>
+          </Center>
+        ) : filteredQuizzes.length === 0 ? (
+          <Center
+            flexDirection="column"
+            py={12}
+            px={4}
+            bg={cardBg}
+            borderWidth="1px"
+            borderColor={borderColor}
+            borderRadius="2xl"
+            textAlign="center"
+          >
+            <Text fontSize="sm" fontWeight="500" color={headingColor} mb={1}>
+              No matching quizzes
+            </Text>
+            <Text fontSize="xs" color={subColor} mb={3}>
+              Try adjusting your search or status filter.
+            </Text>
+            <Button
+              size="xs"
+              variant="ghost"
+              colorScheme="purple"
+              fontWeight="500"
+              onClick={() => {
+                setSearchQuery("");
+                setStatusFilter("all");
+              }}
+            >
+              Clear filters
+            </Button>
           </Center>
         ) : (
-          <VStack spacing={5} align="stretch">
-            {quizzes.map((quiz) => {
+          <Stack spacing={{ base: 2.5, md: 3 }}>
+            {filteredQuizzes.map((quiz) => {
               const isActive = quiz.isActive ?? true;
-              
+
               return (
-                <Box 
+                <Box
                   key={quiz._id}
                   bg={cardBg}
                   borderWidth="1px"
-                  borderColor={isActive ? "blue.400" : borderColor}
-                  rounded="2xl"
-                  p={5}
-                  shadow={isActive ? "0 4px 20px rgba(98,105,255,0.08)" : "sm"}
-                  transition="all 0.2s ease"
-                  _hover={{ transform: "translateY(-2px)", shadow: "md", borderColor: "blue.500" }}
-                  position="relative"
-                  overflow="hidden"
+                  borderColor={borderColor}
+                  borderRadius={{ base: "xl", md: "2xl" }}
+                  p={{ base: 3.5, md: 4 }}
+                  boxShadow="xs"
+                  transition="border-color 0.2s, box-shadow 0.2s"
+                  _hover={{ borderColor: hoverBorder, boxShadow: "sm" }}
                 >
-                  {/* Active Indicator Bar */}
-                  {isActive && <Box position="absolute" left={0} top={0} bottom={0} w="4px" bg="blue.500" />}
-
-                  <Flex justify="space-between" align={{ base: "flex-start", md: "center" }} direction={{ base: "column", md: "row" }} gap={6} pl={{ base: isActive ? 2 : 0, md: isActive ? 4 : 2 }}>
-                    
+                  <Flex
+                    direction={{ base: "column", md: "row" }}
+                    justify="space-between"
+                    align={{ base: "stretch", md: "center" }}
+                    gap={{ base: 3, md: 4 }}
+                  >
                     {/* Left: Icon & Info */}
-                    <HStack spacing={5} flex={1}>
-                      <Flex 
-                        w="56px" h="56px" minW="56px"
-                        rounded="2xl" 
-                        bg={isActive ? "blue.50" : iconBg} 
-                        color={isActive ? "blue.600" : "gray.400"}
-                        align="center" justify="center"
-                        border="1px solid"
-                        borderColor={isActive ? "blue.200" : borderColor}
+                    <HStack spacing={{ base: 3, md: 3.5 }} flex={1} minW={0} align="center">
+                      <Flex
+                        w={{ base: "40px", md: "44px" }}
+                        h={{ base: "40px", md: "44px" }}
+                        flexShrink={0}
+                        borderRadius="xl"
+                        bg={isActive ? activeIconBg : inactiveIconBg}
+                        color={isActive ? activeIconColor : inactiveIconColor}
+                        align="center"
+                        justify="center"
                       >
-                        <FaClipboardList size={24} />
+                        <Icon as={FiClipboard} boxSize={{ base: 4, md: 5 }} />
                       </Flex>
-                      
-                      <VStack align="start" spacing={1}>
-                        <Text fontSize="lg" fontWeight="800" color={headingColor} letterSpacing="tight">
+
+                      <Box minW={0} flex={1}>
+                        <Text
+                          fontSize={{ base: "sm", md: "md" }}
+                          fontWeight="500"
+                          color={headingColor}
+                          noOfLines={1}
+                        >
                           {quiz.title}
                         </Text>
-                        
-                        <HStack spacing={4} pt={1}>
+
+                        <HStack
+                          spacing={{ base: 2.5, md: 3.5 }}
+                          mt={1}
+                          flexWrap="wrap"
+                          rowGap={1}
+                        >
                           <HStack spacing={1}>
-                            <Icon as={FaGlobe} color={subColor} boxSize={3} />
-                            <Text fontSize="xs" fontWeight="700" color={subColor} letterSpacing="0.05em" textTransform="uppercase">
-                              {quiz.visibility}
+                            <Icon as={FiGlobe} color={subColor} boxSize={3} />
+                            <Text fontSize="xs" fontWeight="400" color={subColor}>
+                              {formatVisibility(quiz.visibility)}
                             </Text>
                           </HStack>
                           <HStack spacing={1}>
-                            <Icon as={FaRegClock} color={subColor} boxSize={3} />
-                            <Text fontSize="xs" fontWeight="700" color={subColor} letterSpacing="0.05em" textTransform="uppercase">
-                              {new Date(quiz.createdAt).toLocaleDateString()}
+                            <Icon as={FiClock} color={subColor} boxSize={3} />
+                            <Text fontSize="xs" fontWeight="400" color={subColor}>
+                              {formatDate(quiz.createdAt)}
                             </Text>
                           </HStack>
-                          <Badge colorScheme={isActive ? "green" : "gray"} variant="subtle" rounded="md" px={2} fontSize="10px" fontWeight="800">
-                            {quiz.questionCount || 0} Questions
+                          <Badge
+                            colorScheme={isActive ? "brand" : "gray"}
+                            variant="subtle"
+                            borderRadius="md"
+                            px={2}
+                            py={0.5}
+                            fontSize="11px"
+                            fontWeight="500"
+                            textTransform="none"
+                          >
+                            {quiz.questionCount || 0}{" "}
+                            {quiz.questionCount === 1 ? "question" : "questions"}
                           </Badge>
                         </HStack>
-                      </VStack>
+                      </Box>
                     </HStack>
 
+                    {/* Mobile divider between info and actions */}
+                    <Divider display={{ base: "block", md: "none" }} borderColor={softBorder} />
+
                     {/* Right: Actions */}
-                    <HStack spacing={6}>
-                      
-                      {/* Status Toggle */}
-                      <Tooltip label={isActive ? "Quiz is Live" : "Quiz is Disabled"} placement="top">
-                        <HStack bg={isActive ? "green.50" : "gray.50"} _dark={{ bg: isActive ? "rgba(72, 187, 120, 0.1)" : "gray.700" }} px={4} py={2} rounded="xl" border="1px solid" borderColor={isActive ? "green.200" : borderColor}>
-                          <Switch colorScheme="green" isChecked={isActive} onChange={(e) => triggerToggleStatus(quiz, e.target.checked)} />
-                          <Text fontSize="xs" fontWeight="800" color={isActive ? "green.600" : subColor} letterSpacing="0.1em">
-                            {isActive ? "LIVE" : "OFF"}
+                    <Flex
+                      align="center"
+                      justify={{ base: "space-between", md: "flex-end" }}
+                      gap={{ base: 2, md: 3 }}
+                      flexShrink={0}
+                    >
+                      <Tooltip
+                        label={isActive ? "Quiz is live" : "Quiz is disabled"}
+                        placement="top"
+                        hasArrow
+                      >
+                        <HStack
+                          bg={isActive ? livePillBg : offPillBg}
+                          px={2.5}
+                          py={1}
+                          borderRadius="lg"
+                          borderWidth="1px"
+                          borderColor={isActive ? livePillBorder : borderColor}
+                          spacing={2}
+                        >
+                          <Switch
+                            size="sm"
+                            colorScheme="green"
+                            isChecked={isActive}
+                            onChange={(e) =>
+                              triggerToggleStatus(quiz, e.target.checked)
+                            }
+                          />
+                          <Text
+                            fontSize="xs"
+                            fontWeight="500"
+                            color={isActive ? livePillColor : subColor}
+                            minW="24px"
+                          >
+                            {isActive ? "Live" : "Off"}
                           </Text>
                         </HStack>
                       </Tooltip>
 
-                      <Divider orientation="vertical" h="30px" />
+                      <Divider
+                        orientation="vertical"
+                        h="24px"
+                        display={{ base: "none", md: "block" }}
+                        borderColor={borderColor}
+                      />
 
-                      <HStack spacing={3}>
+                      <HStack spacing={1.5}>
                         <Button
-                          leftIcon={<FaEdit />}
+                          leftIcon={<Icon as={FiEdit2} boxSize={3.5} />}
                           size="sm"
+                          h="32px"
                           variant="ghost"
-                          colorScheme="blue"
-                          rounded="xl"
-                          px={4}
-                          onClick={() => router.push(`/dashboard/quiz/edit?id=${quiz._id}`)}
-                          _hover={{ bg: "blue.50" }}
+                          colorScheme="brand"
+                          borderRadius="lg"
+                          px={3}
+                          fontSize="xs"
+                          fontWeight="500"
+                          onClick={() =>
+                            router.push(`/dashboard/quiz/edit?id=${quiz._id}`)
+                          }
+                          _hover={{ bg: editHoverBg }}
                         >
                           Edit
                         </Button>
-                        <IconButton
-                          aria-label="Delete"
-                          icon={<FaTrash />}
-                          size="sm"
-                          colorScheme="red"
-                          variant="ghost"
-                          rounded="xl"
-                          _hover={{ bg: "red.50" }}
-                          onClick={() => triggerDelete(quiz._id)}
-                        />
+                        <Tooltip label="Delete quiz" hasArrow>
+                          <IconButton
+                            aria-label="Delete quiz"
+                            icon={<Icon as={FiTrash2} boxSize={3.5} />}
+                            size="sm"
+                            h="32px"
+                            w="32px"
+                            colorScheme="red"
+                            variant="ghost"
+                            borderRadius="lg"
+                            _hover={{ bg: deleteHoverBg }}
+                            onClick={() => triggerDelete(quiz._id)}
+                          />
+                        </Tooltip>
                       </HStack>
-
-                    </HStack>
+                    </Flex>
                   </Flex>
                 </Box>
               );
             })}
-          </VStack>
+          </Stack>
         )}
-      </Box>
+      </Stack>
 
       {/* Delete Confirmation Modal */}
-      <AlertDialog isOpen={isDeleteOpen} leastDestructiveRef={deleteCancelRef} onClose={onDeleteClose} isCentered>
-        <AlertDialogOverlay backdropFilter="blur(4px)">
-          <AlertDialogContent bg={cardBg} rounded="2xl" borderWidth="1px" borderColor={borderColor}>
-            <AlertDialogHeader fontSize="xl" fontWeight="900" color={headingColor} letterSpacing="tight">
-              DELETE QUIZ
+      <AlertDialog
+        isOpen={isDeleteOpen}
+        leastDestructiveRef={deleteCancelRef}
+        onClose={onDeleteClose}
+        isCentered
+      >
+        <AlertDialogOverlay backdropFilter="blur(3px)">
+          <AlertDialogContent
+            bg={cardBg}
+            borderRadius="2xl"
+            borderWidth="1px"
+            borderColor={borderColor}
+            mx={4}
+          >
+            <AlertDialogHeader fontSize="md" fontWeight="600" color={headingColor}>
+              Delete quiz
             </AlertDialogHeader>
-            <AlertDialogBody color={subColor} fontWeight="500">
-              Are you sure? You can't undo this action afterwards. This will permanently delete the quiz and all of its associated questions.
+            <AlertDialogBody fontSize="sm" color={subColor}>
+              This will permanently delete the quiz and all of its associated questions. This action cannot be undone.
             </AlertDialogBody>
-            <AlertDialogFooter>
-              <Button ref={deleteCancelRef} onClick={onDeleteClose} variant="ghost" rounded="xl" fontWeight="800">
-                CANCEL
+            <AlertDialogFooter gap={2}>
+              <Button
+                ref={deleteCancelRef}
+                onClick={onDeleteClose}
+                variant="ghost"
+                size="sm"
+                borderRadius="xl"
+                fontWeight="500"
+              >
+                Cancel
               </Button>
-              <Button colorScheme="red" onClick={handleDeleteQuiz} ml={3} rounded="xl" fontWeight="800" shadow="0 4px 14px rgba(229,62,62,0.4)">
-                DELETE PERMANENTLY
+              <Button
+                colorScheme="red"
+                size="sm"
+                onClick={handleDeleteQuiz}
+                borderRadius="xl"
+                fontWeight="500"
+              >
+                Delete quiz
               </Button>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -311,30 +682,47 @@ export default function QuizDashboardPage() {
       </AlertDialog>
 
       {/* Status Toggle Confirmation Modal */}
-      <AlertDialog isOpen={isStatusOpen} leastDestructiveRef={statusCancelRef} onClose={onStatusClose} isCentered>
-        <AlertDialogOverlay backdropFilter="blur(4px)">
-          <AlertDialogContent bg={cardBg} rounded="2xl" borderWidth="1px" borderColor={borderColor}>
-            <AlertDialogHeader fontSize="xl" fontWeight="900" color={headingColor} letterSpacing="tight">
-              {targetStatus ? "ACTIVATE QUIZ" : "DEACTIVATE QUIZ"}
+      <AlertDialog
+        isOpen={isStatusOpen}
+        leastDestructiveRef={statusCancelRef}
+        onClose={onStatusClose}
+        isCentered
+      >
+        <AlertDialogOverlay backdropFilter="blur(3px)">
+          <AlertDialogContent
+            bg={cardBg}
+            borderRadius="2xl"
+            borderWidth="1px"
+            borderColor={borderColor}
+            mx={4}
+          >
+            <AlertDialogHeader fontSize="md" fontWeight="600" color={headingColor}>
+              {targetStatus ? "Activate quiz" : "Deactivate quiz"}
             </AlertDialogHeader>
-            <AlertDialogBody color={subColor} fontWeight="500">
-              {targetStatus 
-                ? "Are you sure you want to activate this quiz? It will become live for students to take." 
-                : "Are you sure you want to deactivate this quiz? Students will no longer be able to take it."}
+            <AlertDialogBody fontSize="sm" color={subColor}>
+              {targetStatus
+                ? "This quiz will become live and available for learners to take."
+                : "Learners will no longer be able to take this quiz while it is deactivated."}
             </AlertDialogBody>
-            <AlertDialogFooter>
-              <Button ref={statusCancelRef} onClick={onStatusClose} variant="ghost" rounded="xl" fontWeight="800">
-                CANCEL
-              </Button>
-              <Button 
-                colorScheme={targetStatus ? "green" : "orange"} 
-                onClick={handleConfirmToggleActive} 
-                ml={3} 
-                rounded="xl" 
-                fontWeight="800"
-                shadow={targetStatus ? "0 4px 14px rgba(56,161,105,0.4)" : "0 4px 14px rgba(221,107,32,0.4)"}
+            <AlertDialogFooter gap={2}>
+              <Button
+                ref={statusCancelRef}
+                onClick={onStatusClose}
+                variant="ghost"
+                size="sm"
+                borderRadius="xl"
+                fontWeight="500"
               >
-                YES, {targetStatus ? "ACTIVATE" : "DEACTIVATE"}
+                Cancel
+              </Button>
+              <Button
+                colorScheme={targetStatus ? "green" : "orange"}
+                size="sm"
+                onClick={handleConfirmToggleActive}
+                borderRadius="xl"
+                fontWeight="500"
+              >
+                {targetStatus ? "Activate" : "Deactivate"}
               </Button>
             </AlertDialogFooter>
           </AlertDialogContent>

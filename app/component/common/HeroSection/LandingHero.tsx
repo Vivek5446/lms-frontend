@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Badge,
   Box,
   Button,
   Circle,
@@ -16,202 +15,44 @@ import {
   Text,
   useColorModeValue,
   usePrefersReducedMotion,
-  VStack,
 } from "@chakra-ui/react";
-import { keyframes } from "@emotion/react";
-import React, {
-  KeyboardEvent,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import React, { KeyboardEvent, useEffect, useMemo, useState } from "react";
 import {
   FiArrowRight,
   FiAward,
   FiBookOpen,
   FiCheckCircle,
   FiClock,
-  FiPlay,
   FiSearch,
   FiStar,
   FiTrendingUp,
-  FiZap,
 } from "react-icons/fi";
-export interface LandingHeroSlide {
-  backgroundImage: string;
-  illustration: string;
-  floatingTitle: string;
-  floatingText: string;
-  statValue: string;
-  statLabel: string;
-}
-
-interface LandingHeroProps {
-  searchQuery: string;
-  onSearchChange: (value: string) => void;
-  onExplore: () => void;
-  heroImageSrc?: string;
-  backgroundImageSrc?: string;
-  backgroundImages?: string[];
-  totalCourses?: number | string;
-  transitionInterval?: number;
-  slides?: LandingHeroSlide[];
-}
-
-interface HeroSceneContent {
-  title: string;
-  description: string;
-  statValue: string;
-  statLabel: string;
-}
-
-const floatImage = keyframes`
-  0%, 100% {
-    transform: translate3d(0, 0, 0) rotate(-1deg);
-  }
-
-  50% {
-    transform: translate3d(0, -10px, 0) rotate(1deg);
-  }
-`;
-
-const floatCard = keyframes`
-  0%, 100% {
-    transform: translate3d(0, 0, 0);
-  }
-
-  50% {
-    transform: translate3d(0, -8px, 0);
-  }
-`;
-
-const floatCardReverse = keyframes`
-  0%, 100% {
-    transform: translate3d(0, 0, 0) rotate(1deg);
-  }
-
-  50% {
-    transform: translate3d(0, 7px, 0) rotate(-1deg);
-  }
-`;
-
-const pulseGlow = keyframes`
-  0%, 100% {
-    opacity: 0.18;
-    transform: scale(1);
-  }
-
-  50% {
-    opacity: 0.3;
-    transform: scale(1.15);
-  }
-`;
-
-const rotateRing = keyframes`
-  from {
-    transform: rotate(0deg);
-  }
-
-  to {
-    transform: rotate(360deg);
-  }
-`;
-
-const reverseRotateRing = keyframes`
-  from {
-    transform: rotate(360deg);
-  }
-
-  to {
-    transform: rotate(0deg);
-  }
-`;
-
-const shimmer = keyframes`
-  0% {
-    transform: translateX(-170%) skewX(-18deg);
-  }
-
-  100% {
-    transform: translateX(280%) skewX(-18deg);
-  }
-`;
-
-const morphShape = keyframes`
-  0%, 100% {
-    border-radius: 44% 56% 48% 52% / 48% 44% 56% 52%;
-    transform: rotate(0deg) scale(1);
-  }
-
-  33% {
-    border-radius: 56% 44% 58% 42% / 42% 58% 44% 56%;
-    transform: rotate(1.5deg) scale(1.015);
-  }
-
-  66% {
-    border-radius: 48% 52% 42% 58% / 58% 42% 55% 45%;
-    transform: rotate(-1deg) scale(0.99);
-  }
-`;
-
-const movingGlow = keyframes`
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-
-  50% {
-    transform: translate3d(-18px, 13px, 0) scale(1.14);
-  }
-`;
-
-const orbitDot = keyframes`
-  from {
-    transform: rotate(0deg) translateX(145px) rotate(0deg);
-  }
-
-  to {
-    transform: rotate(360deg) translateX(145px) rotate(-360deg);
-  }
-`;
-
-const pulseDot = keyframes`
-  0%, 100% {
-    opacity: 0.65;
-    transform: scale(1);
-  }
-
-  50% {
-    opacity: 1;
-    transform: scale(1.3);
-  }
-`;
-
-const DEFAULT_BACKGROUNDS = [
-  "https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=1800&q=85",
-  "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1800&q=85",
-  "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1800&q=85",
-];
+import {
+  DEFAULT_BACKGROUNDS,
+  floatCard,
+  floatCardReverse,
+  floatImage,
+  HeroSceneContent,
+  LandingHeroProps,
+  pulseDot,
+} from "./constant";
 
 const HERO_SCENES: HeroSceneContent[] = [
-  {
-    title: "Keep progressing",
-    description: "Small steps every day",
-    statValue: "120+ courses",
-    statLabel: "Discover something new",
-  },
-  {
-    title: "Learn your way",
-    description: "Flexible and self-paced",
-    statValue: "Learn anywhere",
-    statLabel: "Continue across devices",
-  },
-  {
-    title: "Build real skills",
-    description: "Grow with every lesson",
-    statValue: "Track progress",
-    statLabel: "Move closer to your goals",
-  },
+  { title: "Keep going", description: "Small steps every day", statValue: "120+ courses", statLabel: "Discover something new" },
+  { title: "Learn your way", description: "Flexible and self-paced", statValue: "Learn anywhere", statLabel: "Continue on any device" },
+  { title: "Build real skills", description: "Grow with every lesson", statValue: "Track progress", statLabel: "Move closer to your goals" },
 ];
+
+const FEATURES = [
+  { icon: FiClock, title: "Your pace", color: "orange" },
+  { icon: FiAward, title: "Real skills", color: "purple" },
+  { icon: FiCheckCircle, title: "Track progress", color: "green" },
+];
+
+// Space reserved for the app's fixed bottom navigation on phones. Set to "0px" if there is none.
+const MOBILE_NAV_HEIGHT = "92px";
+
+const DISPLAY_FONT = "'Fredoka', var(--chakra-fonts-heading)";
 
 const LandingHero: React.FC<LandingHeroProps> = ({
   searchQuery,
@@ -223,128 +64,53 @@ const LandingHero: React.FC<LandingHeroProps> = ({
   totalCourses = "120+",
   transitionInterval = 7000,
 }) => {
-  const prefersReducedMotion = usePrefersReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
+  const [step, setStep] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
-  const [activeBackground, setActiveBackground] = useState(0);
-  const [isHeroPaused, setIsHeroPaused] = useState(false);
-
-  const resolvedBackgrounds = useMemo(() => {
-    const providedImages = (backgroundImages ?? []).filter(Boolean);
-
-    const images =
-      providedImages.length > 0
-        ? providedImages
-        : [backgroundImageSrc, ...DEFAULT_BACKGROUNDS];
-
-    return Array.from(new Set(images));
+  const backgrounds = useMemo(() => {
+    const provided = (backgroundImages ?? []).filter(Boolean);
+    const list = provided.length ? provided : [backgroundImageSrc, ...DEFAULT_BACKGROUNDS];
+    return Array.from(new Set(list));
   }, [backgroundImageSrc, backgroundImages]);
 
-  const activeScene =
-    HERO_SCENES[activeBackground % HERO_SCENES.length];
+  const active = step % backgrounds.length;
+  const scene = HERO_SCENES[active % HERO_SCENES.length];
 
-  const sectionBg = useColorModeValue("white", "gray.900");
-  const primaryText = useColorModeValue("gray.900", "white");
-  const secondaryText = useColorModeValue("gray.600", "gray.300");
-  const subtleText = useColorModeValue("gray.500", "gray.400");
-
-  const activeBackgroundOpacity = useColorModeValue(0.72, 0.4);
-
-  const heroOverlay = useColorModeValue(
-    "linear-gradient(90deg, rgba(248,250,252,0.94) 0%, rgba(248,250,252,0.85) 42%, rgba(248,250,252,0.57) 68%, rgba(248,250,252,0.30) 100%)",
-    "linear-gradient(90deg, rgba(17,24,39,0.96) 0%, rgba(17,24,39,0.89) 42%, rgba(17,24,39,0.64) 68%, rgba(17,24,39,0.37) 100%)",
+  const mobileBg = useColorModeValue(
+    "linear-gradient(180deg, #F8FAFF 0%, #DCE8FF 24%, #F4F7FF 55%, #E3EDFF 100%)",
+    "linear-gradient(180deg, #171923 0%, #1A2240 30%, #171923 100%)",
   );
-
-  const mobileOverlay = useColorModeValue(
-    "linear-gradient(180deg, rgba(248,250,252,0.96), rgba(248,250,252,0.91))",
-    "linear-gradient(180deg, rgba(17,24,39,0.97), rgba(17,24,39,0.93))",
+  const waveColor = useColorModeValue("#BCD3FF", "#2A3A66");
+  const sectionBg = useColorModeValue("#F3F8FF", "gray.900");
+  const overlay = useColorModeValue(
+    "linear-gradient(100deg, rgba(243,248,255,0.97) 35%, rgba(243,248,255,0.72) 100%)",
+    "linear-gradient(100deg, rgba(23,25,35,0.97) 35%, rgba(23,25,35,0.78) 100%)",
   );
-
-  const glassBg = useColorModeValue(
-    "rgba(255,255,255,0.76)",
-    "rgba(17,24,39,0.72)",
-  );
-
-  const strongGlassBg = useColorModeValue(
-    "rgba(255,255,255,0.92)",
-    "rgba(26,32,44,0.9)",
-  );
-
-  const glassBorder = useColorModeValue(
-    "rgba(255,255,255,0.88)",
-    "whiteAlpha.200",
-  );
-
-  const lightBorder = useColorModeValue(
-    "gray.200",
-    "whiteAlpha.200",
-  );
-
-  const playButtonBorder = useColorModeValue(
-    "white",
-    "gray.800",
-  );
-
-  const inactiveIndicatorBg = useColorModeValue(
-    "blackAlpha.300",
-    "whiteAlpha.400",
-  );
+  const heading = useColorModeValue("gray.800", "white");
+  const body = useColorModeValue("gray.600", "gray.300");
+  const cardBg = useColorModeValue("white", "gray.800");
+  const border = useColorModeValue("blackAlpha.100", "whiteAlpha.200");
+  const accent = useColorModeValue("brand.600", "brand.300");
+  const blobBg = useColorModeValue("brand.100", "whiteAlpha.100");
+  const dotBg = useColorModeValue("blackAlpha.300", "whiteAlpha.400");
 
   useEffect(() => {
-    if (
-      prefersReducedMotion ||
-      isHeroPaused ||
-      resolvedBackgrounds.length <= 1
-    ) {
-      return;
-    }
+    if (reducedMotion || isPaused || backgrounds.length <= 1) return;
+    const timer = window.setInterval(() => setStep((s) => s + 1), transitionInterval);
+    return () => window.clearInterval(timer);
+  }, [reducedMotion, isPaused, backgrounds.length, transitionInterval]);
 
-    const interval = window.setInterval(() => {
-      setActiveBackground(
-        (current) =>
-          (current + 1) % resolvedBackgrounds.length,
-      );
-    }, transitionInterval);
+  const animate = (value: string) => (reducedMotion ? undefined : value);
 
-    return () => {
-      window.clearInterval(interval);
-    };
-  }, [
-    isHeroPaused,
-    prefersReducedMotion,
-    resolvedBackgrounds.length,
-    transitionInterval,
-  ]);
-
-  useEffect(() => {
-    if (activeBackground >= resolvedBackgrounds.length) {
-      setActiveBackground(0);
-    }
-  }, [activeBackground, resolvedBackgrounds.length]);
-
-  const handleSearchKeyDown = (
-    event: KeyboardEvent<HTMLInputElement>,
-  ) => {
-    if (event.key === "Enter") {
-      onExplore();
-    }
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Enter") onExplore();
   };
 
-  const features = [
-    {
-      icon: FiClock,
-      title: "Flexible learning",
-      description: "Learn at your pace",
-    },
-    {
-      icon: FiAward,
-      title: "Build real skills",
-      description: "Practical courses",
-    },
-    {
-      icon: FiCheckCircle,
-      title: "Track progress",
-      description: "Stay motivated",
-    },
+  // Tilted "sticker" cards that float over the artwork
+  const stickers = [
+    { icon: FiTrendingUp, scheme: "green", title: scene.title, text: scene.description, pos: { top: { base: "4px", lg: "24px" }, right: "0" }, tilt: "3deg", anim: `${floatCard} 6s ease-in-out infinite` },
+    { icon: FiBookOpen, scheme: "orange", title: active === 0 ? `${totalCourses} courses` : scene.statValue, text: scene.statLabel, pos: { bottom: { base: "16%", lg: "28px" }, left: "0" }, tilt: "-3deg", anim: `${floatCardReverse} 7s ease-in-out infinite` },
   ];
 
   return (
@@ -353,867 +119,216 @@ const LandingHero: React.FC<LandingHeroProps> = ({
       position="relative"
       overflow="hidden"
       isolation="isolate"
+      display="flex"
+      flexDirection="column"
+      justifyContent="center"
+      minH={{ base: "calc(100svh - 70px)", md: "auto" }}
+      pb={{ base: MOBILE_NAV_HEIGHT, md: 0 }}
       bg={sectionBg}
-      minH={{ base: "auto", md: "500px", xl: "530px" }}
       borderBottomWidth="1px"
-      borderColor={lightBorder}
-      onMouseEnter={() => setIsHeroPaused(true)}
-      onMouseLeave={() => setIsHeroPaused(false)}
+      borderColor={border}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocus={() => setIsPaused(true)}
+      onBlur={() => setIsPaused(false)}
     >
-      {/* Smoothly changing background images */}
-      {resolvedBackgrounds.map((background, index) => {
-        const isActive = index === activeBackground;
+      {backgrounds.map((src, index) => (
+        <Image
+          key={src}
+          src={src}
+          alt=""
+          aria-hidden="true"
+          display={{ base: "none", md: "block" }}
+          position="absolute"
+          inset={0}
+          w="100%"
+          h="100%"
+          objectFit="cover"
+          zIndex={-2}
+          opacity={index === active ? 0.5 : 0}
+          transform={index === active ? "scale(1.06)" : "scale(1)"}
+          transition={reducedMotion ? "none" : "opacity 1.2s ease, transform 8s ease-out"}
+        />
+      ))}
+      <Box position="absolute" inset={0} zIndex={-1} bg={{ base: mobileBg, md: overlay }} />
 
-        return (
-          <Image
-            key={background}
-            src={background}
-            alt=""
-            aria-hidden="true"
-            position="absolute"
-            inset={0}
-            w="100%"
-            h="100%"
-            objectFit="cover"
-            objectPosition={{
-              base: "center",
-              lg: "center",
-            }}
-            opacity={isActive ? activeBackgroundOpacity : 0}
-            transform={
-              isActive ? "scale(1.09)" : "scale(1.025)"
-            }
-            transition="
-              opacity 1.35s ease-in-out,
-              transform 8s ease-out
-            "
-            pointerEvents="none"
-            willChange="opacity, transform"
-          />
-        );
-      })}
+      {/* Soft waves behind the lower half (phones) */}
+      <Box as="svg" viewBox="0 0 400 140" preserveAspectRatio="none" display={{ base: "block", md: "none" }} position="absolute" left={0} bottom={0} w="100%" h="190px" zIndex={-1} color={waveColor} aria-hidden="true">
+        <path d="M0 40 C70 10 130 75 220 62 C300 50 340 15 400 30 V140 H0Z" fill="currentColor" opacity="0.45" />
+        <path d="M0 78 C90 48 170 108 260 92 C330 80 370 62 400 70 V140 H0Z" fill="currentColor" opacity="0.55" />
+      </Box>
 
-      {/* Readability overlay */}
-      <Box
-        position="absolute"
-        inset={0}
-        zIndex={1}
-        bg={{
-          base: mobileOverlay,
-          lg: heroOverlay,
-        }}
-        pointerEvents="none"
-      />
-
-      {/* Soft brand wash */}
-      <Box
-        position="absolute"
-        inset={0}
-        zIndex={1}
-        bgGradient="
-          linear(
-            to-br,
-            brand.50,
-            transparent 45%,
-            brand.100
-          )
-        "
-        opacity={useColorModeValue(0.34, 0.11)}
-        pointerEvents="none"
-      />
-
-      {/* Subtle dot pattern */}
-
-      {/* Animated background glows */}
-      <Box
-        position="absolute"
-        top={{ base: "-130px", md: "-180px" }}
-        left={{ base: "-100px", md: "26%" }}
-        zIndex={1}
-        w={{ base: "300px", md: "430px" }}
-        h={{ base: "300px", md: "430px" }}
-        borderRadius="full"
-        bg="brand.300"
-        filter="blur(95px)"
-        animation={
-          prefersReducedMotion
-            ? undefined
-            : `${pulseGlow} 8s ease-in-out infinite`
-        }
-        pointerEvents="none"
-      />
-
-      <Box
-        position="absolute"
-        right={{ base: "-170px", md: "-120px" }}
-        bottom={{ base: "-190px", md: "-250px" }}
-        zIndex={1}
-        w={{ base: "380px", md: "530px" }}
-        h={{ base: "380px", md: "530px" }}
-        borderRadius="full"
-        bg="brand.500"
-        opacity={0.13}
-        filter="blur(105px)"
-        pointerEvents="none"
-      />
+      {/* Playful confetti shapes */}
+      <Circle position="absolute" display={{ base: "none", md: "block" }} top="18px" right="7%" size="34px" bg="yellow.300" animation={animate(`${floatCard} 5s ease-in-out infinite`)} aria-hidden="true" />
+      <Box position="absolute" bottom="22px" left="3%" w="18px" h="18px" borderRadius="5px" bg="pink.300" transform="rotate(18deg)" display={{ base: "none", md: "block" }} aria-hidden="true" />
+      <Circle position="absolute" top="42px" left="47%" size="16px" borderWidth="4px" borderColor="teal.300" display={{ base: "none", md: "block" }} animation={animate(`${floatCardReverse} 6s ease-in-out infinite`)} aria-hidden="true" />
 
       <Grid
-        position="relative"
-        zIndex={2}
-        maxW="1480px"
-        minH="inherit"
+        w="full"
+        maxW="1280px"
         mx="auto"
-        px={{
-          base: 4,
-          sm: 6,
-          md: 9,
-          lg: 12,
-          xl: 16,
-        }}
-        py={{
-          base: 7,
-          md: 8,
-          lg: 9,
-        }}
-        templateColumns={{
-          base: "1fr",
-          lg: "minmax(0, 1fr) 410px",
-          xl: "minmax(0, 1fr) 450px",
-        }}
-        gap={{
-          base: 7,
-          md: 9,
-          lg: 10,
-        }}
+        flex={{ base: 1, md: "initial" }}
+        alignContent="center"
+        px={{ base: 4, md: 8, xl: 12 }}
+        py={{ base: 3, md: 10 }}
+        minH={{ lg: "500px" }}
+        templateColumns={{ base: "1fr", lg: "minmax(0, 1fr) 440px" }}
+        gap={{ base: 4, lg: 10 }}
         alignItems="center"
       >
-        {/* Left content */}
-        <VStack
-          align="flex-start"
-          spacing={0}
-          maxW={{ base: "100%", lg: "700px" }}
-        >
-          <HStack
-            spacing={2}
-            mb={{ base: 4, md: 5 }}
-            px={2.5}
-            py={1.5}
-            borderRadius="full"
-            bg={glassBg}
-            borderWidth="1px"
-            borderColor={glassBorder}
-            backdropFilter="blur(18px)"
-            boxShadow="0 10px 35px rgba(15, 23, 42, 0.08)"
-          >
-            <Circle
-              size="26px"
-              bg="brand.500"
-              color="white"
-            >
-              <Icon as={FiZap} fontSize="xs" />
-            </Circle>
-
-            <Text
-              fontSize={{ base: "xs", md: "sm" }}
-              fontWeight="800"
-              color="brand.700"
-            >
-              Your space to learn and grow
-            </Text>
-
-            <Badge
-              colorScheme="brand"
-              borderRadius="full"
-              textTransform="none"
-              px={2}
-              fontSize="10px"
-            >
-              Explore
-            </Badge>
-          </HStack>
-
+        <Flex direction="column" align={{ base: "center", lg: "flex-start" }} textAlign={{ base: "center", lg: "left" }} minW={0} order={{ base: 2, lg: 1 }}>
           <Heading
             as="h1"
-            color={primaryText}
-            fontSize={{
-              base: "3xl",
-              sm: "4xl",
-              md: "4xl",
-              xl: "5xl",
-            }}
-            lineHeight={{ base: "1.1", md: "1.04" }}
-            letterSpacing={{
-              base: "-0.04em",
-              md: "-0.05em",
-            }}
-            maxW="680px"
+            color={heading}
+            fontFamily={DISPLAY_FONT}
+            fontWeight="700"
+            fontSize={{ base: "clamp(2rem, 9.6vw, 2.75rem)", md: "5xl", xl: "6xl" }}
+            lineHeight="1.1"
+            letterSpacing="-0.02em"
           >
-            Learn today. Grow into{" "}
-            <Box
-              as="span"
-              position="relative"
-              display="inline-block"
-              color="brand.600"
-              whiteSpace={{ md: "nowrap" }}
-            >
-              what&apos;s next.
-              <Box
-                position="absolute"
-                left="2%"
-                right="0"
-                bottom={{ base: "-3px", md: "-6px" }}
-                h={{ base: "8px", md: "9px" }}
-                bg="brand.200"
-                opacity={0.65}
-                borderRadius="full"
-                transform="rotate(-1.5deg)"
-                zIndex={-1}
-              />
+            Learn today.
+            <Box as="span" display="block">
+              Grow into{" "}
+              <Box as="span" position="relative" display={{ base: "table", lg: "inline-block" }} mx={{ base: "auto", lg: 0 }} color={accent}>
+                what&apos;s next.
+                {/* Hand-drawn crayon underline */}
+                <Box as="svg" viewBox="0 0 200 14" preserveAspectRatio="none" position="absolute" left={0} bottom="-8px" w="100%" h="12px" color="yellow.400" aria-hidden="true">
+                  <path d="M4 10 Q 100 3 196 8" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+                </Box>
+              </Box>
             </Box>
           </Heading>
 
-          <Text
-            mt={{ base: 3.5, md: 4 }}
-            color={secondaryText}
-            fontSize={{ base: "sm", md: "md" }}
-            lineHeight="1.75"
-            maxW="590px"
-          >
-            Discover useful courses, strengthen your skills, and
-            move forward with learning designed around your
-            schedule.
+          <Text mt={{ base: 3.5, md: 4 }} px={{ base: 3, md: 0 }} color={body} fontSize={{ base: "sm", md: "lg" }} lineHeight="1.65" maxW="520px">
+            Discover useful courses, build your skills and learn around your own schedule.
           </Text>
 
-          {/* Search */}
           <Flex
-            mt={{ base: 5, md: 6 }}
+            mt={{ base: 4, md: 6 }}
             w="full"
-            maxW="630px"
-            p={1.5}
-            align="center"
+            maxW="580px"
+            p={{ base: 2, md: 1.5 }}
             gap={2}
-            bg={strongGlassBg}
-            borderWidth="1px"
-            borderColor={glassBorder}
-            borderRadius={{ base: "2xl", md: "full" }}
-            backdropFilter="blur(22px)"
-            boxShadow="0 16px 44px rgba(15, 23, 42, 0.13)"
-            transition="all 0.25s ease"
-            _focusWithin={{
-              borderColor: "brand.300",
-              boxShadow:
-                "0 19px 50px rgba(15, 23, 42, 0.17)",
-            }}
+            align="center"
+            bg={cardBg}
+            borderWidth="2px"
+            borderColor={{ base: "whiteAlpha.700", md: border }}
+            borderRadius="full"
+            boxShadow="0 10px 30px rgba(30, 64, 175, 0.12)"
+            _focusWithin={{ borderColor: "brand.400" }}
           >
-            <Flex
-              align="center"
-              gap={3}
-              flex={1}
+            <Icon as={FiSearch} ml={3} color={accent} flexShrink={0} />
+            <Input
+              variant="unstyled"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="What will you learn?"
+              aria-label="Search courses"
+              fontSize={{base:"sm",md:"16px"}}
+              color={heading}
               minW={0}
-              pl={{ base: 2, md: 3 }}
-            >
-              <Circle
-                size={{ base: "30px", md: "32px" }}
-                bg="brand.50"
-                color="brand.600"
-                flexShrink={0}
-              >
-                <Icon as={FiSearch} fontSize="sm" />
-              </Circle>
-
-              <Input
-                value={searchQuery}
-                onChange={(event) =>
-                  onSearchChange(event.target.value)
-                }
-                onKeyDown={handleSearchKeyDown}
-                placeholder="What would you like to learn?"
-                variant="unstyled"
-                h={{ base: "38px", md: "42px" }}
-                fontSize={{ base: "sm", md: "md" }}
-                color={primaryText}
-                _placeholder={{
-                  color: subtleText,
-                }}
-              />
-            </Flex>
-
+            />
             <Button
               colorScheme="brand"
               borderRadius="full"
-              h={{ base: "40px", md: "44px" }}
-              px={{ base: 4, md: 6 }}
-              fontSize="sm"
-              rightIcon={<FiArrowRight />}
-              onClick={onExplore}
+              h={{base:"36px",md:"44px"}}
+              minW="44px"
+              px={{ base: 0, sm: 6 }}
               flexShrink={0}
-              overflow="hidden"
-              position="relative"
-              boxShadow="0 11px 27px rgba(0, 0, 0, 0.14)"
-              transition="all 0.23s ease"
-              _before={{
-                content: '""',
-                position: "absolute",
-                top: "-50%",
-                bottom: "-50%",
-                left: "-35%",
-                w: "24%",
-                bg: "whiteAlpha.500",
-                transform: "skewX(-18deg)",
-                animation: prefersReducedMotion
-                  ? undefined
-                  : `${shimmer} 5s ease-in-out infinite`,
-              }}
-              _hover={{
-                transform: "translateY(-2px)",
-                boxShadow:
-                  "0 15px 32px rgba(0, 0, 0, 0.19)",
-              }}
-              _active={{
-                transform: "translateY(0)",
-              }}
+              onClick={onExplore}
+              aria-label="Explore courses"
+              _hover={{ transform: reducedMotion ? undefined : "scale(1.04)" }}
+              _active={{ transform: "scale(0.97)" }}
             >
-              Explore
+              <Text as="span" display={{ base: "none", sm: "inline" }} mr={2}>Explore</Text>
+              <FiArrowRight />
             </Button>
           </Flex>
 
-          {/* Compact feature cards */}
-          <SimpleGrid
-            columns={{ base: 1, sm: 3 }}
-            spacing={{ base: 2, md: 2.5 }}
-            mt={{ base: 4, md: 5 }}
-            w="full"
-            maxW="630px"
-            display={{ base: "none", sm: "grid" }}
-          >
-            {features.map((feature) => (
-              <HStack
-                key={feature.title}
-                spacing={2}
-                p={2.5}
-                bg={glassBg}
-                borderWidth="1px"
-                borderColor={glassBorder}
-                borderRadius="xl"
-                backdropFilter="blur(16px)"
-                boxShadow="
-                  0 8px 24px rgba(15, 23, 42, 0.05)
-                "
-                transition="all 0.22s ease"
-                _hover={{
-                  transform: "translateY(-3px)",
-                  bg: strongGlassBg,
-                  boxShadow:
-                    "0 13px 30px rgba(15, 23, 42, 0.1)",
-                }}
+          <SimpleGrid columns={3} spacing={{ base: 0, md: 3 }} mt={{ base: 4, md: 5 }} w="full" maxW="580px" bg={{ base: cardBg, md: "transparent" }} borderRadius="2xl" py={{ base: 2.5, md: 0 }} boxShadow={{ base: "0 6px 18px rgba(30, 64, 175, 0.08)", md: "none" }}>
+            {FEATURES.map((f, i) => (
+              <Flex
+                key={f.title}
+                direction={{ base: "column", md: "row" }}
+                align="center"
+                justify="center"
+                gap={{ base: 1, md: 2 }}
+                p={{ base: 0, md: 3 }}
+                bg={{ base: "transparent", md: cardBg }}
+                borderRadius={{ base: "none", md: "2xl" }}
+                borderBottomWidth={{ base: 0, md: "4px" }}
+                borderLeftWidth={{ base: i ? "1px" : 0, md: 0 }}
+                borderColor={{ base: border, md: `${f.color}.200` }}
+                transition="transform 0.2s ease"
+                _hover={{ transform: reducedMotion ? undefined : "translateY(-4px) rotate(-1deg)" }}
               >
-                <Circle
-                  size="31px"
-                  bg="brand.50"
-                  color="brand.600"
-                  flexShrink={0}
-                >
-                  <Icon as={feature.icon} fontSize="xs" />
+                <Circle size={{ base: "36px", md: "30px" }} bg={`${f.color}.100`} color={`${f.color}.600`} flexShrink={0}>
+                  <Icon as={f.icon} />
                 </Circle>
-
-                <Box minW={0}>
-                  <Text
-                    color={primaryText}
-                    fontSize="xs"
-                    fontWeight="800"
-                    noOfLines={1}
-                  >
-                    {feature.title}
-                  </Text>
-
-                  <Text
-                    color={subtleText}
-                    fontSize="9px"
-                    noOfLines={1}
-                  >
-                    {feature.description}
-                  </Text>
-                </Box>
-              </HStack>
+                <Text color={heading} fontSize={{ base: "xs", md: "sm" }} fontWeight="700" textAlign="center">
+                  {f.title}
+                </Text>
+              </Flex>
             ))}
           </SimpleGrid>
-        </VStack>
+        </Flex>
 
-        {/* Right visual */}
+        {/* Artwork: compact on phones, hidden on very short screens */}
         <Box
-          display={{ base: "none", lg: "block" }}
+          order={{ base: 1, lg: 2 }}
           position="relative"
-          h={{ lg: "380px", xl: "405px" }}
+          h={{ base: "clamp(170px, 24svh, 250px)", md: "260px", lg: "410px" }}
+          sx={{ "@media (max-width: 61.99em) and (max-height: 600px)": { display: "none" } }}
         >
-          {/* Smaller morphing organic shape */}
-          <Box
-            position="absolute"
-            inset={{
-              lg: "34px 25px 29px 43px",
-              xl: "29px 26px 24px 43px",
-            }}
-            bgGradient="
-              linear(
-                to-br,
-                brand.50,
-                brand.100,
-                whiteAlpha.800
-              )
-            "
-            borderWidth="1px"
-            borderColor={glassBorder}
-            backdropFilter="blur(24px)"
-            boxShadow="
-              0 28px 70px rgba(15, 23, 42, 0.16)
-            "
-            animation={
-              prefersReducedMotion
-                ? undefined
-                : `${morphShape} 11s ease-in-out infinite`
-            }
-          />
-
-          {/* Outer rotating ring */}
           <Box
             position="absolute"
             top="50%"
-            left="52%"
-            w={{ lg: "285px", xl: "305px" }}
-            h={{ lg: "285px", xl: "305px" }}
-            mt={{ lg: "-142px", xl: "-152px" }}
-            ml={{ lg: "-142px", xl: "-152px" }}
-            borderRadius="full"
-            borderWidth="1px"
-            borderStyle="dashed"
-            borderColor="brand.300"
-            opacity={0.7}
-            animation={
-              prefersReducedMotion
-                ? undefined
-                : `${rotateRing} 30s linear infinite`
-            }
-          >
-            <Circle
-              position="absolute"
-              top="-6px"
-              left="50%"
-              size="11px"
-              bg="brand.500"
-              boxShadow="
-                0 0 0 6px rgba(49, 130, 206, 0.13)
-              "
-            />
+            left="50%"
+            transform="translate(-50%, -50%)"
+            w={{ base: "min(72vw, 31svh)", md: "240px", lg: "340px" }}
+            h={{ base: "min(72vw, 31svh)", md: "220px", lg: "320px" }}
+            borderRadius={{ base: "full", md: "46% 54% 60% 40% / 50% 45% 55% 50%" }}
+            bg={blobBg}
+          />
+          <Flex position="relative" h="100%" align="center" justify="center" animation={animate(`${floatImage} 7s ease-in-out infinite`)}>
+            <Image src={heroImageSrc} alt="Graduation cap on a stack of books" maxW="90%" maxH="100%" objectFit="contain" filter="drop-shadow(0 16px 20px rgba(0,0,0,0.18))" />
+          </Flex>
 
-            <Circle
-              position="absolute"
-              right="18px"
-              bottom="32px"
-              size="8px"
-              bg="orange.400"
-            />
+          <Box as="svg" viewBox="0 0 40 36" display={{ base: "block", md: "none" }} position="absolute" top="0" left="22%" w="38px" h="34px" color="yellow.400" aria-hidden="true">
+            <path d="M4 28 L13 32 M12 12 L21 24 M29 4 L32 17" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
           </Box>
 
-          {/* Inner rotating decorative ring */}
-          <Box
-            position="absolute"
-            top="50%"
-            left="52%"
-            w="225px"
-            h="225px"
-            mt="-112px"
-            ml="-112px"
-            borderRadius="full"
-            borderWidth="1px"
-            borderStyle="dotted"
-            borderColor="brand.200"
-            opacity={0.5}
-            animation={
-              prefersReducedMotion
-                ? undefined
-                : `${reverseRotateRing} 24s linear infinite`
-            }
-          />
-
-          {/* Moving glow */}
-          <Circle
-            position="absolute"
-            top="50%"
-            left="52%"
-            size="225px"
-            mt="-112px"
-            ml="-112px"
-            bg="brand.200"
-            opacity={0.28}
-            filter="blur(48px)"
-            animation={
-              prefersReducedMotion
-                ? undefined
-                : `${movingGlow} 7s ease-in-out infinite`
-            }
-          />
-
-          {/* Decorative learning path */}
-          <Box
-            position="absolute"
-            inset={{
-              lg: "63px 50px 55px 54px",
-              xl: "69px 53px 58px 57px",
-            }}
-            color="brand.400"
-            opacity={0.37}
-            pointerEvents="none"
-          >
-            <svg
-              viewBox="0 0 400 290"
-              width="100%"
-              height="100%"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="
-                  M26 235
-                  C92 175, 126 225, 180 157
-                  C229 96, 292 147, 365 62
-                "
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeDasharray="7 9"
-              />
-
-              <circle
-                cx="26"
-                cy="235"
-                r="5"
-                fill="currentColor"
-              />
-
-              <circle
-                cx="180"
-                cy="157"
-                r="5"
-                fill="currentColor"
-              />
-
-              <circle
-                cx="365"
-                cy="62"
-                r="5"
-                fill="currentColor"
-              />
-            </svg>
-          </Box>
-
-          {/* Orbiting dot */}
-          <Box
-            position="absolute"
-            top="50%"
-            left="52%"
-            w="10px"
-            h="10px"
-            mt="-5px"
-            ml="-5px"
-            borderRadius="full"
-            bg="brand.500"
-            boxShadow="
-              0 0 0 6px rgba(49, 130, 206, 0.12)
-            "
-            animation={
-              prefersReducedMotion
-                ? undefined
-                : `${orbitDot} 17s linear infinite`
-            }
-          />
-
-          {/* Original graduation-cap image kept in place */}
-          <Box
-            position="absolute"
-            inset={{
-              lg: "30px 37px 23px 48px",
-              xl: "25px 40px 20px 48px",
-            }}
-            display="flex"
-            alignItems="center"
-            justifyContent="center"
-            animation={
-              prefersReducedMotion
-                ? undefined
-                : `${floatImage} 7s ease-in-out infinite`
-            }
-          >
-            <Image
-              src={heroImageSrc}
-              alt="Graduation cap on stack of books"
-              w="full"
-              maxH="100%"
-              objectFit="contain"
-              filter="
-                drop-shadow(
-                  0 20px 30px rgba(0,0,0,0.15)
-                )
-              "
-            />
-          </Box>
-
-          {/* Changing top floating card */}
-          <HStack
-            key={`top-${activeBackground}`}
-            position="absolute"
-            top="20px"
-            right="-4px"
-            spacing={2.5}
-            w="180px"
-            p={2.5}
-            bg={strongGlassBg}
-            borderWidth="1px"
-            borderColor={glassBorder}
-            borderRadius="2xl"
-            backdropFilter="blur(20px)"
-            boxShadow="
-              0 16px 40px rgba(15, 23, 42, 0.15)
-            "
-            animation={
-              prefersReducedMotion
-                ? undefined
-                : `${floatCard} 6.5s ease-in-out infinite`
-            }
-          >
-            <Circle
-              size="36px"
-              bg="green.100"
-              color="green.600"
-              flexShrink={0}
-            >
-              <Icon as={FiTrendingUp} fontSize="sm" />
-            </Circle>
-
-            <Box minW={0}>
-              <Text
-                color={primaryText}
-                fontSize="xs"
-                fontWeight="900"
-                noOfLines={2}
-              >
-                {activeScene.title}
-              </Text>
-
-              <Text
-                mt={0.5}
-                color={subtleText}
-                fontSize="10px"
-                noOfLines={2}
-              >
-                {activeScene.description}
-              </Text>
+          {stickers.map((s) => (
+            <Box key={s.scheme} position="absolute" zIndex={1} {...s.pos} animation={animate(s.anim)}>
+              <HStack spacing={{ base: 1.5, lg: 3 }} p={{ base: 1.5, lg: 3 }} pr={{ base: 3, lg: 3 }} w={{ base: "auto", lg: "195px" }} bg={cardBg} borderRadius="2xl" borderWidth="1px" borderColor={border} boxShadow="lg" transform={`rotate(${s.tilt})`}>
+                <Circle size={{ base: "26px", lg: "38px" }} bg={`${s.scheme}.100`} color={`${s.scheme}.600`} flexShrink={0}>
+                  <Icon as={s.icon} />
+                </Circle>
+                <Box minW={0}>
+                  <Text color={heading} fontSize={{ base: "11px", lg: "sm" }} fontWeight="800" lineHeight="1.25">{s.title}</Text>
+                  <Text display={{ base: "none", lg: "block" }} color={body} fontSize="11px">{s.text}</Text>
+                </Box>
+              </HStack>
             </Box>
-          </HStack>
+          ))}
 
-          {/* Changing bottom floating card */}
-          <HStack
-            key={`bottom-${activeBackground}`}
-            position="absolute"
-            left="0"
-            bottom="32px"
-            spacing={2.5}
-            w="185px"
-            p={2.5}
-            bg={strongGlassBg}
-            borderWidth="1px"
-            borderColor={glassBorder}
-            borderRadius="2xl"
-            backdropFilter="blur(20px)"
-            boxShadow="
-              0 16px 40px rgba(15, 23, 42, 0.15)
-            "
-            animation={
-              prefersReducedMotion
-                ? undefined
-                : `${floatCardReverse} 7.5s ease-in-out infinite`
-            }
-          >
-            <Circle
-              size="36px"
-              bg="brand.100"
-              color="brand.700"
-              flexShrink={0}
-            >
-              <Icon as={FiBookOpen} fontSize="sm" />
-            </Circle>
-
-            <Box minW={0}>
-              <Text
-                color={primaryText}
-                fontSize="xs"
-                fontWeight="900"
-                noOfLines={1}
-              >
-                {activeBackground === 0
-                  ? `${totalCourses} courses`
-                  : activeScene.statValue}
-              </Text>
-
-              <Text
-                mt={0.5}
-                color={subtleText}
-                fontSize="10px"
-                noOfLines={2}
-              >
-                {activeScene.statLabel}
-              </Text>
-            </Box>
-          </HStack>
-
-          {/* Play button */}
-          <Circle
-            position="absolute"
-            right="34px"
-            bottom="45px"
-            size="49px"
-            bg="brand.500"
-            color="white"
-            borderWidth="4px"
-            borderColor={playButtonBorder}
-            boxShadow="
-              0 15px 35px rgba(0, 0, 0, 0.2)
-            "
-            transition="all 0.24s ease"
-            _hover={{
-              transform: "scale(1.08)",
-              boxShadow:
-                "0 18px 40px rgba(0, 0, 0, 0.24)",
-            }}
-          >
-            <Icon as={FiPlay} ml="2px" />
+          <Circle position="absolute" display={{ base: "none", md: "flex" }} top="18%" left="12%" size={{ base: "28px", lg: "40px" }} bg="yellow.300" color="orange.600" animation={animate(`${floatCard} 5s ease-in-out infinite`)} aria-hidden="true">
+            <Icon as={FiStar} fill="currentColor" />
           </Circle>
-
-          {/* Floating star */}
-          <Circle
-            position="absolute"
-            top="47%"
-            left="18px"
-            size="32px"
-            bg="orange.100"
-            color="orange.500"
-            boxShadow="lg"
-            animation={
-              prefersReducedMotion
-                ? undefined
-                : `${floatCard} 5.5s ease-in-out infinite`
-            }
-          >
-            <Icon
-              as={FiStar}
-              fill="currentColor"
-              fontSize="sm"
-            />
-          </Circle>
-
-          {/* Pulse dot */}
-          <Circle
-            position="absolute"
-            top="29%"
-            right="31px"
-            size="8px"
-            bg="brand.500"
-            animation={
-              prefersReducedMotion
-                ? undefined
-                : `${pulseDot} 2.5s ease-in-out infinite`
-            }
-          />
-
-          {/* Desktop background selectors */}
-          {resolvedBackgrounds.length > 1 ? (
-            <HStack
-              position="absolute"
-              left="50%"
-              bottom="0"
-              transform="translateX(-50%)"
-              spacing={1.5}
-              p={1.5}
-              bg={glassBg}
-              borderWidth="1px"
-              borderColor={glassBorder}
-              borderRadius="full"
-              backdropFilter="blur(14px)"
-              boxShadow="
-                0 8px 20px rgba(15, 23, 42, 0.08)
-              "
-            >
-              {resolvedBackgrounds.map((background, index) => {
-                const isActive = index === activeBackground;
-
-                return (
-                  <Box
-                    key={`${background}-${index}`}
-                    as="button"
-                    type="button"
-                    aria-label={`Show hero background ${index + 1}`}
-                    w={isActive ? "22px" : "7px"}
-                    h="7px"
-                    borderRadius="full"
-                    bg={
-                      isActive
-                        ? "brand.500"
-                        : inactiveIndicatorBg
-                    }
-                    transition="all 0.3s ease"
-                    cursor="pointer"
-                    onClick={() => setActiveBackground(index)}
-                    _hover={{
-                      bg: isActive
-                        ? "brand.600"
-                        : "brand.200",
-                    }}
-                  />
-                );
-              })}
-            </HStack>
-          ) : null}
+          <Circle position="absolute" right="14%" bottom="16%" size="14px" display={{ base: "none", md: "block" }} bg="pink.400" animation={animate(`${pulseDot} 2.5s ease-in-out infinite`)} aria-hidden="true" />
         </Box>
       </Grid>
 
-      {/* Mobile background selectors */}
-      {resolvedBackgrounds.length > 1 ? (
-        <HStack
-          display={{ base: "flex", lg: "none" }}
-          position="absolute"
-          right={4}
-          bottom={3}
-          zIndex={4}
-          spacing={1.5}
-          p={1.5}
-          bg={glassBg}
-          borderWidth="1px"
-          borderColor={glassBorder}
-          borderRadius="full"
-          backdropFilter="blur(14px)"
-        >
-          {resolvedBackgrounds.map((background, index) => {
-            const isActive = index === activeBackground;
-
-            return (
-              <Box
-                key={`mobile-${background}-${index}`}
-                as="button"
-                type="button"
-                aria-label={`Show hero background ${index + 1}`}
-                w={isActive ? "20px" : "7px"}
-                h="7px"
-                borderRadius="full"
-                bg={
-                  isActive
-                    ? "brand.500"
-                    : inactiveIndicatorBg
-                }
-                transition="all 0.3s ease"
-                onClick={() => setActiveBackground(index)}
-              />
-            );
-          })}
+      {backgrounds.length > 1 && (
+        <HStack display={{ base: "none", md: "flex" }} justify="center" spacing={0} pb="calc(8px + env(safe-area-inset-bottom, 0px))" mt={{ lg: -8 }} position="relative">
+          {backgrounds.map((src, index) => (
+            <Flex key={src} as="button" type="button" h="24px" minW="24px" px={1} align="center" justify="center" aria-label={`Show background ${index + 1}`} aria-current={index === active} onClick={() => setStep(index)}>
+              <Box w={index === active ? "22px" : "8px"} h="8px" borderRadius="full" bg={index === active ? "brand.500" : dotBg} transition="width 0.3s ease" />
+            </Flex>
+          ))}
         </HStack>
-      ) : null}
+      )}
     </Box>
   );
 };

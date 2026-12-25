@@ -29,8 +29,8 @@ const SectionCard = ({ title, icon, children, color }: any) => {
   return (
     <Box mb={{ base: 2, md: 4 }}>
       <Flex align="center" mb={4} gap={2}>
-        <Icon as={icon} color={labelColor} boxSize={4} />
-        <Text fontSize="11px" fontWeight="800" color={labelColor} letterSpacing="0.15em" textTransform="uppercase">
+        <Icon as={icon} color="brand.500" boxSize={4} />
+        <Text fontSize="xs" fontWeight="500" color={labelColor}>
           {title}
         </Text>
       </Flex>
@@ -228,21 +228,18 @@ const UserDrawer = ({
       footer={
         <Box>
           <Button
-            // w="full" h={{ base: "52px", md: "56px" }}
-            borderRadius={{base:"2xl"}}
-            size={{base:"md",md:"lg"}}
-            bgGradient="linear(to-r, #6269FF, #4F46E5)"
-            color="white"
-            // fontSize={{ base: "sm", md: "md" }} fontWeight="900" letterSpacing="0.1em"
-            _hover={{ transform: "translateY(-2px)", boxShadow: "0 10px 30px rgba(98,105,255,0.5)", bgGradient: "linear(to-r, #4F46E5, #6269FF)" }}
-            _active={{ transform: "translateY(0)" }}
-            transition="all 0.25s cubic-bezier(0.4, 0, 0.2, 1)"
+            borderRadius="xl"
+            size="md"
+            h="42px"
+            px={6}
+            colorScheme="brand"
+            fontSize="sm"
+            fontWeight="500"
             onClick={handleValidatedSubmit}
             isLoading={loading}
-            // border="1px solid"
-            // borderColor="rgba(255,255,255,0.1)"
+            boxShadow="xs"
           >
-            {userForm.id ? "Update User" : "Create User"}
+            {userForm.id ? "Update user" : "Create user"}
           </Button>
         </Box>
       }
@@ -282,18 +279,35 @@ const UserDrawer = ({
                   flexShrink={0}
                 />
                 <Box>
-                  <Text fontSize={{ base: "lg", md: "xl" }} fontWeight="900" letterSpacing="tight" lineHeight="1.2">
-                    <Box as="span" color={useColorModeValue("gray.800", "white")}>{userForm.id ? "EDIT " : "ADD "}</Box>
-                    <Box as="span" bgGradient="linear(to-r, #6269FF, #8A2BE2)" bgClip="text">
-                      USER
-                    </Box>
+                  <Text
+                    fontSize={{ base: "md", md: "lg" }}
+                    fontWeight="600"
+                    color={useColorModeValue("gray.800", "gray.100")}
+                    letterSpacing="-0.01em"
+                    lineHeight="1.2"
+                  >
+                    {userForm.id ? "Edit user" : "Add user"}
                   </Text>
-                  <Text fontSize="10px" color={useColorModeValue("gray.500", "gray.400")} fontWeight="700" letterSpacing="0.2em" mt={0.5}>
-                    {userForm.id ? "UPDATE USER DETAILS" : "CREATE A NEW USER"}
+                  <Text
+                    fontSize="xs"
+                    color={useColorModeValue("gray.500", "gray.400")}
+                    fontWeight="400"
+                    mt={0.5}
+                  >
+                    {userForm.id ? "Update user details" : "Create a new user account"}
                   </Text>
                 </Box>
               </HStack>
-              <Badge colorScheme="blue" px={3} py={1} borderRadius="full" fontSize="xs" fontWeight="bold">
+              <Badge
+                colorScheme="brand"
+                variant="subtle"
+                px={2.5}
+                py={1}
+                borderRadius="full"
+                fontSize="xs"
+                fontWeight="500"
+                textTransform="capitalize"
+              >
                 {userForm.role}
               </Badge>
             </HStack>
