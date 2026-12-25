@@ -6,7 +6,7 @@ import { AuthLayout } from "../../../components/auth/AuthLayout";
 import NextLink from "next/link";
 import { useSearchParams } from "next/navigation";
 import { getDefaultAuthenticatedRoute } from "../../config/utils/roleAccess";
-import { isValidPhoneNumber, normalizePhoneNumber } from "../../config/utils/phone";
+import { normalizePhoneNumber } from "../../config/utils/phone";
 import stores from "../../store/stores";
 import { observer } from "mobx-react-lite";
 
@@ -28,7 +28,8 @@ const LoginPage = observer(() => {
 
   const [step, setStep] = useState<Step>("phone");
   const [phone, setPhone] = useState("");
-  const hasValidPhone = isValidPhoneNumber(phone);
+  // The server checks whether a legacy ten-digit test login is allowed.
+  const hasValidPhone = /^\d{10}$/.test(phone);
   const [otpValue, setOtpValue] = useState(""); // single string e.g. "123456"
   const [token, setToken] = useState("");
   const [loading, setLoading] = useState(false);
@@ -55,7 +56,7 @@ const LoginPage = observer(() => {
 
   const handleRequestOtp = async () => {
     const normalizedPhone = normalizePhoneNumber(phone);
-    if (!isValidPhoneNumber(normalizedPhone)) {
+    if (!hasValidPhone) {
       setErrorText("ENTER A VALID 10-DIGIT NUMBER");
       return;
     }

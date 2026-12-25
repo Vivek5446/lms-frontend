@@ -65,6 +65,7 @@ type Props = {
   userSourceTab?: "all" | "manual" | "public_enrolled";
   setUserSourceTab?: (v: "all" | "manual" | "public_enrolled") => void;
   isPublicEnrolledUser?: (user: any) => boolean;
+  showCompany?: boolean;
   onOpenBulk?: () => void;
   onOpenCreate?: () => void;
   canOpenBulk?: boolean;
@@ -126,6 +127,7 @@ const UsersTable = ({
   userSourceTab = "all",
   setUserSourceTab,
   isPublicEnrolledUser,
+  showCompany = false,
   onOpenBulk,
   onOpenCreate,
   canOpenBulk = false,
@@ -179,6 +181,11 @@ const UsersTable = ({
               <Text fontWeight="semibold" fontSize="sm" color={statNumberColor}>
                 {user.name || "--"}
               </Text>
+              {showCompany && (
+                <Text fontSize="xs" color={muted}>
+                  {user.company?.company_name || "No company"}
+                </Text>
+              )}
               <HStack spacing={1}>
                 <Icon as={FiMail} boxSize={3} color={muted} />
                 <Text fontSize="xs" color={muted}>
@@ -592,6 +599,7 @@ const UsersTable = ({
             loading={loading}
             actions={{
               actionBtn: {
+                isReadOnly: isPublicEnrolledUser,
                 addKey: {
                   showAddButton: false,
                 },

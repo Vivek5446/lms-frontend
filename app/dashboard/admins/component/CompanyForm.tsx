@@ -193,8 +193,9 @@ const CompanyForm = ({ onSubmit, onClose, isLoading, initialValues, submitLabel 
       .trim()
       .min(2, "Company name should be at least 2 characters")
       .required("Company name is required"),
-    companyCode: Yup.string().trim().min(2, "Company code should be at least 2 characters").required("Company code is required"),
-    tenantSlug: Yup.string()
+    companyCode: lockTenantSettings ? Yup.string().optional() :
+      Yup.string().trim().min(2, "Company code should be at least 2 characters").required("Company code is required"),
+    tenantSlug: lockTenantSettings ? Yup.string().optional() : Yup.string()
       .trim()
       .matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers, and hyphens only")
       .required("Tenant slug is required"),

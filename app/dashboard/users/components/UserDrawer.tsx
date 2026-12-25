@@ -95,11 +95,11 @@ const buildUserFormErrors = ({
 
   if (!trimmedMobile) {
     errors.mobileNumber = "Mobile number is required.";
-  } else if (!isValidPhoneNumber(trimmedMobile)) {
+  } else if ((!userForm.id || trimmedMobile !== userForm.originalMobileNumber) && !isValidPhoneNumber(trimmedMobile)) {
     errors.mobileNumber = "Enter a valid 10-digit mobile number.";
   }
 
-  if (!trimmedDesignation) {
+  if ((!userForm.id || userForm.hadDesignation) && !trimmedDesignation) {
     errors.designation = "Designation is required.";
   }
 
@@ -421,7 +421,7 @@ const UserDrawer = ({
                 <CustomInput
                   label="Designation"
                   name="designation"
-                  required
+                  required={!userForm.id || userForm.hadDesignation}
                   placeholder="Enter designation"
                   value={userForm.designation}
                   error={validationErrors.designation}

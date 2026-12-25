@@ -13,6 +13,7 @@ import {
   AlertTitle,
   Box,
   Button,
+  Checkbox,
   VStack,
   useColorModeValue,
   useToast
@@ -48,6 +49,8 @@ type ManagerRow = {
 
 type UserFormState = {
   id?: string;
+  originalMobileNumber?: string;
+  hadDesignation?: boolean;
   code: string;
   profileId: string;
   name: string;
@@ -243,6 +246,7 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
   const debouncedSearch = useDebounce(search, 500);
   const [page, setPage] = useState(1);
   const [listTab, setListTab] = useState("user");
+  const [allCompanies, setAllCompanies] = useState(false);
   const [isUserDrawerOpen, setIsUserDrawerOpen] = useState(false);
   const [isBulkModalOpen, setIsBulkModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<any | null>(null);
@@ -272,8 +276,10 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
   const canEditUsers = hasPermission(auth.user, PERMISSION_KEYS.EDIT_USERS);
   const canAssignManagers = hasPermission(auth.user, PERMISSION_KEYS.ASSIGN_MANAGERS);
   const canDeleteUsers = canEditUsers;
-  const canOpenCreate = isSuperadmin || canCreateUsers || canCreateManagers || canCreateDepartmentHeads;
-  const canOpenBulk = isSuperadmin || canCreateUsers;
+  const canChooseScope = isSuperadmin && !embedded && !scopedCompanyIdProp;
+  const globalView = canChooseScope && allCompanies;
+  const canOpenCreate = !globalView && (isSuperadmin || canCreateUsers || canCreateManagers || canCreateDepartmentHeads);
+  const canOpenBulk = !globalView && (isSuperadmin || canCreateUsers);
   const showToast = useCallback(
     (options: any) =>
       toast({
@@ -284,7 +290,7 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
     [toast]
   );
   const isDepartmentHead = role === "departmenthead";
-  const scopedCompanyId = scopedCompanyIdProp || companyStore.getActiveCompanyId();
+  const scopedCompanyId = globalView ? "" : scopedCompanyIdProp || companyStore.getActiveCompanyId();
   const managedCompanies = companyStore.companies.data || [];
   const accountCompany =
     adminCompanySettings ||
@@ -305,9 +311,9 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
   const currentCompanyManagerLevels = getCompanyManagerLevels(
     accountCompany
   );
-  const activeCompanyManagerLevels = getCompanyManagerLevels(
-    scopedCompany || { managerLevels: currentCompanyManagerLevels }
-  );
+  const activeCompanyManagerLevels = globalView
+    ? managedCompanies.reduce((max: number, company: any) => Math.max(max, getCompanyManagerLevels(company)), 0)
+    : getCompanyManagerLevels(scopedCompany || { managerLevels: currentCompanyManagerLevels });
   const isManagerHierarchyEnabled = activeCompanyManagerLevels > 0;
   const managerCompanyId = isSuperadmin ? userForm.companyId : auth.company;
   const selectedUserCompany = isSuperadmin
@@ -606,6 +612,8 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
       confirmPassword: "",
       pic: user.pic ? { ...user.pic, file: null, isAdd: 0, isDeleted: 0, url: user.pic.url || "" } : { file: null, isAdd: 0, isDeleted: 0, url: "" },
       mobileNumber: normalizePhoneNumber(user.mobileNumber),
+      originalMobileNumber: normalizePhoneNumber(user.mobileNumber),
+      hadDesignation: Boolean(user.designation?.trim()),
       department: user.department || "",
       city: user.city || user.profileDetails?.personalInfo?.city || "",
       state: user.state || user.profileDetails?.personalInfo?.state || "",
@@ -686,10 +694,11 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
 
     const isDepartmentRequired = roleValue === "departmenthead";
 
-    if (!code || !name || !roleValue || !designation || !mobileNumber || (!userForm.id && !gender) || (isDepartmentRequired && !department)) {
+    const requiresDesignation = !userForm.id || userForm.hadDesignation;
+    if (!code || !name || !roleValue || (requiresDesignation && !designation) || !mobileNumber || (!userForm.id && !gender) || (isDepartmentRequired && !department)) {
       showToast({
         title: "Missing details",
-        description: `Employee code, full name, mobile number, designation, ${!userForm.id ? "gender, " : ""}${isDepartmentRequired ? "department, " : ""}and role are required.`,
+        description: "Complete all fields marked with an asterisk before saving.",
         status: "warning",
         duration: 3000,
       });
@@ -706,7 +715,8 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
       return;
     }
 
-    if (!isValidPhoneNumber(mobileNumber)) {
+    const phoneChanged = !userForm.id || mobileNumber !== userForm.originalMobileNumber;
+    if (phoneChanged && !isValidPhoneNumber(mobileNumber)) {
       showToast({
         title: "Invalid mobile number",
         description: "Enter a valid 10-digit mobile number before saving.",
@@ -797,14 +807,14 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
       code,
       name,
       email,
-      mobileNumber,
+      ...(phoneChanged ? { mobileNumber } : {}),
       department,
       city,
       state,
       country: userForm.country,
       address: userForm.address,
       bio: userForm.bio,
-      designation,
+      ...(designation ? { designation } : {}),
       joiningDate,
       dateOfBirth,
       gender: gender ? Number(gender) : undefined,
@@ -1116,6 +1126,18 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
     <Box bg="transparent" w="100%">
       <VStack align="stretch" spacing={{ base: 3.5, md: 5 }}>
 
+        {canChooseScope && (
+          <Checkbox
+            isChecked={allCompanies}
+            colorScheme="purple"
+            onChange={(event) => {
+              setAllCompanies(event.target.checked);
+              setPage(1);
+            }}
+          >
+            All companies, including users without a company
+          </Checkbox>
+        )}
         {isManagementBlocked ? (
           <Alert status="warning" borderRadius="2xl" alignItems="start">
             <AlertIcon mt={1} />
@@ -1136,6 +1158,7 @@ const UsersView = observer(({ scopedCompanyId: scopedCompanyIdProp, embedded = f
 />
 
 <UsersTable
+  showCompany={globalView}
   users={userStore.users}
   stats={userStore.stats}
   loading={userStore.loading}

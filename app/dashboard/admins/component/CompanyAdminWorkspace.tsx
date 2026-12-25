@@ -321,7 +321,10 @@ const CompanyAdminWorkspace = ({
   const handleEditSubmit = async (values: any) => {
     try {
       setLoading(true);
-      const payload = { ...values, mobileNumber: normalizePhoneNumber(values.mobileNumber), companyId: company._id };
+      const { originalMobileNumber, hadDesignation, ...fields } = values;
+      const payload = { ...fields, mobileNumber: normalizePhoneNumber(values.mobileNumber), companyId: company._id };
+      if (payload.mobileNumber === originalMobileNumber) delete payload.mobileNumber;
+      if (!hadDesignation && !payload.designation?.trim()) delete payload.designation;
       if (!payload.gender) delete payload.gender;
       delete payload.managers;
 
@@ -929,6 +932,8 @@ const CompanyAdminWorkspace = ({
                                 email: entry.email || (String(entry.username || "").includes("@") ? entry.username : ""),
                                 pic: entry.pic ? { ...entry.pic, file: null, isAdd: 0, isDeleted: 0, url: entry.pic.url || "" } : { file: null, isAdd: 0, isDeleted: 0, url: "" },
                                 mobileNumber: normalizePhoneNumber(entry.mobileNumber),
+                                originalMobileNumber: normalizePhoneNumber(entry.mobileNumber),
+                                hadDesignation: Boolean(entry.designation?.trim()),
                                 department: entry.department || "",
                                 city: entry.city || "",
                                 state: entry.state || "",

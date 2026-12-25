@@ -157,7 +157,7 @@ const MobileUsersList = ({
             const statusMeta = getUserStatusMeta(user);
             const isPublicEnrolled = Boolean(isPublicEnrolledUser?.(user));
             const companyName =
-              user.company?.name || user.company?.company_name;
+              user.company?.name || user.company?.company_name || (!user.companyId ? "No company" : "");
 
             return (
               <Box

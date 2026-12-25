@@ -18,6 +18,7 @@ const Pagination = ({
 }: PaginationProps) => {
   // Dynamic color variables for elegant Light/Dark mode support
   const hoverBg = useColorModeValue("gray.100", "whiteAlpha.200");
+  const hoverColor = useColorModeValue("teal.600", "teal.300");
   const activeBg = useColorModeValue("blue.500", "blue.400"); 
   const activeColor = useColorModeValue("white", "gray.900");
   const textColor = useColorModeValue("gray.600", "gray.300");
@@ -78,7 +79,7 @@ const Pagination = ({
               transition: "all 0.2s ease",
               _hover: {
                 bg: hoverBg,
-                color: useColorModeValue("teal.600", "teal.300"), // Accent text color on hover
+                color: hoverColor,
               },
             },
             ".pagination li.paginationActive a": {

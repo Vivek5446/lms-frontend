@@ -69,20 +69,24 @@ interface CustomTableProps {
 const TableActions: React.FC<any> = ({ actions, column, row }) => {
   const { actionBtn } = actions || {};
   const iconColor = useColorModeValue("gray.600", "gray.300");
+  const deleteColor = useColorModeValue("red.500", "red.400");
+  const cellBg = useColorModeValue("white", "gray.800");
+  const borderColor = useColorModeValue("gray.300", "gray.600");
+  const readOnly = actionBtn?.isReadOnly?.(row);
 
   return (
     <Td
       position={column?.props?.isSticky ? "sticky" : "relative"}
       right={column?.props?.isSticky ? "0" : undefined}
       zIndex={column?.props?.isSticky ? 10 : undefined}
-      bg={useColorModeValue("white", "gray.800")}
+      bg={cellBg}
       borderBottomWidth="1px"
-      borderBottomColor={useColorModeValue("gray.300", "gray.600")}
+      borderBottomColor={borderColor}
       p={1}
       textAlign="center"
     >
       <HStack gap={1} justify="center">
-        {actionBtn?.editKey?.showEditButton && (
+        {!readOnly && actionBtn?.editKey?.showEditButton && (
           <Tooltip label={actionBtn?.editKey?.title || "Edit"} hasArrow placement="top">
             <IconButton
               aria-label="edit"
@@ -193,14 +197,14 @@ const TableActions: React.FC<any> = ({ actions, column, row }) => {
           </Tooltip>
         )}
 
-        {actionBtn?.deleteKey?.showDeleteButton && (
+        {!readOnly && actionBtn?.deleteKey?.showDeleteButton && (
           <Tooltip label={actionBtn?.deleteKey?.title || "Delete"} hasArrow placement="top">
             <IconButton
               aria-label="delete"
               icon={<MdDelete />}
               size="sm"
               variant="ghost"
-              color={useColorModeValue("red.500", "red.400")}
+              color={deleteColor}
               _hover={{
                 bg: "red.50",
                 color: "red.600",
@@ -328,6 +332,10 @@ const CustomTable: React.FC<CustomTableProps> = ({
   const accent = useColorModeValue("brand.600", "brand.400");
   const borderColor = useColorModeValue("white", "brand.700");
   const rowHover = useColorModeValue("var(--color-primary-light, #EFF6FF)", "gray.800");
+  const searchBg = useColorModeValue("white", "gray.800");
+  const resetColor = useColorModeValue("gray.700", "gray.200");
+  const resetHoverBg = useColorModeValue("gray.100", "gray.700");
+  const serialBorder = useColorModeValue("gray.200", "gray.700");
   const shadow = useColorModeValue(
     "0 20px 40px -15px rgba(0,0,0,0.05), 0 0 0 1px rgba(0,0,0,0.02)",
     "0 20px 40px -15px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.05)"
@@ -385,7 +393,7 @@ const CustomTable: React.FC<CustomTableProps> = ({
               width="260px"
             
               borderRadius="full"
-              bg={useColorModeValue("white", "gray.800")}
+              bg={searchBg}
               borderColor={"brand.200"}
               _focus={{
                 borderColor: accent,
@@ -432,9 +440,9 @@ const CustomTable: React.FC<CustomTableProps> = ({
                   icon={<RepeatIcon/>}
                   variant="outline"
                   borderColor={borderColor}
-                  color={useColorModeValue("gray.700", "gray.200")}
+                  color={resetColor}
                   _hover={{
-                    bg: useColorModeValue("gray.100", "gray.700"),
+                    bg: resetHoverBg,
                     borderColor: "var(--color-primary-500, #2563EB)",
                   }}
                   borderRadius="full"
@@ -709,10 +717,7 @@ const CustomTable: React.FC<CustomTableProps> = ({
                     px={5}
                     fontSize="sm"
                     borderBottomWidth="1px"
-                    borderBottomColor={useColorModeValue(
-                      "gray.200",
-                      "gray.700"
-                    )}
+                    borderBottomColor={serialBorder}
                   >
                     {rowIndex + 1}
                   </Td>

@@ -134,7 +134,7 @@ const NotificationComponent = observer(() => {
           _active={{ bg: "blue.100" }}
           transition="background 0.2s ease, color 0.2s ease"
           icon={
-            <>
+            <Box as="span" display="inline-flex">
               <BellGlyph />
               {unreadCount > 0 && (
                 <Flex
@@ -158,7 +158,7 @@ const NotificationComponent = observer(() => {
                   {unreadCount > 99 ? "99+" : unreadCount}
                 </Flex>
               )}
-            </>
+            </Box>
           }
         />
       </PopoverTrigger>

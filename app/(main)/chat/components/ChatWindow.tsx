@@ -11,7 +11,12 @@ import {
 import { observer } from "mobx-react-lite";
 import { useSearchParams, useRouter } from "next/navigation";
 import stores from "../../../store/stores";
+import { getApiErrorMessage } from "../../../config/utils/apiError";
+import { readFileAsBase64 } from "../../../config/utils/utils";
 import { FiArrowLeft, FiMoreVertical, FiSend, FiX, FiPaperclip, FiAlertTriangle, FiTrash2, FiCheck, FiEdit } from "react-icons/fi";
+const CHAT_IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
 const ChatWindow = observer(() => {
   const { chatStore } = stores;
   const router = useRouter();
@@ -173,33 +178,32 @@ const ChatWindow = observer(() => {
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = ""; // Allow retrying the same file after a rejected upload.
     const roomId = chatStore.activeRoom?._id;
-    if (!file || !roomId) return;
-    
+    if (!file || !roomId || isUploading) return;
+
+    const showError = (description: string) =>
+      toast({ title: "Photo upload failed", description, status: "error", duration: 5000, isClosable: true });
+    if (file.size > MAX_IMAGE_BYTES) {
+      showError("Choose a photo that is 5 MB or smaller.");
+      return;
+    }
+    if (!CHAT_IMAGE_TYPES.includes(file.type)) {
+      showError("Choose a PNG, JPEG, GIF or WebP photo.");
+      return;
+    }
+
     setIsUploading(true);
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onloadend = async () => {
-      const base64String = reader.result as string;
-      const imageData = {
-        file: {
-          filename: file.name,
-          type: file.type,
-          buffer: base64String,
-        },
-      };
-      try {
-        const dt = await stores.auth.uploadFile(imageData);
-        const imageUrl = dt?.data;
-        if (imageUrl) {
-           chatStore.sendMessage(roomId, "", imageUrl, file.type);
-        }
-      } catch (err) {
-        console.error("Failed to upload file", err);
-      } finally {
-        setIsUploading(false);
-      }
-    };
+    try {
+      const buffer = await readFileAsBase64(file);
+      const result = await stores.auth.uploadFile({ file: { filename: file.name, type: file.type, buffer } });
+      if (!result?.data) throw new Error("No photo was returned. Please try again.");
+      chatStore.sendMessage(roomId, "", result.data, file.type);
+    } catch (err) {
+      showError(getApiErrorMessage(err, "Please try uploading the photo again."));
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   const renderMessageContent = (text: string) => {
@@ -807,7 +811,7 @@ const ChatWindow = observer(() => {
 
           <input 
             type="file" 
-            accept="image/*" 
+            accept={CHAT_IMAGE_TYPES.join(",")}
             ref={fileInputRef} 
             style={{ display: "none" }} 
             onChange={handleFileUpload} 
