@@ -323,6 +323,7 @@ export interface BookmarkedCourseItem extends PublicCourseItem {
 
 export interface MyCourseSectionProgressItem {
   sectionId: string;
+  lessonLocation?: string;
   title: string;
   progress: number;
   score: number | null;
@@ -677,6 +678,12 @@ function normalizeDateValue(value: unknown) {
   return normalizedValue || null;
 }
 
+function averageSectionProgress(sections: MyCourseSectionProgressItem[]) {
+  if (!sections.length) return 0;
+  const total = sections.reduce((sum, section) => sum + clampProgressValue(section.progress), 0);
+  return total === sections.length * 100 ? 100 : Math.min(99, Math.round(total / sections.length));
+}
+
 function recalculateModuleProgress(moduleRecord: MyCourseModuleProgressItem): MyCourseModuleProgressItem {
   const sections = Array.isArray(moduleRecord.sections) ? moduleRecord.sections : [];
   const completedCount = sections.filter((sectionRecord) => {
@@ -686,11 +693,7 @@ function recalculateModuleProgress(moduleRecord: MyCourseModuleProgressItem): My
     const currentValue = sectionRecord.lastAccessed ? new Date(sectionRecord.lastAccessed).getTime() : 0;
     return Math.max(latest, currentValue);
   }, 0);
-  const averageProgress = sections.length
-    ? Math.round(
-        sections.reduce((total, sectionRecord) => total + clampProgressValue(sectionRecord.progress), 0) / sections.length
-      )
-    : 0;
+  const averageProgress = averageSectionProgress(sections);
 
   return {
     ...moduleRecord,
@@ -2017,6 +2020,7 @@ class CourseStoreClass {
             ? normalizeDateValue(sectionProgress?.lastAccessed)
             : sectionRecord?.lastAccessed ?? null,
           contentType: sectionProgress?.contentType || sectionRecord?.contentType || "other",
+          lessonLocation: sectionProgress?.lessonLocation ?? sectionRecord?.lessonLocation ?? "",
           completedAt: Object.prototype.hasOwnProperty.call(sectionProgress || {}, "completedAt")
             ? normalizeDateValue(sectionProgress?.completedAt)
             : sectionRecord?.completedAt ?? null,
@@ -2074,12 +2078,7 @@ class CourseStoreClass {
         const allSections = nextModules.flatMap((moduleRecord) => moduleRecord.sections || []);
 
         if (!courseProgress) {
-          derivedCourseProgress = allSections.length
-            ? Math.round(
-                allSections.reduce((total, sectionRecord) => total + clampProgressValue(sectionRecord.progress), 0) /
-                  allSections.length
-              )
-            : 0;
+          derivedCourseProgress = averageSectionProgress(allSections);
           derivedCourseStatus = deriveEnrollmentStatusFromLessonStatus(
             deriveAggregateLessonStatus(nextModules.map((moduleRecord) => moduleRecord.lessonStatus)),
             derivedCourseProgress

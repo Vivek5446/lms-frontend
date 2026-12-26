@@ -384,6 +384,7 @@ interface CourseDetailsProps {
   onRefreshProgress?: () => void | Promise<void>;
   onRefreshAnswers?: () => void | Promise<void>;
   onNonScormOpened?: () => void | Promise<void>;
+  onDocumentProgress?: (section: CourseLaunchSection, page: number, completed: boolean) => Promise<void>;
   onNonScormCompleted?: () => void | Promise<void>;
   onNonScormProgressUpdate?: (
     data: InlineVideoProgressPayload
@@ -410,6 +411,7 @@ export default function CourseDetails({
   onRefreshProgress,
   onRefreshAnswers,
   onNonScormOpened,
+  onDocumentProgress,
   onNonScormCompleted,
   onNonScormProgressUpdate,
   onNonScormStartOver,
@@ -1591,7 +1593,7 @@ export default function CourseDetails({
 
               <div className="border-b border-border/75 bg-muted/25 sm:p-4">
                 <div className="overflow-hidden rounded-[1.4rem] border border-border bg-background shadow-inner">
-                  <div className="aspect-video w-full">
+                  <div className={activeLaunchSection?.contentKind === "document" ? "h-[70dvh] min-h-[360px] w-full" : "aspect-video w-full"}>
                     {!activeLaunchSection ? (
                       <div className="relative flex h-full flex-col items-center justify-center overflow-hidden px-6 text-center">
                         <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-background to-accent/20" />
@@ -1708,6 +1710,12 @@ export default function CourseDetails({
                         initialProgress={Number(
                           activeSectionTracking?.progress || 0
                         )}
+                        initialPage={Number(activeSectionTracking?.lessonLocation) || undefined}
+                        onDocumentProgress={
+                          isAssignedCourseView && onDocumentProgress && activeLaunchSection.contentKind === "document"
+                            ? (page, completed) => onDocumentProgress(activeLaunchSection, page, completed)
+                            : undefined
+                        }
                         onOpened={
                           isAssignedCourseView && activeLaunchSection.contentKind ===
                           "video"

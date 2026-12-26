@@ -25,6 +25,8 @@ interface CourseAssetModalProps {
   showCloseButton?: boolean;
   initialTime?: number;
   initialProgress?: number;
+  initialPage?: number;
+  onDocumentProgress?: (page: number, completed: boolean) => Promise<void>;
   onBack: () => void;
   onOpened?: () => void | Promise<void>;
   onCompleted?: () => void | Promise<void>;
@@ -44,6 +46,8 @@ export default function CourseAssetModal({
   showCloseButton = true,
   initialTime = 0,
   initialProgress = 0,
+  initialPage,
+  onDocumentProgress,
   onBack,
   onOpened,
   onCompleted,
@@ -392,6 +396,19 @@ export default function CourseAssetModal({
     }
 
     if (assetKind === "document") {
+      if (isInline) {
+        return (
+          <PdfDocumentViewer
+            key={assetUrl}
+            url={protectedAssetUrl}
+            title={title}
+            lesson
+            initialPage={initialPage}
+            completed={initialProgress >= 100}
+            onProgress={onDocumentProgress}
+          />
+        );
+      }
       const isPdfDocument =
         isPdfAssetUrl(assetUrl, title) || isPdfAssetUrl(protectedAssetUrl, title);
 

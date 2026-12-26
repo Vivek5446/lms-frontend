@@ -1,11 +1,12 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { useToast } from "@chakra-ui/react";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { AnimatePresence, motion } from "framer-motion";
-import { Award, ChevronDown, ChevronUp, FileText, FolderTree, Layers, Plus, Rocket, Trash2, Upload, Video } from "lucide-react";
+import { Award, ChevronDown, ChevronUp, FileText, FolderTree, Layers, Plus, Trash2, Upload, Video } from "lucide-react";
 import { useEffect, useState } from "react";
 import CourseQuizBuilder from "../components/CourseQuizBuilder";
 import {
@@ -15,11 +16,11 @@ import {
   CourseStructureState,
   createEmptyModule,
   createEmptyModuleSection,
-  createStoredFile,
   createStudyMaterialFiles,
   createUrlStoredFile,
   getFileKindLabel,
-  inferModuleUploadKind,
+  lessonFileForSection,
+  lessonUploads,
 } from "../courseForm";
 import { FormField } from "./component/FormField";
 import { StepWrapper } from "./component/StepWrapper";
@@ -31,6 +32,7 @@ interface Step2StructureProps {
 }
 
 export default function Step2Structure({ value, onChange, onProgressChange }: Step2StructureProps) {
+  const toast = useToast();
   const [openModuleId, setOpenModuleId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -132,18 +134,16 @@ export default function Step2Structure({ value, onChange, onProgressChange }: St
     });
   };
 
-  const handleSectionFileChange = (moduleId: string, sectionId: string, fileList: FileList | null) => {
-    const file = fileList?.[0];
-
-    if (!file) {
+  const handleSectionFileChange = (moduleId: string, section: CourseModuleSectionInput, input: HTMLInputElement) => {
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file || section.contentType === "video_url") return;
+    const contentFile = lessonFileForSection(section, file);
+    if (!contentFile) {
+      toast({ title: lessonUploads[section.contentType].prompt, description: "Choose a non-empty file matching the selected lesson type.", status: "error" });
       return;
     }
-
-    updateSection(moduleId, sectionId, {
-      contentType: inferModuleUploadKind(file) === "scorm" || inferModuleUploadKind(file) === "zip" ? "scorm_upload" : "video_upload",
-      videoUrl: "",
-      contentFile: createStoredFile(file, inferModuleUploadKind(file)),
-    });
+    updateSection(moduleId, section.id, { videoUrl: "", contentFile });
   };
 
   const updateModuleQuiz = (moduleId: string, quiz: CourseQuizInput) => {
@@ -259,8 +259,14 @@ export default function Step2Structure({ value, onChange, onProgressChange }: St
               className="bg-background border-border rounded-xl h-11 max-w-xs"
             />
           </FormField>
-          <div className="rounded-xl bg-background border border-border p-4 text-sm text-muted-foreground">
-            Each section can have one primary source: uploaded video, video URL, or SCORM package. Study materials belong to sections.
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-background border border-border p-4">
+            <div className="flex-1 min-w-48">
+              <h3 className="font-semibold text-foreground">Course modules</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Use PDFs only or mix them with video and SCORM lessons. You can also add modules later.</p>
+            </div>
+            <Button type="button" onClick={addModule} className="rounded-xl">
+              <Plus className="w-4 h-4 mr-2" /> Add Module
+            </Button>
           </div>
         </div>
 
@@ -404,7 +410,7 @@ export default function Step2Structure({ value, onChange, onProgressChange }: St
                               <div>
                                 <p className="text-sm font-semibold text-foreground">Module Sections</p>
                                 <p className="text-xs text-muted-foreground">
-                                  Add sections with SCORM or MP4 content, then attach PDFs separately as study material.
+                                  Use a PDF as the lesson itself or attach it as optional study material.
                                 </p>
                               </div>
                               <Button type="button" variant="outline" className="rounded-xl" onClick={() => addSection(module.id)}>
@@ -475,6 +481,7 @@ export default function Step2Structure({ value, onChange, onProgressChange }: St
                                       >
                                         <option value="video_upload">Video Upload</option>
                                         <option value="video_url">Video URL</option>
+                                        <option value="document_upload">Document (PDF)</option>
                                         <option value="scorm_upload">SCORM Upload</option>
                                       </select>
                                     </FormField>
@@ -491,17 +498,19 @@ export default function Step2Structure({ value, onChange, onProgressChange }: St
                                           <input
                                             type="file"
                                             className="hidden"
-                                            accept={section.contentType === "scorm_upload" ? ".zip,.scorm,application/zip,application/x-zip-compressed" : "video/mp4,video/*"}
-                                            onChange={(event) => handleSectionFileChange(module.id, section.id, event.target.files)}
+                                            accept={lessonUploads[section.contentType].accept}
+                                            onChange={(event) => handleSectionFileChange(module.id, section, event.target)}
                                           />
                                           {section.contentType === "video_upload" ? (
                                             <Video className="w-5 h-5 text-muted-foreground" />
+                                          ) : section.contentType === "document_upload" ? (
+                                            <FileText className="w-5 h-5 text-muted-foreground" />
                                           ) : (
                                             <Upload className="w-5 h-5 text-muted-foreground" />
                                           )}
                                           <div className="flex-1 min-w-0">
                                             <span className="block text-sm text-muted-foreground truncate">
-                                              {section.contentFile ? section.contentFile.name : section.contentType === "scorm_upload" ? "Upload one SCORM ZIP" : "Upload one video file"}
+                                              {section.contentFile?.name || lessonUploads[section.contentType].prompt}
                                             </span>
                                             {section.contentFile && (
                                               <span className="block text-xs text-step-2 mt-1">
@@ -668,29 +677,6 @@ export default function Step2Structure({ value, onChange, onProgressChange }: St
           ) : null}
         </section>
 
-        <div className="rounded-2xl border border-blue-200 bg-blue-50/75 p-5 dark:border-blue-900/40 dark:bg-blue-950/20">
-          <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-xl bg-blue-600/10 flex items-center justify-center shrink-0 text-blue-600 font-bold text-base">
-              ℹ️
-            </div>
-            <div>
-              <h4 className="font-semibold text-blue-950 dark:text-blue-200 text-sm">Post-Creation Module Upload</h4>
-              <p className="text-xs text-blue-800 dark:text-blue-300 mt-1 leading-relaxed">
-                Modules are added after the course is created to ensure fast processing and stability. Please complete the basic course details to finish setup, then use <strong>"Add Modules"</strong> on your dashboard to upload module content.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {value.modules.length === 0 && (
-          <div className="text-center py-10 bg-card rounded-2xl border border-dashed border-border p-6">
-            <Rocket className="w-10 h-10 text-step-2 mx-auto mb-3" />
-            <p className="font-semibold text-foreground mb-1">Course Setup In Progress</p>
-            <p className="text-sm text-muted-foreground max-w-md mx-auto">
-              Finish setting up pricing and visibility in the next steps. Once created, open your course card and click <strong>"Add Modules"</strong> to upload SCORM, video lessons, PDF materials, and quizzes.
-            </p>
-          </div>
-        )}
       </div>
     </StepWrapper>
   );

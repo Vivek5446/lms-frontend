@@ -44,7 +44,7 @@ export interface CourseModuleSectionInput {
   title: string;
   description: string;
   isFreePreview: boolean;
-  contentType: "video_upload" | "video_url" | "scorm_upload";
+  contentType: "video_upload" | "video_url" | "document_upload" | "scorm_upload";
   videoUrl: string;
   contentFile: StoredFile | null;
   studyMaterials: StoredFile[];
@@ -177,11 +177,16 @@ export function formatTaxonomyLabel(value: unknown) {
   return label.replace(/\b\w/g, (match) => match.toUpperCase());
 }
 
+export const lessonUploads = {
+  video_upload: { accept: "video/mp4,video/*", prompt: "Upload one video file" },
+  document_upload: { accept: ".pdf,application/pdf", prompt: "Upload one PDF" },
+  scorm_upload: { accept: ".zip,.scorm,application/zip,application/x-zip-compressed", prompt: "Upload one SCORM ZIP" },
+};
+
 export function inferModuleUploadKind(file: File): StoredFileKind {
   const extension = getFileExtension(file.name);
-  const normalizedName = file.name.toLowerCase();
-
-  if (extension === "scorm" || normalizedName.includes("scorm")) {
+  if (extension === "pdf") return "document";
+  if (extension === "scorm") {
     return "scorm";
   }
 
@@ -189,15 +194,23 @@ export function inferModuleUploadKind(file: File): StoredFileKind {
     return "zip";
   }
 
-  if (file.type.startsWith("video/")) {
+  if (file.type.startsWith("video/") || ["mp4", "mov", "avi", "mkv", "webm"].includes(extension)) {
     return "video";
   }
 
-  if (file.type === "application/pdf" || extension === "pdf") {
-    return "document";
-  }
-
   return "other";
+}
+
+export function lessonFileForSection(section: CourseModuleSectionInput, file: File) {
+  const kind = inferModuleUploadKind(file);
+  const expected = kind === "document" ? "document_upload" : kind === "video" ? "video_upload"
+    : kind === "zip" || kind === "scorm" ? "scorm_upload" : null;
+  return file.size > 0 && section.contentType === expected ? createStoredFile(file, kind) : null;
+}
+
+export function missingLessonPdf(section: CourseModuleSectionInput) {
+  return section.contentType === "document_upload" &&
+    !(section.contentFile?.kind === "document" && (section.contentFile.file || section.contentFile.previewUrl));
 }
 
 export function createStoredFile(file: File, kind: StoredFileKind, previewUrl?: string): StoredFile {
@@ -568,8 +581,9 @@ export function collectCourseUploadFiles(courseForm: CourseFormState) {
   };
 }
 
-function getExistingSectionContentType(content: any): CourseModuleSectionInput["contentType"] {
+export function getExistingSectionContentType(content: any): CourseModuleSectionInput["contentType"] {
   const kind = String(content?.kind || "").trim().toLowerCase();
+  if (kind === "document") return "document_upload";
   if (kind === "scorm" || kind === "zip") {
     return "scorm_upload";
   }

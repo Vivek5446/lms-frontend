@@ -1,12 +1,16 @@
 "use client";
 
-import { Minus, Plus, RotateCcw } from "lucide-react";
+import { ChevronLeft, ChevronRight, Minus, Plus, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 interface PdfDocumentViewerProps {
   url: string;
   title: string;
   onErrorFallback?: () => void;
+  lesson?: boolean;
+  initialPage?: number;
+  completed?: boolean;
+  onProgress?: (page: number, completed: boolean) => Promise<void>;
 }
 
 const MIN_ZOOM = 0.75;
@@ -17,6 +21,10 @@ export default function PdfDocumentViewer({
   url,
   title,
   onErrorFallback,
+  lesson = false,
+  initialPage,
+  completed = false,
+  onProgress,
 }: PdfDocumentViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRefs = useRef<Map<number, HTMLCanvasElement>>(new Map());
@@ -28,6 +36,44 @@ export default function PdfDocumentViewer({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [containerWidth, setContainerWidth] = useState(0);
   const [zoom, setZoom] = useState(1);
+  const savedPage = initialPage && Number.isSafeInteger(initialPage) && initialPage > 0 ? initialPage : 0;
+  const [page, setPage] = useState(savedPage || 1);
+  const [renderedPage, setRenderedPage] = useState(0);
+  const [savingCompletion, setSavingCompletion] = useState(false);
+  const [failedSave, setFailedSave] = useState<{ page: number; finish: boolean } | null>(null);
+  const saveQueue = useRef(Promise.resolve());
+  const lastRequestedPage = useRef(savedPage);
+  const progressHandler = useRef(onProgress);
+
+  useEffect(() => {
+    progressHandler.current = onProgress;
+  }, [onProgress]);
+
+  // Keep page writes ordered. Skip intermediate pages if the learner navigates faster than the network.
+  function savePage(number: number, finish = false) {
+    const save = progressHandler.current;
+    if (!save) return;
+    lastRequestedPage.current = number;
+    setFailedSave(null);
+    if (finish) setSavingCompletion(true);
+    saveQueue.current = saveQueue.current.then(async () => {
+      if (!finish && lastRequestedPage.current !== number) return;
+      try {
+        await save(number, finish);
+        setFailedSave(null);
+      } catch {
+        setFailedSave({ page: number, finish });
+      } finally {
+        if (finish) setSavingCompletion(false);
+      }
+    });
+  }
+
+  useEffect(() => {
+    if (lesson && renderedPage && renderedPage !== lastRequestedPage.current && !completed) {
+      savePage(renderedPage);
+    }
+  }, [lesson, renderedPage, completed]);
 
   useEffect(() => {
     onErrorFallbackRef.current = onErrorFallback;
@@ -70,6 +116,7 @@ export default function PdfDocumentViewer({
     const loadPdf = async () => {
       try {
         const pdfjs = await import("pdfjs-dist");
+        if (isCancelled) return;
         pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 
         loadingTask = pdfjs.getDocument({
@@ -83,6 +130,7 @@ export default function PdfDocumentViewer({
         }
 
         pdfDocRef.current = pdfDoc;
+        setPage((current) => Math.min(current, pdfDoc.numPages));
         setNumPages(pdfDoc.numPages || 0);
         setIsLoading(false);
       } catch (error: any) {
@@ -115,20 +163,22 @@ export default function PdfDocumentViewer({
       const targetWidth = Math.max(containerWidth - horizontalPadding, 200);
       const dpr = Math.min(window.devicePixelRatio || 1, 3);
 
-      for (let pageNumber = 1; pageNumber <= numPages; pageNumber += 1) {
+      const firstPage = lesson ? page : 1;
+      const lastPage = lesson ? page : numPages;
+      for (let pageNumber = firstPage; pageNumber <= lastPage; pageNumber += 1) {
         if (isCancelled) return;
 
         const canvas = canvasRefs.current.get(pageNumber);
         if (!canvas) continue;
 
         try {
-          const page = await pdfDoc.getPage(pageNumber);
+          const pdfPage = await pdfDoc.getPage(pageNumber);
           if (isCancelled) return;
 
-          const baseViewport = page.getViewport({ scale: 1 });
+          const baseViewport = pdfPage.getViewport({ scale: 1 });
           const fitScale = targetWidth / baseViewport.width;
           const renderScale = fitScale * zoom;
-          const viewport = page.getViewport({ scale: renderScale });
+          const viewport = pdfPage.getViewport({ scale: renderScale });
 
           const context = canvas.getContext("2d");
           if (!context) continue;
@@ -138,19 +188,20 @@ export default function PdfDocumentViewer({
           canvas.style.width = `${Math.floor(viewport.width)}px`;
           canvas.style.height = `${Math.floor(viewport.height)}px`;
 
-          context.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-          const renderTask = page.render({
+          const renderTask = pdfPage.render({
             canvasContext: context,
+            transform: [dpr, 0, 0, dpr, 0, 0],
             viewport,
           });
           activeRenderTasks.push(renderTask);
 
           await renderTask.promise;
+          if (!isCancelled && lesson) setRenderedPage(pageNumber);
         } catch (error: any) {
-          if (error?.name === "RenderingCancelledException") {
-            return;
-          }
+          if (isCancelled || error?.name === "RenderingCancelledException") return;
+          setLoadError("Unable to display this PDF page. Please reopen the document.");
+          onErrorFallbackRef.current?.();
+          return;
         }
       }
     };
@@ -167,7 +218,13 @@ export default function PdfDocumentViewer({
         }
       }
     };
-  }, [numPages, containerWidth, zoom]);
+  }, [numPages, containerWidth, zoom, lesson, page]);
+
+  const changePage = (next: number) => {
+    containerRef.current?.scrollTo(0, 0);
+    setRenderedPage(0);
+    setPage(next);
+  };
 
   if (loadError) {
     return (
@@ -178,7 +235,35 @@ export default function PdfDocumentViewer({
   }
 
   return (
-    <div className="relative flex h-full w-full flex-col bg-slate-200">
+    <div className="relative flex h-full min-h-0 w-full flex-col bg-slate-200">
+      {lesson && numPages > 0 && (
+        <div className="flex flex-wrap items-center justify-center gap-2 border-b bg-white px-2 py-1.5 text-xs font-medium text-slate-800 sm:justify-between">
+          <div className="flex items-center gap-2">
+            <button type="button" aria-label="Previous page" disabled={page <= 1 || savingCompletion}
+              className="rounded-md p-1.5 hover:bg-slate-100 disabled:opacity-30" onClick={() => changePage(page - 1)}>
+              <ChevronLeft size={18} />
+            </button>
+            <span aria-live="polite" className="tabular-nums">Page {page} of {numPages}</span>
+            <button type="button" aria-label="Next page" disabled={page >= numPages || savingCompletion || renderedPage !== page}
+              className="rounded-md p-1.5 hover:bg-slate-100 disabled:opacity-30" onClick={() => changePage(page + 1)}>
+              <ChevronRight size={18} />
+            </button>
+          </div>
+          {failedSave?.page === renderedPage && !completed && (
+            <button type="button" className="text-red-700 underline" onClick={() => savePage(page, failedSave.finish)}>
+              Progress not saved. Retry
+            </button>
+          )}
+          {onProgress && (
+            <button type="button" disabled={completed || savingCompletion || page !== numPages || renderedPage !== page}
+              title={page === numPages ? undefined : "Reach the last page to complete this lesson"}
+              className="rounded-lg bg-emerald-700 px-3 py-2 text-white disabled:opacity-60"
+              onClick={() => savePage(page, true)}>
+              {completed ? "Completed" : savingCompletion ? "Saving…" : "Mark as Completed"}
+            </button>
+          )}
+        </div>
+      )}
       <div
         ref={containerRef}
         aria-label={title}
@@ -197,11 +282,12 @@ export default function PdfDocumentViewer({
               zoom > 1 ? "items-start" : "items-center"
             }`}
           >
-            {Array.from({ length: numPages }, (_, index) => {
-              const pageNumber = index + 1;
+            {Array.from({ length: lesson ? 1 : numPages }, (_, index) => {
+              const pageNumber = lesson ? page : index + 1;
               return (
                 <canvas
                   key={pageNumber}
+                  aria-label={`${title}, page ${pageNumber}`}
                   ref={(node) => {
                     if (node) {
                       canvasRefs.current.set(pageNumber, node);
@@ -220,10 +306,11 @@ export default function PdfDocumentViewer({
       {!isLoading && numPages > 0 ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center px-3">
           <div className="pointer-events-auto inline-flex items-center gap-1 rounded-full border border-slate-700/20 bg-slate-900/90 px-2.5 py-1.5 text-white shadow-lg backdrop-blur-md">
-            <span className="px-2 text-[11px] font-medium text-slate-200">
-              {numPages} {numPages === 1 ? "page" : "pages"}
-            </span>
-            <div className="h-3.5 w-px bg-white/15" />
+            {!lesson && (
+              <span className="px-2 text-[11px] font-medium text-slate-200">
+                {numPages} {numPages === 1 ? "page" : "pages"}
+              </span>
+            )}
             <button
               type="button"
               onClick={() => setZoom((z) => Math.max(MIN_ZOOM, Number((z - ZOOM_STEP).toFixed(2))))}

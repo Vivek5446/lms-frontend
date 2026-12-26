@@ -12,7 +12,7 @@ import Step3Progress from "./steps/Step3Progress";
 import Step4Pricing from "./steps/Step4Pricing";
 import Step7Preview from "./steps/Step7Preview";
 import Step8Review from "./steps/Step8Review";
-import { CourseFormState, buildCoursePayload, collectCourseUploadFiles, courseToFormState, initialCourseFormState } from "./courseForm";
+import { CourseFormState, buildCoursePayload, collectCourseUploadFiles, courseToFormState, initialCourseFormState, missingLessonPdf } from "./courseForm";
 import { courseStore } from "@/app/store/courseStore/courseStore";
 import stores from "@/app/store/stores";
 
@@ -162,6 +162,11 @@ function CourseList({ mode = "create", courseId, initialCourse, initialFolderId,
   };
 
   const handleSave = async (action: "draft" | "publish") => {
+    if (courseForm.structure.modules.some(module => module.sections.some(missingLessonPdf))) {
+      courseStore.error = "Upload a PDF for each document lesson before saving.";
+      setCurrentStep(1);
+      return;
+    }
     if (
       action === "publish" &&
       courseForm.basicInfo.visibilityType === "public" &&

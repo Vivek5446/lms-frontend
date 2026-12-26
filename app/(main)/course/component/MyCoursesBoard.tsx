@@ -8,7 +8,6 @@ import CourseQuizPlayer from "@/app/dashboard/course/quiz/CourseQuizPlayer";
 import {
   CourseLaunchSection,
   getCourseSectionProgress,
-  isScormLaunchSection,
 } from "@/app/dashboard/course/scorm/sectionTracking";
 import { CourseQuizForLearner, MyCourseSectionProgressItem, courseStore } from "@/app/store/courseStore/courseStore";
 import { managerStore } from "@/app/store/managerStore/managerStore";
@@ -259,16 +258,11 @@ const MyCoursesBoard = observer(
       courseStore.fetchCourseQuizzes(activeCourseId).catch(() => undefined);
     }, [activeCourse?._id, isCourseEnrolled, requestedCourseId]);
 
-    const initialScormProgress = useMemo(
-      () => getCourseSectionProgress(activeCourse, playerSection?.sectionId),
-      [activeCourse, playerSection?.sectionId],
-    );
-
     useEffect(() => {
       setLatestSectionProgress(null);
 
       const courseId = String(activeCourse?._id || "").trim();
-      if (!courseId || !playerSection || !isCourseEnrolled || isScormLaunchSection(playerSection)) {
+      if (!courseId || !playerSection || !isCourseEnrolled || playerSection.contentKind !== "video") {
         return;
       }
 
@@ -304,8 +298,10 @@ const MyCoursesBoard = observer(
     ]);
 
     const initialSectionProgress = useMemo(
-      () => latestSectionProgress || getCourseSectionProgress(activeCourse, playerSection?.sectionId),
-      [activeCourse, latestSectionProgress, playerSection?.sectionId],
+      () => latestSectionProgress?.sectionId === playerSection?.sectionId
+        ? latestSectionProgress
+        : getCourseSectionProgress(activeCourse, playerSection?.sectionId),
+      [activeCourse, activeCourse?.progressModules, latestSectionProgress, playerSection?.sectionId],
     );
 
     const filteredCourses = useMemo(() => {
@@ -432,6 +428,27 @@ const MyCoursesBoard = observer(
           status: "error",
           duration: 4000,
         });
+      }
+    };
+
+    const saveDocumentProgress = async (section: CourseLaunchSection, page: number, completed: boolean) => {
+      const courseId = activeCourse?._id;
+      if (!courseId || !isCourseEnrolled) throw new Error("Enrollment required.");
+
+      const ids = { courseId, moduleId: section.moduleId, sectionId: section.sectionId };
+      const data = await courseStore.updateSectionProgress({
+        ...ids,
+        contentType: "document",
+        status: completed ? "completed" : "in_progress",
+        lessonLocation: String(page),
+      });
+      if (!data?.sectionProgress) throw new Error("Unable to save reading progress.");
+      courseStore.applyRealtimeSectionProgressUpdate({ ...ids, data });
+      if (completed) {
+        void courseStore.fetchCourseQuizzes(courseId).catch(() => undefined);
+        if (data.courseProgress?.isCompleted && activeCourse.progression?.certificateEnabled !== false) {
+          void courseStore.fetchMyCertificate(courseId).catch(() => undefined);
+        }
       }
     };
 
@@ -587,6 +604,7 @@ const MyCoursesBoard = observer(
             onEnrollCourse={!isCourseEnrolled ? handleEnrollCourse : undefined}
             isEnrolling={courseStore.enrollmentCourseId === requestedCourseId}
             activeSectionProgress={initialSectionProgress}
+            onDocumentProgress={isCourseEnrolled ? saveDocumentProgress : undefined}
             onRefreshAnswers={() => {
               const activeCourseId = activeCourse._id;
               if (!activeCourseId) {

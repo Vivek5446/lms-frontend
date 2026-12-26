@@ -66,7 +66,10 @@ import {
   createStudyMaterialFiles,
   createUrlStoredFile,
   getFileKindLabel,
-  inferModuleUploadKind,
+  getExistingSectionContentType,
+  lessonFileForSection,
+  lessonUploads,
+  missingLessonPdf,
   mapExistingQuiz,
   summarizeQuiz,
 } from "../courseForm";
@@ -149,12 +152,7 @@ export default function ModuleManagementDrawer({
           title: sec.title || "",
           description: sec.description || "",
           isFreePreview: sec.isFreePreview === true,
-          contentType:
-            sec.content?.kind === "scorm" || sec.content?.kind === "zip"
-              ? "scorm_upload"
-              : sec.content?.sourceType === "url"
-                ? "video_url"
-                : "video_upload",
+          contentType: getExistingSectionContentType(sec.content),
           videoUrl: sec.content?.sourceType === "url" ? String(sec.content?.previewUrl || "") : "",
           contentFile: createExistingStoredFile(sec.content, `Section ${sIdx + 1} content`),
           studyMaterials: Array.isArray(sec.studyMaterial)
@@ -288,15 +286,17 @@ export default function ModuleManagementDrawer({
     });
   };
 
-  const handleSectionFileChange = (moduleId: string, sectionId: string, fileList: FileList | null) => {
-    const file = fileList?.[0];
-    if (!file) return;
-    const kind = inferModuleUploadKind(file);
-    updateSection(moduleId, sectionId, {
-      contentType: kind === "scorm" || kind === "zip" ? "scorm_upload" : "video_upload",
-      videoUrl: "",
-      contentFile: createStoredFile(file, kind),
-    });
+  const handleSectionFileChange = (moduleId: string, section: CourseModuleSectionInput, input: HTMLInputElement) => {
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file || section.contentType === "video_url") return;
+    const contentFile = lessonFileForSection(section, file);
+    if (!contentFile) {
+      setErrorMessage(lessonUploads[section.contentType].prompt + ". Choose a non-empty file matching the selected lesson type.");
+      return;
+    }
+    setErrorMessage(null);
+    updateSection(moduleId, section.id, { videoUrl: "", contentFile });
   };
 
   const handleModuleThumbnailChange = (moduleId: string, fileList: FileList | null) => {
@@ -380,6 +380,10 @@ export default function ModuleManagementDrawer({
       return;
     }
 
+    if (formState.sections.some(missingLessonPdf)) {
+      setErrorMessage("Upload a PDF for each document lesson before saving.");
+      return;
+    }
     setSavingModuleId(key);
     setSaveProgress(10);
     setErrorMessage(null);
@@ -425,8 +429,7 @@ export default function ModuleManagementDrawer({
         let contentPayload: any = null;
         if (sec.contentFile?.file) {
           contentFileName = sec.contentFile.file.name;
-          const ext = sec.contentFile.file.name.split(".").pop()?.toLowerCase() || "";
-          const isScorm = ext === "zip";
+          const isScorm = sec.contentType === "scorm_upload";
           const fieldName = isScorm ? "scormZip" : "contentMedia";
           formData.append(fieldName, sec.contentFile.file);
           contentUpload = { field: fieldName, index: contentUploadCounts[fieldName]++ };
@@ -850,7 +853,7 @@ export default function ModuleManagementDrawer({
               icon={<FiLayers size={18} />}
               eyebrow="Step 2"
               title={`Module sections (${formState.sections.length})`}
-              description="Build each section with one primary source: uploaded video, video URL, or SCORM package."
+              description="Choose a PDF, uploaded video, video URL or SCORM package for each lesson."
               action={
                 <Button
                   size="sm"
@@ -992,6 +995,7 @@ export default function ModuleManagementDrawer({
                         >
                           <option value="video_upload">Video Upload</option>
                           <option value="video_url">Video URL</option>
+                          <option value="document_upload">Document (PDF)</option>
                           <option value="scorm_upload">SCORM Upload</option>
                         </Select>
                       </Box>
@@ -1017,13 +1021,9 @@ export default function ModuleManagementDrawer({
                         <UploadBox compact>
                           <input
                             type="file"
-                            accept={
-                              section.contentType === "scorm_upload"
-                                ? ".zip,.scorm,application/zip,application/x-zip-compressed"
-                                : "video/mp4,video/*"
-                            }
+                            accept={lessonUploads[section.contentType].accept}
                             onChange={(e) =>
-                              handleSectionFileChange(key, section.id, e.target.files)
+                              handleSectionFileChange(key, section, e.target)
                             }
                             style={{ display: "none" }}
                           />
@@ -1040,6 +1040,8 @@ export default function ModuleManagementDrawer({
                           >
                             {section.contentType === "video_upload" ? (
                               <FiVideo size={17} />
+                            ) : section.contentType === "document_upload" ? (
+                              <FiFileText size={17} />
                             ) : (
                               <FiUploadCloud size={17} />
                             )}
@@ -1052,11 +1054,7 @@ export default function ModuleManagementDrawer({
                               color={section.contentFile ? textColor : mutedText}
                               isTruncated
                             >
-                              {section.contentFile
-                                ? section.contentFile.name
-                                : section.contentType === "scorm_upload"
-                                  ? "Upload one SCORM ZIP"
-                                  : "Upload one video file"}
+                              {section.contentFile?.name || lessonUploads[section.contentType].prompt}
                             </Text>
                             <Text fontSize="10px" color={section.contentFile ? "blue.500" : mutedText} mt={0.5}>
                               {section.contentFile
@@ -1754,8 +1752,7 @@ return (
                 Start with your first module
               </Heading>
               <Text fontSize="xs" color={mutedText} mt={2} maxW="420px" lineHeight="tall">
-                A module can contain multiple sections, SCORM or video lessons, PDF study
-                material, and an optional checkpoint quiz.
+                Add PDF, video or SCORM lessons, optional study materials and a checkpoint quiz.
               </Text>
               <Button
                 mt={5}
