@@ -41,15 +41,24 @@ export const MobileSidebar = observer(({ isOpen, onClose, onProfileClick }: Mobi
   const isLearner = isLoggedIn && isLearnerRole(role);
   const isManagerUser = isLoggedIn && isManagerRole(role);
 
-  const appHref = role === 'superadmin'
-    ? '/dashboard/admins'
-    : hasPermission(user, PERMISSION_KEYS.VIEW_USERS)
-      ? '/dashboard/users'
-      : hasAnyCourseViewPermission(user)
-        ? '/dashboard/course'
-        : hasPermission(user, PERMISSION_KEYS.VIEW_BATCHES)
-          ? '/dashboard/batches'
-          : '/course';
+  const hasDashboardAccess =
+    isLoggedIn &&
+    (role === 'superadmin' ||
+      hasPermission(user, PERMISSION_KEYS.VIEW_DASHBOARD) ||
+      hasPermission(user, PERMISSION_KEYS.VIEW_USERS) ||
+      hasAnyCourseViewPermission(user) ||
+      hasPermission(user, PERMISSION_KEYS.VIEW_BATCHES));
+
+  const appHref =
+    role === 'superadmin' || hasPermission(user, PERMISSION_KEYS.VIEW_DASHBOARD)
+      ? '/dashboard'
+      : hasPermission(user, PERMISSION_KEYS.VIEW_USERS)
+        ? '/dashboard/users'
+        : hasAnyCourseViewPermission(user)
+          ? '/dashboard/course'
+          : hasPermission(user, PERMISSION_KEYS.VIEW_BATCHES)
+            ? '/dashboard/batches'
+            : '/course';
 
   // YOU CAN CUSTOMIZE THESE SIDEBAR TABS HERE DIFFERENTLY FROM THE MORE MENU
   const sidebarNavLinks = React.useMemo(() => ([
@@ -155,16 +164,18 @@ export const MobileSidebar = observer(({ isOpen, onClose, onProfileClick }: Mobi
                 >
                   View profile
                 </Button>
-                <Button
-                  as={NextLink}
-                  href={appHref}
-                  colorScheme="blue"
-                  borderRadius="lg"
-                  minH="48px"
-                  onClick={onClose}
-                >
-                  {isLearner ? 'My Learning' : 'Dashboard'}
-                </Button>
+                {hasDashboardAccess ? (
+                  <Button
+                    as={NextLink}
+                    href={appHref}
+                    colorScheme="brand"
+                    borderRadius="lg"
+                    minH="48px"
+                    onClick={onClose}
+                  >
+                    Dashboard
+                  </Button>
+                ) : null}
                 <Button
                   variant="ghost"
                   colorScheme="red"

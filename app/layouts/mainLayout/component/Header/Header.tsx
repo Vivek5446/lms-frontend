@@ -56,15 +56,23 @@ const Header: React.FC = observer(() => {
   const isLoggedIn = Boolean(user);
   const isLearner = isLoggedIn && isLearnerRole(role);
   const isManagerUser = isLoggedIn && isManagerRole(role);
-  const appHref = role === 'superadmin'
-    ? '/dashboard/admins'
-    : hasPermission(user, PERMISSION_KEYS.VIEW_USERS)
-      ? '/dashboard/users'
-      : hasAnyCourseViewPermission(user)
-        ? '/dashboard/course'
-        : hasPermission(user, PERMISSION_KEYS.VIEW_BATCHES)
-          ? '/dashboard/batches'
-          : '/course';
+  const hasDashboardAccess =
+    isLoggedIn &&
+    (role === 'superadmin' ||
+      hasPermission(user, PERMISSION_KEYS.VIEW_DASHBOARD) ||
+      hasPermission(user, PERMISSION_KEYS.VIEW_USERS) ||
+      hasAnyCourseViewPermission(user) ||
+      hasPermission(user, PERMISSION_KEYS.VIEW_BATCHES));
+  const appHref =
+    role === 'superadmin' || hasPermission(user, PERMISSION_KEYS.VIEW_DASHBOARD)
+      ? '/dashboard'
+      : hasPermission(user, PERMISSION_KEYS.VIEW_USERS)
+        ? '/dashboard/users'
+        : hasAnyCourseViewPermission(user)
+          ? '/dashboard/course'
+          : hasPermission(user, PERMISSION_KEYS.VIEW_BATCHES)
+            ? '/dashboard/batches'
+            : '/course';
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 10);
@@ -257,6 +265,25 @@ const Header: React.FC = observer(() => {
 
               {isLoggedIn ? (
                 <>
+                  {/* Mobile Dashboard Shortcut (permission-gated) */}
+                  {hasDashboardAccess ? (
+                    <Button
+                      as={NextLink}
+                      href={appHref}
+                      display={{ base: 'inline-flex', md: 'none' }}
+                      size="xs"
+                      colorScheme="brand"
+                      borderRadius="full"
+                      leftIcon={<Icon as={FiGrid} boxSize={3} />}
+                      px={2.5}
+                      h="30px"
+                      fontWeight="600"
+                      flexShrink={0}
+                    >
+                      Dashboard
+                    </Button>
+                  ) : null}
+
                   {/* Notification Icon */}
                   <IconButton
                     aria-label="Notifications"
