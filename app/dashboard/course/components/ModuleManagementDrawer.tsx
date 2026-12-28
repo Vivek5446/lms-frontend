@@ -1,5 +1,7 @@
 "use client";
 
+import CommonDrawer from "@/app/component/common/Drawer/CommonDrawer";
+import CustomInput from "@/app/component/config/component/customInput/CustomInput";
 import { CourseListItem, courseStore } from "@/app/store/courseStore/courseStore";
 import {
   Alert,
@@ -9,25 +11,15 @@ import {
   Badge,
   Box,
   Button,
-  Drawer,
-  DrawerBody,
-  DrawerCloseButton,
-  DrawerContent,
-  DrawerHeader,
-  DrawerOverlay,
   Flex,
   HStack,
   Heading,
   Image,
   IconButton,
-  Input,
   Progress,
-  Select,
   SimpleGrid,
   Stack,
-  Switch,
   Text,
-  Textarea,
   VStack,
   useColorModeValue,
   useToast,
@@ -125,11 +117,11 @@ export default function ModuleManagementDrawer({
   const textColor = useColorModeValue("gray.900", "white");
   const mutedText = useColorModeValue("gray.600", "gray.400");
   const headerBg = useColorModeValue("gray.900", "gray.950");
-  const bannerBg = useColorModeValue("blue.50", "blue.950");
-  const bannerBorder = useColorModeValue("blue.200", "blue.800");
-  const bannerTextColor = useColorModeValue("blue.900", "blue.200");
+  const bannerBg = useColorModeValue("brand.50", "whiteAlpha.100");
+  const bannerBorder = useColorModeValue("brand.200", "brand.700");
+  const bannerTextColor = useColorModeValue("brand.700", "brand.200");
   const formBg = useColorModeValue("white", "gray.800");
-  const formBorderColor = useColorModeValue("blue.500", "blue.400");
+  const formBorderColor = useColorModeValue("brand.500", "brand.400");
   const sectionBg = useColorModeValue("gray.50", "gray.900");
 
   const buildInitialForm = (mod?: any): FullModuleFormState => {
@@ -654,18 +646,25 @@ export default function ModuleManagementDrawer({
     </Box>
   );
 
+  const contentTypeOptions = [
+    { label: "Video Upload", value: "video_upload" },
+    { label: "Video URL", value: "video_url" },
+    { label: "Document (PDF)", value: "document_upload" },
+    { label: "SCORM Upload", value: "scorm_upload" },
+  ];
+
   return (
     <Box borderTopWidth="1px" borderColor={borderColor} bg={bg}>
-      <Box px={{ base: 4, md: 6, xl: 8 }} py={{ base: 5, md: 7 }}>
-        <Stack spacing={5}>
+      <Box px={{ base: 2, md: 6, xl: 8 }} py={{ base: 3, md: 6 }}>
+        <Stack spacing={{ base: 3.5, md: 5 }}>
           {/* Basic information */}
           <Box
-            p={{ base: 4, md: 5 }}
-            borderRadius="2xl"
+            p={{ base: 3, md: 5 }}
+            borderRadius={{ base: "xl", md: "2xl" }}
             border="1px solid"
             borderColor={borderColor}
             bg={cardBg}
-            boxShadow="sm"
+            boxShadow="xs"
           >
             <PanelHeader
               icon={<FiBookOpen size={18} />}
@@ -674,26 +673,19 @@ export default function ModuleManagementDrawer({
               description="Add the module identity and a short overview."
             />
 
-            <Box>
-              <Box>
-                <Text fontSize="xs" fontWeight="semibold" color={textColor}>
-                  Module Name <Text as="span" color="red.500">*</Text>
-                </Text>
-                <Input
-                  placeholder="e.g., Foundations & Core Concepts"
-                  value={formState.name}
-                  onChange={(e) => updateModuleForm(key, { name: e.target.value })}
-                  borderRadius="xl"
-                  h="46px"
-                  bg={bg}
-                  focusBorderColor="blue.400"
-                />
-              </Box>
-            </Box>
+            <CustomInput
+              type="text"
+              name={`moduleName-${key}`}
+              label="Module name"
+              required
+              placeholder="e.g., Foundations & Core Concepts"
+              value={formState.name}
+              onChange={(e: any) => updateModuleForm(key, { name: e.target.value })}
+            />
 
-            <Box mt={5}>
-              <Text fontSize="xs" fontWeight="semibold" color={textColor} mb={1.5}>
-                Module Thumbnail
+            <Box mt={4}>
+              <Text fontSize="xs" fontWeight="500" color={textColor} mb={1.5}>
+                Module thumbnail
               </Text>
               <UploadBox compact>
                 <input
@@ -704,15 +696,15 @@ export default function ModuleManagementDrawer({
                 />
 
                 <Flex
-                  w="64px"
-                  h="44px"
+                  w="56px"
+                  h="40px"
                   align="center"
                   justify="center"
                   flexShrink={0}
                   borderRadius="lg"
                   overflow="hidden"
-                  bg="blue.50"
-                  color="blue.600"
+                  bg="brand.50"
+                  color="brand.600"
                   border="1px solid"
                   borderColor={borderColor}
                 >
@@ -732,14 +724,14 @@ export default function ModuleManagementDrawer({
                 <Box flex={1} minW={0}>
                   <Text
                     fontSize="xs"
-                    fontWeight={formState.thumbnail ? "semibold" : "normal"}
+                    fontWeight={formState.thumbnail ? "500" : "normal"}
                     color={formState.thumbnail ? textColor : mutedText}
                     isTruncated
                   >
                     {formState.thumbnail?.name || "Add an optional module thumbnail"}
                   </Text>
-                  <Text fontSize="10px" color={formState.thumbnail ? "blue.500" : mutedText} mt={0.5}>
-                    {formState.thumbnail ? "Thumbnail ready" : "Used in the course player after learners start this module"}
+                  <Text fontSize="10px" color={formState.thumbnail ? "brand.500" : mutedText} mt={0.5}>
+                    {formState.thumbnail ? "Thumbnail ready" : "Used in the course player"}
                   </Text>
                 </Box>
 
@@ -761,19 +753,15 @@ export default function ModuleManagementDrawer({
               </UploadBox>
             </Box>
 
-            <Box mt={5}>
-              <Text fontSize="xs" fontWeight="semibold" color={textColor} mb={1.5}>
-                Module Overview
-              </Text>
-              <Textarea
+            <Box mt={4}>
+              <CustomInput
+                type="textarea"
+                name={`moduleOverview-${key}`}
+                label="Module overview"
                 rows={3}
                 placeholder="Summarize what this module covers and what learners will gain."
                 value={formState.description}
-                onChange={(e) => updateModuleForm(key, { description: e.target.value })}
-                borderRadius="xl"
-                bg={bg}
-                resize="vertical"
-                focusBorderColor="blue.400"
+                onChange={(e: any) => updateModuleForm(key, { description: e.target.value })}
               />
             </Box>
 
@@ -949,154 +937,141 @@ export default function ModuleManagementDrawer({
                           </Text>
                         </Box>
                       </HStack>
-                      <Switch
-                        colorScheme="green"
-                        isChecked={section.isFreePreview}
-                        onChange={(event) => updateSection(key, section.id, { isFreePreview: event.target.checked })}
-                        aria-label={`Allow preview for section ${sIdx + 1}`}
-                        flexShrink={0}
-                      />
-                    </Flex>
-                    <SimpleGrid columns={{ base: 1, xl: 2 }} spacing={5}>
-                      <Box>
-                        <Text fontSize="xs" fontWeight="semibold" color={textColor} mb={1.5}>
-                          Section Title <Text as="span" color="red.500">*</Text>
-                        </Text>
-                        <Input
-                          placeholder="e.g., Lesson 1: Introduction"
-                          value={section.title}
-                          onChange={(e) =>
-                            updateSection(key, section.id, { title: e.target.value })
+                      <Box flexShrink={0}>
+                        <CustomInput
+                          type="switch"
+                          name={`preview-${section.id}`}
+                          colorScheme="green"
+                          value={section.isFreePreview}
+                          onChange={(event: any) =>
+                            updateSection(key, section.id, { isFreePreview: event.target.checked })
                           }
-                          borderRadius="xl"
-                          h="44px"
-                          bg={cardBg}
-                          focusBorderColor="blue.400"
+                          aria-label={`Allow preview for section ${sIdx + 1}`}
                         />
                       </Box>
+                    </Flex>
+                    <SimpleGrid columns={{ base: 1, xl: 2 }} spacing={{ base: 3.5, md: 5 }}>
+                      <CustomInput
+                        type="text"
+                        name={`sectionTitle-${section.id}`}
+                        label="Section title"
+                        required
+                        placeholder="e.g., Lesson 1: Introduction"
+                        value={section.title}
+                        onChange={(e: any) =>
+                          updateSection(key, section.id, { title: e.target.value })
+                        }
+                      />
 
-                      <Box>
-                        <Text fontSize="xs" fontWeight="semibold" color={textColor} mb={1.5}>
-                          Content Type
-                        </Text>
-                        <Select
-                          value={section.contentType}
-                          onChange={(e) =>
-                            updateSection(key, section.id, {
-                              contentType: e.target.value as CourseModuleSectionInput["contentType"],
-                              contentFile: null,
-                              videoUrl: "",
-                            })
-                          }
-                          borderRadius="xl"
-                          h="44px"
-                          bg={cardBg}
-                          focusBorderColor="blue.400"
-                        >
-                          <option value="video_upload">Video Upload</option>
-                          <option value="video_url">Video URL</option>
-                          <option value="document_upload">Document (PDF)</option>
-                          <option value="scorm_upload">SCORM Upload</option>
-                        </Select>
-                      </Box>
+                      <CustomInput
+                        type="select"
+                        name={`contentType-${section.id}`}
+                        label="Content type"
+                        options={contentTypeOptions}
+                        value={contentTypeOptions.find((o) => o.value === section.contentType) || contentTypeOptions[0]}
+                        onChange={(selected: any) =>
+                          updateSection(key, section.id, {
+                            contentType: (selected?.value || "video_upload") as CourseModuleSectionInput["contentType"],
+                            contentFile: null,
+                            videoUrl: "",
+                          })
+                        }
+                      />
                     </SimpleGrid>
 
-                    <Box mt={5}>
-                      <Text fontSize="xs" fontWeight="semibold" color={textColor} mb={1.5}>
-                        Primary Lesson Content
-                      </Text>
+                    <Box mt={4}>
                       {section.contentType === "video_url" ? (
-                        <Input
+                        <CustomInput
+                          type="url"
+                          name={`videoUrl-${section.id}`}
+                          label="Primary lesson content (Video URL)"
                           placeholder="https://example.com/video.mp4"
                           value={section.videoUrl}
-                          onChange={(e) =>
+                          onChange={(e: any) =>
                             updateSection(key, section.id, { videoUrl: e.target.value, contentFile: null })
                           }
-                          borderRadius="xl"
-                          h="44px"
-                          bg={cardBg}
-                          focusBorderColor="blue.400"
                         />
                       ) : (
-                        <UploadBox compact>
-                          <input
-                            type="file"
-                            accept={lessonUploads[section.contentType].accept}
-                            onChange={(e) =>
-                              handleSectionFileChange(key, section, e.target)
-                            }
-                            style={{ display: "none" }}
-                          />
+                        <>
+                          <Text fontSize="xs" fontWeight="500" color={textColor} mb={1.5}>
+                            Primary lesson content
+                          </Text>
+                          <UploadBox compact>
+                            <input
+                              type="file"
+                              accept={lessonUploads[section.contentType].accept}
+                              onChange={(e) =>
+                                handleSectionFileChange(key, section, e.target)
+                              }
+                              style={{ display: "none" }}
+                            />
 
-                          <Flex
-                            w={9}
-                            h={9}
-                            align="center"
-                            justify="center"
-                            borderRadius="lg"
-                            bg="blue.50"
-                            color="blue.600"
-                            flexShrink={0}
-                          >
-                            {section.contentType === "video_upload" ? (
-                              <FiVideo size={17} />
-                            ) : section.contentType === "document_upload" ? (
-                              <FiFileText size={17} />
-                            ) : (
-                              <FiUploadCloud size={17} />
-                            )}
-                          </Flex>
-
-                          <Box flex={1} minW={0}>
-                            <Text
-                              fontSize="xs"
-                              fontWeight={section.contentFile ? "semibold" : "normal"}
-                              color={section.contentFile ? textColor : mutedText}
-                              isTruncated
-                            >
-                              {section.contentFile?.name || lessonUploads[section.contentType].prompt}
-                            </Text>
-                            <Text fontSize="10px" color={section.contentFile ? "blue.500" : mutedText} mt={0.5}>
-                              {section.contentFile
-                                ? `${getFileKindLabel(section.contentFile.kind)} lesson ready`
-                                : "One primary lesson source per section"}
-                            </Text>
-                          </Box>
-
-                          {section.contentFile && (
-                            <Button
-                              size="xs"
-                              colorScheme="red"
-                              variant="ghost"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                updateSection(key, section.id, { contentFile: null });
-                              }}
+                            <Flex
+                              w={9}
+                              h={9}
+                              align="center"
+                              justify="center"
+                              borderRadius="lg"
+                              bg="brand.50"
+                              color="brand.600"
                               flexShrink={0}
                             >
-                              Remove
-                            </Button>
-                          )}
-                        </UploadBox>
+                              {section.contentType === "video_upload" ? (
+                                <FiVideo size={17} />
+                              ) : section.contentType === "document_upload" ? (
+                                <FiFileText size={17} />
+                              ) : (
+                                <FiUploadCloud size={17} />
+                              )}
+                            </Flex>
+
+                            <Box flex={1} minW={0}>
+                              <Text
+                                fontSize="xs"
+                                fontWeight={section.contentFile ? "500" : "normal"}
+                                color={section.contentFile ? textColor : mutedText}
+                                isTruncated
+                              >
+                                {section.contentFile?.name || lessonUploads[section.contentType].prompt}
+                              </Text>
+                              <Text fontSize="10px" color={section.contentFile ? "brand.500" : mutedText} mt={0.5}>
+                                {section.contentFile
+                                  ? `${getFileKindLabel(section.contentFile.kind)} lesson ready`
+                                  : "One primary lesson source per section"}
+                              </Text>
+                            </Box>
+
+                            {section.contentFile && (
+                              <Button
+                                size="xs"
+                                colorScheme="red"
+                                variant="ghost"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  updateSection(key, section.id, { contentFile: null });
+                                }}
+                                flexShrink={0}
+                              >
+                                Remove
+                              </Button>
+                            )}
+                          </UploadBox>
+                        </>
                       )}
                     </Box>
 
-                    <Box mt={5}>
-                      <Text fontSize="xs" fontWeight="semibold" color={textColor} mb={1.5}>
-                        Section Description
-                      </Text>
-                      <Textarea
+                    <Box mt={4}>
+                      <CustomInput
+                        type="textarea"
+                        name={`sectionDesc-${section.id}`}
+                        label="Section description"
                         rows={3}
                         placeholder="Explain what learners will cover in this section."
                         value={section.description}
-                        onChange={(e) =>
+                        onChange={(e: any) =>
                           updateSection(key, section.id, { description: e.target.value })
                         }
-                        borderRadius="xl"
-                        bg={cardBg}
-                        resize="vertical"
-                        focusBorderColor="blue.400"
                       />
                     </Box>
 
@@ -1260,17 +1235,20 @@ export default function ModuleManagementDrawer({
                 border="1px solid"
                 borderColor={borderColor}
               >
-                <Text fontSize="xs" fontWeight="semibold" color={textColor}>
+                <Text fontSize="xs" fontWeight="500" color={textColor}>
                   {formState.hasQuiz ? "Quiz enabled" : "Quiz disabled"}
                 </Text>
-                <Switch
-                  id={`hasQuizToggle-${key}`}
-                  colorScheme="blue"
-                  isChecked={formState.hasQuiz}
-                  onChange={(e) =>
-                    updateModuleForm(key, { hasQuiz: e.target.checked })
-                  }
-                />
+                <Box>
+                  <CustomInput
+                    type="switch"
+                    name={`hasQuiz-${key}`}
+                    id={`hasQuizToggle-${key}`}
+                    value={formState.hasQuiz}
+                    onChange={(e: any) =>
+                      updateModuleForm(key, { hasQuiz: e.target.checked })
+                    }
+                  />
+                </Box>
               </HStack>
             </Flex>
 
@@ -1390,151 +1368,89 @@ const visibleSaveProgress = savingModuleId ? Math.max(saveProgress, 10) : 0;
 /* Replace your current Drawer JSX with this block. */
 
 return (
-  <Drawer isOpen={isOpen} placement="right" onClose={onClose} size="full">
-    <DrawerOverlay bg="blackAlpha.500" backdropFilter="blur(3px)" />
-    <DrawerContent bg={bg} maxW="90vw">
-      {/* Header */}
-      <DrawerHeader
-        position="sticky"
-        top={0}
-        zIndex={20}
-        bg={headerBg}
-        color="white"
-        py={{ base: 4, md: 3 }}
-        px={{ base: 4, md: 7, xl: 10 }}
-        borderBottomWidth="1px"
-        borderColor="whiteAlpha.200"
-        boxShadow="sm"
+  <CommonDrawer
+    isOpen={isOpen}
+    onClose={onClose}
+    title="Course module builder"
+    subtitle={`${course.title}${course.courseCode ? ` · ${course.courseCode}` : ""}`}
+    headerRight={
+      <Badge
+        colorScheme={isCourseFree ? "green" : "orange"}
+        variant="subtle"
+        borderRadius="full"
+        px={2.5}
+        py={0.5}
+        fontSize="11px"
+        fontWeight="500"
+        textTransform="none"
       >
-        <Flex align="center" justify="space-between" gap={4}>
-          <HStack spacing={{ base: 3, md: 4 }} minW={0}>
+        {isCourseFree ? "Free course" : "Paid course"}
+      </Badge>
+    }
+    width={{ base: "100vw", xl: "88vw" }}
+    isFullHeight
+    bodyProps={{ p: 0, bg }}
+  >
+    {savingModuleId && (
+      <Box
+        position="fixed"
+        top={{ base: "76px", md: "84px" }}
+        right={{ base: 4, md: 8 }}
+        zIndex={40}
+        w={{ base: "calc(100vw - 32px)", sm: "380px" }}
+        maxW="calc(90vw - 32px)"
+        p={4}
+        borderRadius="xl"
+        border="1px solid"
+        borderColor="brand.200"
+        bg={cardBg}
+        boxShadow="0 18px 45px rgba(15, 23, 42, 0.22)"
+      >
+        <Flex justify="space-between" align="flex-start" gap={4} mb={3}>
+          <HStack spacing={3} minW={0}>
             <Flex
-              w={{ base: 8, md: 10 }}
-              h={{ base: 8, md: 10 }}
+              w={9}
+              h={9}
               align="center"
               justify="center"
-              borderRadius="2xl"
-              bg="whiteAlpha.200"
-              color="blue.300"
-              border="1px solid"
-              borderColor="whiteAlpha.200"
+              borderRadius="lg"
+              bg="brand.50"
+              color="brand.600"
               flexShrink={0}
             >
-              <FiPackage size={18} />
+              <FiUploadCloud />
             </Flex>
-
             <Box minW={0}>
-              <HStack spacing={2.5} flexWrap="wrap">
-                <Heading
-                  size={'sm'}
-                  fontWeight="bold"
-                  letterSpacing="tight"
-                >
-                  Course Module Builder
-                </Heading>
-                <Badge
-                  colorScheme={isCourseFree ? "green" : "yellow"}
-                  variant="solid"
-                  borderRadius="full"
-                  px={2.5}
-                  py={0.5}
-                  fontSize="10px"
-                >
-                  {isCourseFree ? "Free Course" : "Paid Course"}
-                </Badge>
-              </HStack>
-
-              <Text
-                fontSize={"xs"}
-                color="gray.400"
-                mt={1}
-                isTruncated
-              >
-                <Text as="span" fontWeight="semibold" color="white">
-                  {course.title}
-                </Text>{" "}
-                · {course.courseCode}
+              <Text fontSize="sm" fontWeight="600" color={textColor}>
+                Saving module changes
+              </Text>
+              <Text fontSize="xs" color={mutedText} mt={0.5} isTruncated>
+                {savingModuleTitle}
               </Text>
             </Box>
           </HStack>
-
-          <DrawerCloseButton
-            position="relative"
-            top={0}
-            right={0}
-            color="white"
-            borderRadius="xl"
-            _hover={{ bg: "whiteAlpha.200" }}
-          />
-        </Flex>
-      </DrawerHeader>
-
-      {savingModuleId && (
-        <Box
-          position="fixed"
-          top={{ base: "76px", md: "84px" }}
-          right={{ base: 4, md: 8 }}
-          zIndex={40}
-          w={{ base: "calc(100vw - 32px)", sm: "380px" }}
-          maxW="calc(90vw - 32px)"
-          p={4}
-          borderRadius="xl"
-          border="1px solid"
-          borderColor="blue.200"
-          bg={cardBg}
-          boxShadow="0 18px 45px rgba(15, 23, 42, 0.22)"
-        >
-          <Flex justify="space-between" align="flex-start" gap={4} mb={3}>
-            <HStack spacing={3} minW={0}>
-              <Flex
-                w={9}
-                h={9}
-                align="center"
-                justify="center"
-                borderRadius="lg"
-                bg="blue.50"
-                color="blue.600"
-                flexShrink={0}
-              >
-                <FiUploadCloud />
-              </Flex>
-              <Box minW={0}>
-                <Text fontSize="sm" fontWeight="bold" color={textColor}>
-                  Saving module changes
-                </Text>
-                <Text fontSize="xs" color={mutedText} mt={0.5} isTruncated>
-                  {savingModuleTitle}
-                </Text>
-              </Box>
-            </HStack>
-            <Text fontSize="xs" fontWeight="bold" color="blue.600">
-              {visibleSaveProgress}%
-            </Text>
-          </Flex>
-          <Progress
-            value={visibleSaveProgress}
-            size="sm"
-            colorScheme="blue"
-            borderRadius="full"
-            hasStripe
-            isAnimated
-          />
-          <Text fontSize="11px" color={mutedText} mt={2}>
-            Uploading content and updating quiz data. You can stay on this drawer.
+          <Text fontSize="xs" fontWeight="600" color="brand.600">
+            {visibleSaveProgress}%
           </Text>
-        </Box>
-      )}
+        </Flex>
+        <Progress
+          value={visibleSaveProgress}
+          size="sm"
+          colorScheme="brand"
+          borderRadius="full"
+          hasStripe
+          isAnimated
+        />
+        <Text fontSize="11px" color={mutedText} mt={2}>
+          Uploading content and updating quiz data. You can stay on this drawer.
+        </Text>
+      </Box>
+    )}
 
-      {/* One-module-at-a-time guidance */}
-    
-
-      <DrawerBody p={0}>
-        <Box
-          // maxW="1440px"
-          // mx="auto"
-          px={{ base: 4, md: 6, xl: 8 }}
-          py={{ base: 5, md: 7 }}
-        >
+    <Box
+      px={{ base: 2, md: 6, xl: 8 }}
+      py={{ base: 3, md: 6 }}
+    >
           {errorMessage && (
             <Alert
               status="error"
@@ -1572,61 +1488,62 @@ return (
             align={{ base: "stretch", md: "center" }}
             justify="space-between"
             direction={{ base: "column", md: "row" }}
-            gap={4}
-            mb={6}
-            p={{ base: 4, md: 5 }}
-            borderRadius="2xl"
+            gap={3}
+            mb={{ base: 3.5, md: 5 }}
+            p={{ base: 3, md: 5 }}
+            borderRadius={{ base: "xl", md: "2xl" }}
             border="1px solid"
             borderColor={borderColor}
             bg={cardBg}
-            boxShadow="sm"
+            boxShadow="xs"
           >
-            <HStack spacing={4} align="flex-start">
+            <HStack spacing={3} align="flex-start">
               <Flex
-                w={10}
-                h={10}
+                w={9}
+                h={9}
                 align="center"
                 justify="center"
-                borderRadius="2xl"
-                bg="blue.50"
-                color="blue.600"
+                borderRadius="xl"
+                bg="brand.50"
+                color="brand.600"
                 flexShrink={0}
               >
-                <FiLayers size={20} />
+                <FiLayers size={18} />
               </Flex>
               <Box>
-                <HStack spacing={2.5} flexWrap="wrap">
-                  <Heading size="sm" fontWeight="bold" color={textColor}>
-                    Course Modules
+                <HStack spacing={2} flexWrap="wrap">
+                  <Heading size="sm" fontWeight="600" color={textColor}>
+                    Course modules
                   </Heading>
                   <Badge
-                    colorScheme="blue"
+                    colorScheme="brand"
                     variant="subtle"
                     borderRadius="full"
-                    px={2.5}
+                    px={2}
+                    fontWeight="500"
                   >
                     {modules.length}
                   </Badge>
                 </HStack>
-                <Text fontSize="xs" color={mutedText} mt={1} lineHeight="tall">
-                  Expand a saved module to edit it, or create a new module when no other
-                  module is being added or saved.
+                <Text fontSize="xs" color={mutedText} mt={1} lineHeight="1.4">
+                  Expand a saved module to edit it, or add a new module.
                 </Text>
               </Box>
             </HStack>
 
             <Button
-              colorScheme="blue"
+              colorScheme="brand"
               leftIcon={<FiPlus />}
               isDisabled={isNewModuleFormOpen || Boolean(savingModuleId)}
               onClick={handleOpenAddForm}
-              size="md"
+              size="sm"
+              h="38px"
               borderRadius="xl"
-              px={5}
-              boxShadow="sm"
+              px={4}
+              fontWeight="500"
               w={{ base: "full", md: "auto" }}
             >
-              {isNewModuleFormOpen ? "Finish Current Module" : "Add Module"}
+              {isNewModuleFormOpen ? "Finish current module" : "Add module"}
             </Button>
           </Flex>
 
@@ -1914,8 +1831,6 @@ return (
           </Box>
         </Flex>
       </Box>
-      </DrawerBody>
-    </DrawerContent>
-  </Drawer>
+  </CommonDrawer>
 );
 }

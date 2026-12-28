@@ -17,11 +17,20 @@ import {
   Box,
   Button,
   Flex,
+  HStack,
   Icon,
+  IconButton,
+  Input,
+  InputGroup,
+  InputLeftElement,
+  Select,
+  SimpleGrid,
   Skeleton,
   SkeletonCircle,
   SkeletonText,
+  Stack,
   Text,
+  Tooltip,
   useBreakpointValue,
   useColorModeValue,
   useToast,
@@ -304,7 +313,7 @@ export const FolderExplorer = observer(function FolderExplorer({
         <Flex align="center" justify="space-between" mb={5} gap={3} wrap="wrap">
           <Box>
             <Text as="h2" fontSize="20px" fontWeight="700" color={titleColor} display="flex" alignItems="center" gap={2} m={0}>
-              <FiFolder style={{ color: "#2563EB" }} /> Course Library Folders
+              <FiFolder style={{ color: "var(--chakra-colors-brand-500)" }} /> Course Library Folders
             </Text>
             <Text mt={1} fontSize="13px" color={textColor}>
               Organize courses in your own folders without changing course categories.
@@ -423,7 +432,7 @@ export const FolderExplorer = observer(function FolderExplorer({
                 textAlign: "center",
               }}
             >
-              <Flex w="52px" h="52px" borderRadius="50%" bg="#2563EB" color="#FFFFFF" align="center" justify="center" mb={3} boxShadow="0 8px 18px rgba(37, 99, 235, 0.3)">
+              <Flex w="52px" h="52px" borderRadius="50%" bg="brand.500" color="#FFFFFF" align="center" justify="center" mb={3} boxShadow="0 8px 18px rgba(37, 99, 235, 0.3)">
                 <FiPlus size={26} />
               </Flex>
               <Text fontSize="16px" fontWeight="700" color="#1E40AF">Add Folder</Text>
@@ -457,268 +466,603 @@ export const FolderExplorer = observer(function FolderExplorer({
   }
 
   return (
-    <div style={{ marginTop: 8 }}>
-      <Flex align="center" justify="space-between" mb={5} gap={3} wrap="wrap">
-        <Flex align="center" gap={3} wrap="wrap">
-          <Button leftIcon={<FiArrowLeft />} variant="outline" size="sm" borderRadius={10} onClick={() => setSelectedFolder(null)}>
-            All Folders
-          </Button>
-          <Text as="h2" fontSize="20px" fontWeight="800" color={titleColor} m={0}>
-            {selectedFolderName}
-          </Text>
-          <Badge colorScheme="blue" borderRadius="full" px={3} py={1}>
-            {selectedFolderCourseTotal} {selectedFolderCourseTotal === 1 ? "Course" : "Courses"}
-          </Badge>
-        </Flex>
-
-        {canCreateCourses && selectedFolder !== ALL_COURSES_KEY && selectedFolder !== UNASSIGNED_KEY ? (
-          <Flex gap={2} wrap="wrap">
-            {canManageFolders && selectedFolderRecord ? (
-              <Button
-                leftIcon={<FiEdit3 />}
+    <Box mt={1} minW={0}>
+      {/* Folder Header Bar */}
+      <Box
+        bg={cardBg}
+        borderWidth="1px"
+        borderColor={borderColor}
+        borderRadius={{ base: "xl", md: "2xl" }}
+        px={{ base: 2.5, md: 4 }}
+        py={{ base: 2, md: 3 }}
+        mb={{ base: 3, md: 4 }}
+        boxShadow="xs"
+      >
+        <Flex align="center" justify="space-between" gap={2}>
+          <HStack spacing={{ base: 2, md: 3 }} align="center" minW={0} flex={1}>
+            <Tooltip label="Back to all folders" hasArrow>
+              <IconButton
+                display={{ base: "inline-flex", sm: "none" }}
+                aria-label="Back to all folders"
+                icon={<FiArrowLeft size={16} />}
                 variant="outline"
-                colorScheme="blue"
-                size="md"
-                borderRadius={12}
-                onClick={() => setEditingFolder(selectedFolderRecord)}
-              >
-                Edit Folder
-              </Button>
-            ) : null}
-            <Button leftIcon={<FiPlus />} colorScheme="blue" size="md" borderRadius={12} onClick={() => onCreateCourse(selectedFolder)}>
-              Create Course
+                borderColor={borderColor}
+                color={textColor}
+                size="sm"
+                w="32px"
+                h="32px"
+                borderRadius="lg"
+                onClick={() => setSelectedFolder(null)}
+                flexShrink={0}
+              />
+            </Tooltip>
+            <Button
+              display={{ base: "none", sm: "inline-flex" }}
+              leftIcon={<FiArrowLeft size={14} />}
+              variant="outline"
+              borderColor={borderColor}
+              size="sm"
+              h="34px"
+              borderRadius="xl"
+              fontWeight="500"
+              fontSize="xs"
+              onClick={() => setSelectedFolder(null)}
+              flexShrink={0}
+            >
+              All folders
             </Button>
-          </Flex>
-        ) : null}
-      </Flex>
 
-      <Flex bg={cardBg} p="14px 18px" borderRadius="14px" border="1px solid" borderColor={borderColor} mb={5} gap={3} wrap="wrap">
-        <Box flex="1 1 240px" position="relative">
-          <FiSearch style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: mutedColor }} />
-          <input
+            <Box minW={0} flex={1}>
+              <HStack spacing={2} align="center">
+                <Text
+                  as="h2"
+                  fontSize={{ base: "sm", md: "md" }}
+                  fontWeight="600"
+                  color={titleColor}
+                  noOfLines={1}
+                >
+                  {selectedFolderName}
+                </Text>
+                <Badge
+                  colorScheme="brand"
+                  variant="subtle"
+                  borderRadius="full"
+                  px={2}
+                  py={0.5}
+                  fontSize="11px"
+                  fontWeight="500"
+                  textTransform="none"
+                  flexShrink={0}
+                >
+                  {selectedFolderCourseTotal}{" "}
+                  {selectedFolderCourseTotal === 1 ? "course" : "courses"}
+                </Badge>
+              </HStack>
+            </Box>
+          </HStack>
+
+          {canCreateCourses &&
+          selectedFolder !== ALL_COURSES_KEY &&
+          selectedFolder !== UNASSIGNED_KEY ? (
+            <HStack spacing={1.5} flexShrink={0}>
+              {canManageFolders && selectedFolderRecord ? (
+                <>
+                  <Tooltip label="Edit folder" hasArrow>
+                    <IconButton
+                      display={{ base: "inline-flex", sm: "none" }}
+                      aria-label="Edit folder"
+                      icon={<FiEdit3 size={15} />}
+                      variant="outline"
+                      colorScheme="brand"
+                      size="sm"
+                      w="34px"
+                      h="34px"
+                      borderRadius="lg"
+                      onClick={() => setEditingFolder(selectedFolderRecord)}
+                    />
+                  </Tooltip>
+                  <Button
+                    display={{ base: "none", sm: "inline-flex" }}
+                    leftIcon={<FiEdit3 size={14} />}
+                    variant="outline"
+                    colorScheme="brand"
+                    size="sm"
+                    h="36px"
+                    px={3.5}
+                    borderRadius="xl"
+                    fontSize="xs"
+                    fontWeight="500"
+                    onClick={() => setEditingFolder(selectedFolderRecord)}
+                  >
+                    Edit folder
+                  </Button>
+                </>
+              ) : null}
+
+              <Tooltip label="Create course" hasArrow>
+                <IconButton
+                  display={{ base: "inline-flex", sm: "none" }}
+                  aria-label="Create course"
+                  icon={<FiPlus size={16} />}
+                  colorScheme="brand"
+                  size="sm"
+                  w="34px"
+                  h="34px"
+                  borderRadius="lg"
+                  onClick={() => onCreateCourse(selectedFolder)}
+                />
+              </Tooltip>
+              <Button
+                display={{ base: "none", sm: "inline-flex" }}
+                leftIcon={<FiPlus size={15} />}
+                colorScheme="brand"
+                size="sm"
+                h="36px"
+                px={4}
+                borderRadius="xl"
+                fontSize="xs"
+                fontWeight="500"
+                onClick={() => onCreateCourse(selectedFolder)}
+              >
+                Create course
+              </Button>
+            </HStack>
+          ) : null}
+        </Flex>
+      </Box>
+
+      {/* Search & Filters */}
+      <Flex
+        bg={cardBg}
+        p={{ base: 3, md: 3.5 }}
+        borderRadius={{ base: "xl", md: "2xl" }}
+        borderWidth="1px"
+        borderColor={borderColor}
+        mb={{ base: 3, md: 4 }}
+        gap={2.5}
+        direction={{ base: "column", md: "row" }}
+        align={{ base: "stretch", md: "center" }}
+      >
+        <InputGroup size="sm" flex={1}>
+          <InputLeftElement pointerEvents="none">
+            <Icon as={FiSearch} color={mutedColor} boxSize={3.5} />
+          </InputLeftElement>
+          <Input
             type="text"
             placeholder={`Search courses in ${selectedFolderName}...`}
             value={folderSearch}
             onChange={(event) => setFolderSearch(event.target.value)}
-            style={{
-              width: "100%",
-              padding: "8px 12px 8px 36px",
-              borderRadius: 8,
-              border: `1px solid ${borderColor}`,
-              fontSize: 14,
-              outline: "none",
-              background: fieldBg,
-              color: titleColor,
-            }}
+            bg={fieldBg}
+            borderColor={borderColor}
+            borderRadius="xl"
+            fontSize="xs"
+            focusBorderColor="brand.500"
           />
-        </Box>
-        <select
-          value={statusFilter}
-          onChange={(event) => setStatusFilter(event.target.value as "all" | "draft" | "published")}
-          style={{ padding: "8px 12px", borderRadius: 8, border: `1px solid ${borderColor}`, fontSize: 13, background: fieldBg, color: titleColor }}
-        >
-          <option value="all">All Statuses</option>
-          <option value="published">Published</option>
-          <option value="draft">Draft</option>
-        </select>
-        <select
-          value={pricingFilter}
-          onChange={(event) => setPricingFilter(event.target.value as "all" | "free" | "paid")}
-          style={{ padding: "8px 12px", borderRadius: 8, border: `1px solid ${borderColor}`, fontSize: 13, background: fieldBg, color: titleColor }}
-        >
-          <option value="all">All Pricing</option>
-          <option value="free">Free</option>
-          <option value="paid">Paid</option>
-        </select>
+        </InputGroup>
+
+        <SimpleGrid columns={2} gap={2} w={{ base: "full", md: "280px" }} flexShrink={0}>
+          <Select
+            size="sm"
+            borderRadius="xl"
+            bg={fieldBg}
+            borderColor={borderColor}
+            fontSize="xs"
+            focusBorderColor="brand.500"
+            value={statusFilter}
+            onChange={(event) =>
+              setStatusFilter(event.target.value as "all" | "draft" | "published")
+            }
+          >
+            <option value="all">All statuses</option>
+            <option value="published">Published</option>
+            <option value="draft">Draft</option>
+          </Select>
+          <Select
+            size="sm"
+            borderRadius="xl"
+            bg={fieldBg}
+            borderColor={borderColor}
+            fontSize="xs"
+            focusBorderColor="brand.500"
+            value={pricingFilter}
+            onChange={(event) =>
+              setPricingFilter(event.target.value as "all" | "free" | "paid")
+            }
+          >
+            <option value="all">All pricing</option>
+            <option value="free">Free</option>
+            <option value="paid">Paid</option>
+          </Select>
+        </SimpleGrid>
       </Flex>
 
       {courseStore.isLoading ? (
-        <Text color={textColor}>Loading course library...</Text>
+        <Stack spacing={2.5}>
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} h="72px" borderRadius="xl" />
+          ))}
+        </Stack>
       ) : courses.length === 0 ? (
-        <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} p="50px 20px" textAlign="center">
-          <FiBookOpen size={30} style={{ color: "#2563EB", margin: "0 auto 16px" }} />
-          <Text fontSize="18px" fontWeight="700" color={titleColor} mb={2}>No courses here</Text>
-          <Text fontSize="14px" color={mutedColor}>
+        <Box
+          bg={cardBg}
+          borderRadius="2xl"
+          borderWidth="1px"
+          borderColor={borderColor}
+          p={{ base: 8, md: 12 }}
+          textAlign="center"
+        >
+          <FiBookOpen
+            size={30}
+            style={{ color: "var(--chakra-colors-brand-500)", margin: "0 auto 12px" }}
+          />
+          <Text fontSize="md" fontWeight="600" color={titleColor} mb={1}>
+            No courses here
+          </Text>
+          <Text fontSize="xs" color={mutedColor}>
             {selectedFolder === ALL_COURSES_KEY || selectedFolder === UNASSIGNED_KEY
               ? "Create courses from inside a personal folder to keep them organized here."
               : "Create a course from this folder to add it here automatically."}
           </Text>
         </Box>
       ) : (
-        <Box bg={cardBg} borderRadius="18px" border="1px solid" borderColor={borderColor} overflow="hidden">
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", minWidth: 1080, borderCollapse: "separate", borderSpacing: 0 }}>
-              <thead>
-                <tr style={{ background: tableHeaderBg }}>
-                  {["Course", "Code", "Visibility", "Modules", "Lessons", "Status", "Price", "Actions"].map((label) => (
-                    <th
-                      key={label}
-                      style={{
-                        textAlign: label === "Actions" ? "center" : "left",
-                        padding: "14px 16px",
-                        fontSize: 12,
-                        fontWeight: 800,
-                        letterSpacing: "0.08em",
-                        textTransform: "uppercase",
-                        color: mutedColor,
-                        borderBottom: `1px solid ${borderColor}`,
-                      }}
-                    >
-                      {label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {courses.map((course) => {
-                  const totalModules = Number(course.curriculum?.totalModules || 0);
-                  const totalSections = Number(course.curriculum?.totalSections || 0);
-                  const amount = Number(course.commerce?.amountInRupees || 0);
-                  const visibilityType = course.visibility?.type || "private";
-                  const canPublish = course.status === "draft" && totalModules > 0;
+        <>
+          {/* Mobile Course Cards */}
+          <Stack display={{ base: "flex", md: "none" }} spacing={2.5}>
+            {courses.map((course) => {
+              const totalModules = Number(course.curriculum?.totalModules || 0);
+              const totalSections = Number(course.curriculum?.totalSections || 0);
+              const amount = Number(course.commerce?.amountInRupees || 0);
+              const visibilityType = course.visibility?.type || "private";
+              const canPublish = course.status === "draft" && totalModules > 0;
 
-                  return (
-                    <tr
-                      key={course._id}
-                      onMouseEnter={(event) => {
-                        event.currentTarget.style.background = tableRowHoverBg;
-                      }}
-                      onMouseLeave={(event) => {
-                        event.currentTarget.style.background = "transparent";
-                      }}
+              return (
+                <Box
+                  key={course._id}
+                  bg={cardBg}
+                  borderWidth="1px"
+                  borderColor={borderColor}
+                  borderRadius="xl"
+                  p={3.5}
+                  boxShadow="xs"
+                >
+                  <Flex align="flex-start" gap={3} mb={2.5}>
+                    <Flex
+                      w="44px"
+                      h="44px"
+                      borderRadius="xl"
+                      overflow="hidden"
+                      align="center"
+                      justify="center"
+                      bg={fieldBg}
+                      borderWidth="1px"
+                      borderColor={borderColor}
+                      flexShrink={0}
                     >
-                      <td style={{ padding: "16px", borderBottom: `1px solid ${borderColor}` }}>
-                        <Flex align="center" gap={3}>
-                          <Flex
-                            width="48px"
-                            height="48px"
-                            borderRadius="14px"
-                            overflow="hidden"
-                            align="center"
-                            justify="center"
-                            bg="linear-gradient(135deg, #DBEAFE 0%, #EFF6FF 100%)"
-                            flexShrink={0}
-                          >
-                            {course.thumbnailUrl ? (
-                              <img src={course.thumbnailUrl} alt={course.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                            ) : (
-                              <FiBookOpen size={20} color="#2563EB" />
-                            )}
-                          </Flex>
-                          <Box minW={0}>
-                            <Text fontSize="14px" fontWeight="700" color={titleColor} noOfLines={1}>
-                              {course.title}
-                            </Text>
-                            <Text fontSize="12px" color={mutedColor} noOfLines={1}>
-                              {course.taxonomy?.level || "Beginner"}
-                              {(course.taxonomy?.categories || []).length
-                                ? ` · ${(course.taxonomy?.categories || []).slice(0, 2).join(", ")}`
-                                : ""}
-                            </Text>
-                          </Box>
-                        </Flex>
-                      </td>
-                      <td style={{ padding: "16px", borderBottom: `1px solid ${borderColor}` }}>
-                        <Text fontSize="13px" fontWeight="600" color={titleColor}>
-                          {course.courseCode || "COURSE"}
+                      {course.thumbnailUrl ? (
+                        <img
+                          src={course.thumbnailUrl}
+                          alt={course.title}
+                          style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                        />
+                      ) : (
+                        <FiBookOpen size={18} color="var(--chakra-colors-brand-500)" />
+                      )}
+                    </Flex>
+
+                    <Box minW={0} flex={1}>
+                      <Flex justify="space-between" align="flex-start" gap={2}>
+                        <Text
+                          fontSize="sm"
+                          fontWeight="600"
+                          color={titleColor}
+                          noOfLines={1}
+                        >
+                          {course.title}
                         </Text>
-                      </td>
-                      <td style={{ padding: "16px", borderBottom: `1px solid ${borderColor}` }}>
-                        <span
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: 8,
-                            padding: "7px 12px",
-                            borderRadius: 999,
-                            background: visibilityType === "public" ? "#ECFDF5" : "#EFF6FF",
-                            color: visibilityType === "public" ? "#047857" : "#1D4ED8",
-                            fontSize: 12,
-                            fontWeight: 700,
-                          }}
+                        <Badge
+                          colorScheme={course.status === "published" ? "green" : "orange"}
+                          variant="subtle"
+                          borderRadius="full"
+                          px={2}
+                          py={0.5}
+                          fontSize="10px"
+                          fontWeight="500"
+                          textTransform="capitalize"
+                          flexShrink={0}
                         >
-                          {visibilityType === "public" ? <FiGlobe size={12} /> : <FiLock size={12} />}
-                          {visibilityType === "public" ? "Public" : "Private"}
-                        </span>
-                      </td>
-                      <td style={{ padding: "16px", borderBottom: `1px solid ${borderColor}` }}>
-                        <Text fontSize="13px" fontWeight="700" color={titleColor}>{totalModules}</Text>
-                      </td>
-                      <td style={{ padding: "16px", borderBottom: `1px solid ${borderColor}` }}>
-                        <Text fontSize="13px" fontWeight="700" color={titleColor}>{totalSections}</Text>
-                      </td>
-                      <td style={{ padding: "16px", borderBottom: `1px solid ${borderColor}` }}>
-                        <span
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: 8,
-                            padding: "7px 12px",
-                            borderRadius: 999,
-                            background: course.status === "published" ? "#DCFCE7" : "#FEF3C7",
-                            color: course.status === "published" ? "#166534" : "#92400E",
-                            fontSize: 12,
-                            fontWeight: 700,
-                            textTransform: "capitalize",
-                          }}
-                        >
-                          <FiCheckCircle size={12} />
                           {course.status}
-                        </span>
-                      </td>
-                      <td style={{ padding: "16px", borderBottom: `1px solid ${borderColor}` }}>
-                        <Text fontSize="13px" fontWeight="700" color={titleColor}>
-                          {amount > 0 ? `Rs ${amount}` : "Free"}
-                        </Text>
-                      </td>
-                      <td style={{ padding: "14px 16px", borderBottom: `1px solid ${borderColor}` }}>
-                        <Flex justify="center" gap={2} wrap="wrap">
-                          <Button size="xs" variant="outline" leftIcon={<FiEye />} onClick={() => onOpenDetails(course)}>
-                            View
-                          </Button>
-                          {canEditCourses && onOpenModulesDrawer ? (
-                            <Button size="xs" colorScheme="blue" leftIcon={<FiPackage />} onClick={() => onOpenModulesDrawer(course)}>
-                              Add Modules
-                            </Button>
-                          ) : null}
-                          {canEditCourses ? (
-                            <Button size="xs" variant="outline" colorScheme="blue" leftIcon={<FiEdit3 />} onClick={() => onOpenEdit(course)}>
-                              Edit
-                            </Button>
-                          ) : null}
-                          {canEditCourses && course.status === "draft" ? (
-                            <Button
-                              size="xs"
-                              colorScheme="green"
-                              variant={canPublish ? "solid" : "outline"}
-                              leftIcon={<FiCheckCircle />}
-                              isDisabled={!canPublish || courseStore.publishingCourseId === course._id}
-                              isLoading={courseStore.publishingCourseId === course._id}
-                              title={canPublish ? "Publish course" : "Add at least one module before publishing"}
-                              onClick={() => setPublishTarget(course)}
+                        </Badge>
+                      </Flex>
+                      <Text fontSize="xs" color={mutedColor} noOfLines={1} mt={0.5}>
+                        {course.courseCode || "COURSE"} ·{" "}
+                        {course.taxonomy?.level || "Beginner"}
+                      </Text>
+                    </Box>
+                  </Flex>
+
+                  <HStack spacing={2} flexWrap="wrap" mb={3}>
+                    <Badge
+                      colorScheme={visibilityType === "public" ? "green" : "brand"}
+                      variant="subtle"
+                      borderRadius="md"
+                      px={2}
+                      py={0.5}
+                      fontSize="10px"
+                      fontWeight="500"
+                    >
+                      {visibilityType === "public" ? "Public" : "Private"}
+                    </Badge>
+                    <Text fontSize="xs" color={mutedColor}>
+                      {totalModules} {totalModules === 1 ? "module" : "modules"} ·{" "}
+                      {totalSections} {totalSections === 1 ? "lesson" : "lessons"}
+                    </Text>
+                    <Text fontSize="xs" fontWeight="500" color={titleColor} ml="auto">
+                      {amount > 0 ? `Rs ${amount}` : "Free"}
+                    </Text>
+                  </HStack>
+
+                  <Flex
+                    gap={1.5}
+                    flexWrap="wrap"
+                    pt={2.5}
+                    borderTopWidth="1px"
+                    borderColor={borderColor}
+                  >
+                    <Button
+                      size="xs"
+                      variant="outline"
+                      borderRadius="lg"
+                      fontWeight="500"
+                      leftIcon={<FiEye size={12} />}
+                      onClick={() => onOpenDetails(course)}
+                    >
+                      View
+                    </Button>
+                    {canEditCourses && onOpenModulesDrawer ? (
+                      <Button
+                        size="xs"
+                        colorScheme="brand"
+                        borderRadius="lg"
+                        fontWeight="500"
+                        leftIcon={<FiPackage size={12} />}
+                        onClick={() => onOpenModulesDrawer(course)}
+                      >
+                        Modules
+                      </Button>
+                    ) : null}
+                    {canEditCourses ? (
+                      <Button
+                        size="xs"
+                        variant="outline"
+                        colorScheme="brand"
+                        borderRadius="lg"
+                        fontWeight="500"
+                        leftIcon={<FiEdit3 size={12} />}
+                        onClick={() => onOpenEdit(course)}
+                      >
+                        Edit
+                      </Button>
+                    ) : null}
+                    {canEditCourses && course.status === "draft" ? (
+                      <Button
+                        size="xs"
+                        colorScheme="green"
+                        variant={canPublish ? "solid" : "outline"}
+                        borderRadius="lg"
+                        fontWeight="500"
+                        leftIcon={<FiCheckCircle size={12} />}
+                        isDisabled={!canPublish || courseStore.publishingCourseId === course._id}
+                        isLoading={courseStore.publishingCourseId === course._id}
+                        onClick={() => setPublishTarget(course)}
+                      >
+                        Publish
+                      </Button>
+                    ) : null}
+                    {canViewUsers && onViewCourseUsers ? (
+                      <Button
+                        size="xs"
+                        variant="outline"
+                        colorScheme="purple"
+                        borderRadius="lg"
+                        fontWeight="500"
+                        leftIcon={<FiUsers size={12} />}
+                        onClick={() => onViewCourseUsers(course)}
+                      >
+                        Users
+                      </Button>
+                    ) : null}
+                    {canDeleteCourses && onDeleteCourse ? (
+                      <IconButton
+                        aria-label="Delete course"
+                        icon={<FiTrash2 size={12} />}
+                        size="xs"
+                        variant="ghost"
+                        colorScheme="red"
+                        borderRadius="lg"
+                        ml="auto"
+                        onClick={() => handleDeleteCourseRecord(course._id)}
+                      />
+                    ) : null}
+                  </Flex>
+                </Box>
+              );
+            })}
+          </Stack>
+
+          {/* Desktop Table */}
+          <Box
+            display={{ base: "none", md: "block" }}
+            bg={cardBg}
+            borderRadius="2xl"
+            borderWidth="1px"
+            borderColor={borderColor}
+            overflow="hidden"
+          >
+            <div style={{ overflowX: "auto" }}>
+              <table style={{ width: "100%", minWidth: 1080, borderCollapse: "separate", borderSpacing: 0 }}>
+                <thead>
+                  <tr style={{ background: tableHeaderBg }}>
+                    {["Course", "Code", "Visibility", "Modules", "Lessons", "Status", "Price", "Actions"].map((label) => (
+                      <th
+                        key={label}
+                        style={{
+                          textAlign: label === "Actions" ? "center" : "left",
+                          padding: "12px 16px",
+                          fontSize: 12,
+                          fontWeight: 600,
+                          color: mutedColor,
+                          borderBottom: `1px solid ${borderColor}`,
+                        }}
+                      >
+                        {label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {courses.map((course) => {
+                    const totalModules = Number(course.curriculum?.totalModules || 0);
+                    const totalSections = Number(course.curriculum?.totalSections || 0);
+                    const amount = Number(course.commerce?.amountInRupees || 0);
+                    const visibilityType = course.visibility?.type || "private";
+                    const canPublish = course.status === "draft" && totalModules > 0;
+
+                    return (
+                      <tr
+                        key={course._id}
+                        onMouseEnter={(event) => {
+                          event.currentTarget.style.background = tableRowHoverBg;
+                        }}
+                        onMouseLeave={(event) => {
+                          event.currentTarget.style.background = "transparent";
+                        }}
+                      >
+                        <td style={{ padding: "14px 16px", borderBottom: `1px solid ${borderColor}` }}>
+                          <Flex align="center" gap={3}>
+                            <Flex
+                              width="44px"
+                              height="44px"
+                              borderRadius="12px"
+                              overflow="hidden"
+                              align="center"
+                              justify="center"
+                              bg={fieldBg}
+                              borderWidth="1px"
+                              borderColor={borderColor}
+                              flexShrink={0}
                             >
-                              Publish
+                              {course.thumbnailUrl ? (
+                                <img src={course.thumbnailUrl} alt={course.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                              ) : (
+                                <FiBookOpen size={18} color="var(--chakra-colors-brand-500)" />
+                              )}
+                            </Flex>
+                            <Box minW={0}>
+                              <Text fontSize="14px" fontWeight="500" color={titleColor} noOfLines={1}>
+                                {course.title}
+                              </Text>
+                              <Text fontSize="12px" color={mutedColor} noOfLines={1}>
+                                {course.taxonomy?.level || "Beginner"}
+                                {(course.taxonomy?.categories || []).length
+                                  ? ` · ${(course.taxonomy?.categories || []).slice(0, 2).join(", ")}`
+                                  : ""}
+                              </Text>
+                            </Box>
+                          </Flex>
+                        </td>
+                        <td style={{ padding: "14px 16px", borderBottom: `1px solid ${borderColor}` }}>
+                          <Text fontSize="13px" fontWeight="500" color={titleColor}>
+                            {course.courseCode || "COURSE"}
+                          </Text>
+                        </td>
+                        <td style={{ padding: "14px 16px", borderBottom: `1px solid ${borderColor}` }}>
+                          <Badge
+                            colorScheme={visibilityType === "public" ? "green" : "brand"}
+                            variant="subtle"
+                            borderRadius="full"
+                            px={2.5}
+                            py={0.5}
+                            fontSize="11px"
+                            fontWeight="500"
+                            textTransform="capitalize"
+                          >
+                            {visibilityType}
+                          </Badge>
+                        </td>
+                        <td style={{ padding: "14px 16px", borderBottom: `1px solid ${borderColor}` }}>
+                          <Text fontSize="13px" fontWeight="500" color={titleColor}>{totalModules}</Text>
+                        </td>
+                        <td style={{ padding: "14px 16px", borderBottom: `1px solid ${borderColor}` }}>
+                          <Text fontSize="13px" fontWeight="500" color={titleColor}>{totalSections}</Text>
+                        </td>
+                        <td style={{ padding: "14px 16px", borderBottom: `1px solid ${borderColor}` }}>
+                          <Badge
+                            colorScheme={course.status === "published" ? "green" : "orange"}
+                            variant="subtle"
+                            borderRadius="full"
+                            px={2.5}
+                            py={0.5}
+                            fontSize="11px"
+                            fontWeight="500"
+                            textTransform="capitalize"
+                          >
+                            {course.status}
+                          </Badge>
+                        </td>
+                        <td style={{ padding: "14px 16px", borderBottom: `1px solid ${borderColor}` }}>
+                          <Text fontSize="13px" fontWeight="500" color={titleColor}>
+                            {amount > 0 ? `Rs ${amount}` : "Free"}
+                          </Text>
+                        </td>
+                        <td style={{ padding: "12px 16px", borderBottom: `1px solid ${borderColor}` }}>
+                          <Flex justify="center" gap={2} wrap="wrap">
+                            <Button size="xs" variant="outline" leftIcon={<FiEye />} onClick={() => onOpenDetails(course)}>
+                              View
                             </Button>
-                          ) : null}
-                          {canDeleteCourses && onDeleteCourse ? (
-                            <Button size="xs" variant="outline" colorScheme="red" leftIcon={<FiTrash2 />} onClick={() => handleDeleteCourseRecord(course._id)}>
-                              Delete
-                            </Button>
-                          ) : null}
-                          {canViewUsers && onViewCourseUsers ? (
-                            <Button size="xs" variant="outline" colorScheme="purple" leftIcon={<FiUsers />} onClick={() => onViewCourseUsers(course)}>
-                              Users
-                            </Button>
-                          ) : null}
-                        </Flex>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </Box>
+                            {canEditCourses && onOpenModulesDrawer ? (
+                              <Button size="xs" colorScheme="brand" leftIcon={<FiPackage />} onClick={() => onOpenModulesDrawer(course)}>
+                                Add modules
+                              </Button>
+                            ) : null}
+                            {canEditCourses ? (
+                              <Button size="xs" variant="outline" colorScheme="brand" leftIcon={<FiEdit3 />} onClick={() => onOpenEdit(course)}>
+                                Edit
+                              </Button>
+                            ) : null}
+                            {canEditCourses && course.status === "draft" ? (
+                              <Button
+                                size="xs"
+                                colorScheme="green"
+                                variant={canPublish ? "solid" : "outline"}
+                                leftIcon={<FiCheckCircle />}
+                                isDisabled={!canPublish || courseStore.publishingCourseId === course._id}
+                                isLoading={courseStore.publishingCourseId === course._id}
+                                title={canPublish ? "Publish course" : "Add at least one module before publishing"}
+                                onClick={() => setPublishTarget(course)}
+                              >
+                                Publish
+                              </Button>
+                            ) : null}
+                            {canDeleteCourses && onDeleteCourse ? (
+                              <Button size="xs" variant="outline" colorScheme="red" leftIcon={<FiTrash2 />} onClick={() => handleDeleteCourseRecord(course._id)}>
+                                Delete
+                              </Button>
+                            ) : null}
+                            {canViewUsers && onViewCourseUsers ? (
+                              <Button size="xs" variant="outline" colorScheme="purple" leftIcon={<FiUsers />} onClick={() => onViewCourseUsers(course)}>
+                                Users
+                              </Button>
+                            ) : null}
+                          </Flex>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </Box>
+        </>
       )}
 
       {selectedFolderCourseTotal > 0 ? (
@@ -1007,7 +1351,7 @@ export const FolderExplorer = observer(function FolderExplorer({
   </AlertDialogContent>
 </AlertDialog>
 
-    </div>
+    </Box>
   );
 });
 

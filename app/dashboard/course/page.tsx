@@ -4,7 +4,8 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { observer } from "mobx-react-lite";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { useBreakpointValue, useColorModeValue, useToast, Box, Flex, HStack, Heading, Text, Icon, Button } from "@chakra-ui/react";
+import { useBreakpointValue, useColorModeValue, useToast, Box, Flex, HStack, Heading, Text, Icon, Button, IconButton, SimpleGrid, Stack, Tooltip } from "@chakra-ui/react";
+import StatCard from "@/app/component/common/StatCard/StatCard";
 import {
   FiBookOpen,
   FiChevronLeft,
@@ -70,37 +71,6 @@ function formatCurrency(value?: number | null) {
   }).format(numericValue);
 }
 
-function StatCard({
-  label,
-  value,
-  helper,
-  accent,
-}: {
-  label: string;
-  value: string | number;
-  helper: string;
-  accent: string;
-}) {
-  const isCompact = useBreakpointValue({ base: true, md: false }) ?? false;
-  return (
-    <div
-      style={{
-        borderRadius: 18,
-        border: "1px solid rgba(148, 163, 184, 0.18)",
-        padding: isCompact ? "14px 14px 12px" : "18px 18px 16px",
-        background: "linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(248,250,252,0.92) 100%)",
-        boxShadow: "0 18px 45px rgba(15, 23, 42, 0.06)",
-      }}
-    >
-      <p style={{ margin: 0, fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", color: "#64748B", textTransform: "uppercase" }}>
-        {label}
-      </p>
-      <p style={{ margin: "8px 0 4px", fontSize: isCompact ? 22 : 28, fontWeight: 800, color: accent }}>{value}</p>
-      <p style={{ margin: 0, fontSize: 13, color: "#64748B", lineHeight: 1.5, display: isCompact ? "none" : "block" }}>{helper}</p>
-    </div>
-  );
-}
-
 function CoursePage() {
   const isCompact = useBreakpointValue({ base: true, xl: false }) ?? false;
   const [view, setView] = useState<"gallery" | "create" | "edit" | "details">("gallery");
@@ -126,12 +96,15 @@ function CoursePage() {
   const folderExplorerReloadRef = useRef<(() => void) | null>(null);
 
   const pageBg = useColorModeValue("#F8FAFC", "#0F172A");
-  const cardBg = useColorModeValue("#FFFFFF", "#111827");
+  const cardBg = useColorModeValue("white", "gray.800");
   const surfaceBg = useColorModeValue("#FFFFFF", "#111827");
-  const borderColor = useColorModeValue("#E2E8F0", "#334155");
-  const titleColor = useColorModeValue("#0F172A", "#F8FAFC");
-  const textColor = useColorModeValue("#475569", "#CBD5E1");
-  const mutedTextColor = useColorModeValue("#64748B", "#94A3B8");
+  const borderColor = useColorModeValue("gray.200", "gray.700");
+  const titleColor = useColorModeValue("gray.800", "gray.100");
+  const textColor = useColorModeValue("gray.600", "gray.300");
+  const mutedTextColor = useColorModeValue("gray.500", "gray.400");
+  const backBg = useColorModeValue("gray.50", "whiteAlpha.100");
+  const backHoverBg = useColorModeValue("gray.100", "whiteAlpha.200");
+  const backColor = useColorModeValue("gray.600", "gray.300");
   const tableHeaderBg = useColorModeValue("#F8FAFC", "#172033");
   const filterSurface = useColorModeValue("rgba(255,255,255,0.92)", "rgba(15,23,42,0.78)");
   const rowHoverBg = useColorModeValue("#F8FAFC", "#172033");
@@ -1044,71 +1017,189 @@ function CoursePage() {
       description="This account does not currently have access to the course workspace."
       fallbackHref="/dashboard/profile"
     >
-      <Box minH="100vh" bg="transparent" p={{ base: 3, md: 0 }} transition="all 0.3s ease">
-        <div style={{ maxWidth: 1600, margin: "0 auto" }}>
-          <Box bg={useColorModeValue("white", "gray.800")} borderWidth="1px" borderColor={useColorModeValue("gray.200", "gray.700")} rounded={{ base: "xl", md: "2xl" }} px={{ base: 4, md: 6 }} py={{ base: 4, md: 5 }} shadow="sm" mb={{ base: 4, md: 6 }}>
-            <Flex direction={{ base: "column", xl: "row" }} justify="space-between" align={{ base: "stretch", xl: "center" }} gap={4}>
-              <HStack spacing={{ base: 3, md: 4 }} align="center">
-              
-                <Box display={{ base: "none", md: "flex" }} p={{ base: 2.5, md: 3 }} bgGradient={useColorModeValue("linear(to-br,  purple.700,  purple.400)", "linear(to-br,  purple.600,  purple.500)")} rounded="full" alignItems="center" justifyContent="center" boxShadow="0 4px 15px rgba(98,105,255,0.4)" border="1px solid" borderColor="rgba(255,255,255,0.2)">
-                  <Icon as={FiBookOpen} boxSize={{ base: 4, md: 5 }} color="white" />
-                </Box>
-                <Box>
-                  <Heading size={{ base: "sm", md: "lg" }} fontWeight="900" letterSpacing="tight" lineHeight="1.2" textTransform="uppercase">
-                    <Box as="span" color={useColorModeValue("gray.900", "white")}>COURSE </Box>
-                    <Box as="span" bgGradient={useColorModeValue("linear(to-r, purple.500, purple.700)", "linear(to-r, purple.300, purple.500)")} bgClip="text">
-                      LIBRARY
-                    </Box>
+      <Box minH="100vh" bg="transparent" minW={0}>
+        <Stack spacing={{ base: 3, md: 4 }} maxW="1600px" mx="auto">
+          {/* Header (matches Dashboard, Users, Quizzes, Batches, Departments) */}
+          <Box
+            bg={cardBg}
+            borderWidth="1px"
+            borderColor={borderColor}
+            borderRadius={{ base: "xl", md: "2xl" }}
+            px={{ base: 2.5, md: 4 }}
+            py={{ base: 2, md: 3 }}
+            boxShadow="xs"
+          >
+            <Flex
+              direction="row"
+              justify="space-between"
+              align="center"
+              gap={{ base: 2, sm: 4 }}
+            >
+              <HStack spacing={{ base: 2.5, md: 3 }} align="center" minW={0}>
+                <IconButton
+                  aria-label="Go back"
+                  icon={<FiArrowLeft size={16} />}
+                  onClick={() => window.history.back()}
+                  size="sm"
+                  w={{ base: "32px", md: "36px" }}
+                  h={{ base: "32px", md: "36px" }}
+                  borderRadius="lg"
+                  bg={backBg}
+                  color={backColor}
+                  borderWidth="1px"
+                  borderColor={borderColor}
+                  _hover={{ bg: backHoverBg }}
+                  flexShrink={0}
+                />
+                <Box minW={0}>
+                  <Heading
+                    as="h1"
+                    fontSize={{ base: "md", md: "xl" }}
+                    fontWeight="600"
+                    color={titleColor}
+                    letterSpacing="-0.01em"
+                    lineHeight="1.2"
+                    noOfLines={1}
+                  >
+                    Courses
                   </Heading>
-                  <Text mt={1} fontSize={{ base: "2xs", md: "xs" }} fontWeight="700" color={useColorModeValue("gray.500", "gray.400")} letterSpacing="0.1em" textTransform="uppercase" noOfLines={1}>
-                    Search, filter, and manage courses within your scope. {scopeBadgeLabel}
+                  <Text
+                    display={{ base: "none", sm: "block" }}
+                    fontSize="13px"
+                    fontWeight="400"
+                    color={mutedTextColor}
+                    mt={0.5}
+                    noOfLines={1}
+                  >
+                    {scopeBadgeLabel} · Search, filter, and manage courses
                   </Text>
                 </Box>
               </HStack>
 
-              <Flex gap={3} flexWrap="wrap" width={{ base: "100%", xl: "auto" }}>
-                <Button
-                  leftIcon={<Icon as={FiUsers} />}
-                  colorScheme="blue"
-                  variant="outline"
-                  size={{ base: "sm", md: "md" }}
-                  borderRadius="full"
-                  width={isCompact ? (canCreateCourses ? "calc(50% - 6px)" : "100%") : "auto"}
-                  onClick={() => router.push(role === "superadmin" ? "/dashboard/course/assigned" : "/dashboard/course/access-management")}
+              <HStack spacing={2} flexShrink={0}>
+                <Tooltip
+                  label={role === "superadmin" ? "Assigned courses" : "Assign courses"}
+                  hasArrow
                 >
-                  {role === "superadmin" ? "Assigned Courses" : "Assign Courses"}
+                  <IconButton
+                    display={{ base: "inline-flex", sm: "none" }}
+                    aria-label={role === "superadmin" ? "Assigned courses" : "Assign courses"}
+                    icon={<Icon as={FiUsers} boxSize={4} />}
+                    variant="outline"
+                    borderColor={borderColor}
+                    color={titleColor}
+                    size="sm"
+                    w="34px"
+                    h="34px"
+                    borderRadius="lg"
+                    onClick={() =>
+                      router.push(
+                        role === "superadmin"
+                          ? "/dashboard/course/assigned"
+                          : "/dashboard/course/access-management"
+                      )
+                    }
+                  />
+                </Tooltip>
+                <Button
+                  display={{ base: "none", sm: "inline-flex" }}
+                  leftIcon={<Icon as={FiUsers} boxSize={3.5} />}
+                  colorScheme="brand"
+                  variant="outline"
+                  size="sm"
+                  h="36px"
+                  px={4}
+                  borderRadius="xl"
+                  fontSize="xs"
+                  fontWeight="500"
+                  onClick={() =>
+                    router.push(
+                      role === "superadmin"
+                        ? "/dashboard/course/assigned"
+                        : "/dashboard/course/access-management"
+                    )
+                  }
+                >
+                  {role === "superadmin" ? "Assigned courses" : "Assign courses"}
                 </Button>
 
                 {canCreateCourses && !isFolderExplorerUser ? (
-                  <Button
-                    leftIcon={<Icon as={FiPlus} />}
-                    colorScheme="blue"
-                    size={{ base: "sm", md: "md" }}
-                    borderRadius="full"
-                    width={isCompact ? "calc(50% - 6px)" : "auto"}
-                    onClick={() => handleOpenCreate()}
-                  >
-                    Add New Course
-                  </Button>
+                  <>
+                    <Tooltip label="Add course" hasArrow>
+                      <IconButton
+                        display={{ base: "inline-flex", sm: "none" }}
+                        aria-label="Add course"
+                        icon={<Icon as={FiPlus} boxSize={4} />}
+                        colorScheme="brand"
+                        size="sm"
+                        w="34px"
+                        h="34px"
+                        borderRadius="lg"
+                        onClick={() => handleOpenCreate()}
+                      />
+                    </Tooltip>
+                    <Button
+                      display={{ base: "none", sm: "inline-flex" }}
+                      leftIcon={<Icon as={FiPlus} boxSize={4} />}
+                      colorScheme="brand"
+                      size="sm"
+                      h="36px"
+                      px={4}
+                      borderRadius="xl"
+                      fontSize="xs"
+                      fontWeight="500"
+                      onClick={() => handleOpenCreate()}
+                    >
+                      Add course
+                    </Button>
+                  </>
                 ) : null}
-              </Flex>
+              </HStack>
             </Flex>
           </Box>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: isCompact ? "repeat(2, minmax(0, 1fr))" : "repeat(auto-fit, minmax(200px, 1fr))",
-              gap: isCompact ? 10 : 16,
-              marginBottom: isCompact ? 16 : 22,
-            }}
+          <SimpleGrid
+            columns={{ base: 2, md: 3, xl: 5 }}
+            spacing={{ base: 1, md: 2 }}
           >
-            <StatCard label="Total Courses" value={summary.total} helper="Every course in your current scope." accent="#2563EB" />
-            <StatCard label="Published" value={summary.published} helper="Ready for assignment or public discovery." accent="#0F766E" />
-            <StatCard label="Private" value={summary.privateCount} helper="Restricted and assignable through the access flow." accent="#1D4ED8" />
-            <StatCard label="Public" value={summary.publicCount} helper="Visible without login for self-serve learners." accent="#059669" />
-            <StatCard label="Paid" value={summary.paidCount} helper="Commercial catalog with direct pricing enabled." accent="#C2410C" />
-          </div>
+            <StatCard
+              label="Total courses"
+              value={summary.total}
+              helper="In your current scope"
+              icon={FiBookOpen}
+              colorScheme="brand"
+            />
+            <StatCard
+              label="Published"
+              value={summary.published}
+              helper="Ready for learners"
+              icon={FiGlobe}
+              colorScheme="teal"
+            />
+            <StatCard
+              label="Private"
+              value={summary.privateCount}
+              helper="Assigned access only"
+              icon={FiLock}
+              colorScheme="blue"
+            />
+            <StatCard
+              label="Public"
+              value={summary.publicCount}
+              helper="Self-serve catalog"
+              icon={FiTrendingUp}
+              colorScheme="green"
+            />
+            <Box gridColumn={{ base: "span 2", md: "auto" }}>
+              <StatCard
+                label="Paid"
+                value={summary.paidCount}
+                helper="Direct pricing enabled"
+                icon={FiDollarSign}
+                colorScheme="orange"
+              />
+            </Box>
+          </SimpleGrid>
 
           {isFolderExplorerUser ? (
             <FolderExplorer
@@ -1135,7 +1226,7 @@ function CoursePage() {
           ) : (
             renderLegacyCatalog()
           )}
-        </div>
+        </Stack>
       </Box>
       {courseUsersModal && (
         <CourseUsersModal
