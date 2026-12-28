@@ -260,18 +260,19 @@ export const FolderExplorer = observer(function FolderExplorer({
     }
   };
 
-  const handleDeleteCourseRecord = async (courseId: string) => {
+  const handleDeleteCourseRecord = (course: any) => {
     if (!onDeleteCourse) {
       return;
     }
 
-    await onDeleteCourse(courseId);
-    await courseStore.fetchCourseLibraryFolders();
-    if (courses.length === 1 && currentPage > 1) {
-      setCurrentPage((page) => page - 1);
-      return;
-    }
-    await reloadCurrentCourses();
+    onDeleteCourse(course, async () => {
+      await courseStore.fetchCourseLibraryFolders();
+      if (courses.length === 1 && currentPage > 1) {
+        setCurrentPage((page) => page - 1);
+        return;
+      }
+      await reloadCurrentCourses();
+    });
   };
 
   const handleConfirmPublish = async () => {
@@ -346,70 +347,139 @@ export const FolderExplorer = observer(function FolderExplorer({
                 const iconMeta = getCategoryIconMeta(folder.name);
                 const IconComponent = iconMeta.icon;
                 return (
-                  <MotionBox
-                    key={folder._id}
-                    onClick={() => setSelectedFolder(folder.selectionKey)}
-                    cursor="pointer"
-                    position="relative"
-                    overflow="hidden"
-                    borderRadius="16px"
-                    bg={cardBg}
-                    border="1px solid"
-                    borderColor={borderColor}
-                    p={6}
-                    boxShadow="sm"
-                    whileHover={{ y: -5, scale: 1.01 }}
-                    whileTap={{ scale: 0.98 }}
-                  >
-                    <Flex justify="space-between" align="center" mb={5} position="relative" zIndex={2}>
-                      <MotionFlex w="56px" h="56px" rounded="xl" bgGradient={iconMeta.gradient} justify="center" align="center" boxShadow="lg">
-                        <Icon as={IconComponent} boxSize={6} color={iconMeta.color} />
-                      </MotionFlex>
-                      <Badge px={3} py={1.5} rounded="full" bg={iconMeta.badgeBg} color={iconMeta.color} fontWeight="700" fontSize="11px" textTransform="capitalize">
-                        {folder.courseCount} {folder.courseCount === 1 ? "Course" : "Courses"}
-                      </Badge>
-                    </Flex>
 
-                    <Text fontWeight="bold" fontSize="lg" color={titleColor} noOfLines={1} mb={2}>
-                      {folder.name}
-                    </Text>
-                    <Text fontSize="sm" color={mutedColor} noOfLines={2} minH="42px">
-                      {folder.description || `Browse courses in ${folder.name}.`}
-                    </Text>
+             <MotionBox
+  key={folder._id}
+  onClick={() => setSelectedFolder(folder.selectionKey)}
+  role="button"
+  tabIndex={0}
+  aria-label={`Open ${folder.name}`}
+  onKeyDown={(event: React.KeyboardEvent) => {
+    if (event.target !== event.currentTarget) return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      setSelectedFolder(folder.selectionKey);
+    }
+  }}
+  display="grid"
+  gridTemplateColumns="auto minmax(0, 1fr)"
+  gridTemplateRows="auto auto 1fr auto"
+  gridTemplateAreas={{
+    base: `"icon title" "icon count" "desc desc" "footer footer"`,
+    md: `"icon count" "title title" "desc desc" "footer footer"`,
+  }}
+  columnGap={3}
+  h="full"
+  cursor="pointer"
+  borderRadius={{ base: "14px", md: "18px" }}
+  bg={cardBg}
+  border="1px solid"
+  borderColor={borderColor}
+  p={{ base: 3.5, md: 5 }}
+  boxShadow="xs"
+  animation="border-color 0.2s, box-shadow 0.2s"
+  _hover={{ borderColor: iconMeta.color, boxShadow: "lg" }}
+  _focusVisible={{ outline: "2px solid", outlineColor: "blue.400", outlineOffset: "2px" }}
+  whileHover={{ y: -4 }}
+  whileTap={{ scale: 0.98 }}
+>
+  <Flex
+    gridArea="icon"
+    alignSelf="center"
+    justifySelf="start"
+    w={{ base: "42px", md: "52px" }}
+    h={{ base: "42px", md: "52px" }}
+    borderRadius={{ base: "11px", md: "14px" }}
+    bgGradient={iconMeta.gradient}
+    justify="center"
+    align="center"
+  >
+    <Icon as={IconComponent} boxSize={{ base: 5, md: 6 }} color={iconMeta.color} />
+  </Flex>
 
-                    <Flex mt={6} pt={4} borderTop="1px solid" borderColor={borderColor} justify="end" align="center">
-                      <Flex align="center" gap={2}>
-                        {!folder.isVirtual && canManageFolders ? (
-                          <>
-                            <Button
-                              size="xs"
-                              variant="ghost"
-                              colorScheme="blue"
-                              leftIcon={<FiEdit3 />}
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                setEditingFolder(folder as CourseLibraryFolderItem);
-                              }}
-                            >
-                              Edit
-                            </Button>
-                            <Button
-                              size="xs"
-                              variant="ghost"
-                              colorScheme="red"
-                              leftIcon={<FiTrash2 />}
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                handleDeleteFolder(folder as CourseLibraryFolderItem);
-                              }}
-                            >
-                              Delete
-                            </Button>
-                          </>
-                        ) : null}
-                      </Flex>
-                    </Flex>
-                  </MotionBox>
+  <Box
+    gridArea="count"
+    justifySelf={{ base: "start", md: "end" }}
+    alignSelf={{ base: "start", md: "center" }}
+    mt={{ base: 1, md: 0 }}
+    px={{ base: 2, md: 3 }}
+    py={{ base: 0.5, md: 1 }}
+    borderRadius="full"
+    bg={iconMeta.badgeBg}
+    color={iconMeta.color}
+    fontSize={{ base: "11px", md: "12px" }}
+    fontWeight="semibold"
+    whiteSpace="nowrap"
+  >
+    {folder.courseCount} {folder.courseCount === 1 ? "Course" : "Courses"}
+  </Box>
+
+  <Text
+    gridArea="title"
+    alignSelf="end"
+    mt={{ base: 0, md: 4 }}
+    fontWeight="bold"
+    fontSize={{ base: "sm", md: "lg" }}
+    lineHeight="short"
+    color={titleColor}
+    noOfLines={1}
+  >
+    {folder.name}
+  </Text>
+
+  <Text
+    gridArea="desc"
+    mt={{ base: 2.5, md: 1.5 }}
+    fontSize={{ base: "xs", md: "sm" }}
+    lineHeight="tall"
+    color={mutedColor}
+    noOfLines={{ base: 1, md: 2 }}
+  >
+    {folder.description || `Browse courses in ${folder.name}.`}
+  </Text>
+
+  {!folder.isVirtual && canManageFolders ? (
+    <Flex
+      gridArea="footer"
+      justify="flex-end"
+      gap={1}
+      mt={{ base: 2.5, md: 4 }}
+      pt={{ base: 2, md: 3 }}
+      borderTop="1px solid"
+      borderColor={borderColor}
+    >
+      <Button
+        size="xs"
+        h={{ base: "32px", md: "30px" }}
+        px={3}
+        variant="ghost"
+        colorScheme="blue"
+        leftIcon={<FiEdit3 />}
+        onClick={(event) => {
+          event.stopPropagation();
+          setEditingFolder(folder as CourseLibraryFolderItem);
+        }}
+      >
+        Edit
+      </Button>
+      <Button
+        size="xs"
+        h={{ base: "32px", md: "30px" }}
+        px={3}
+        variant="ghost"
+        colorScheme="red"
+        leftIcon={<FiTrash2 />}
+        onClick={(event) => {
+          event.stopPropagation();
+          handleDeleteFolder(folder as CourseLibraryFolderItem);
+        }}
+      >
+        Delete
+      </Button>
+    </Flex>
+  ) : null}
+</MotionBox>
+
                 );
               })}
 
@@ -880,7 +950,7 @@ export const FolderExplorer = observer(function FolderExplorer({
                         colorScheme="red"
                         borderRadius="lg"
                         ml="auto"
-                        onClick={() => handleDeleteCourseRecord(course._id)}
+                        onClick={() => handleDeleteCourseRecord(course)}
                       />
                     ) : null}
                   </Flex>
@@ -1044,7 +1114,7 @@ export const FolderExplorer = observer(function FolderExplorer({
                               </Button>
                             ) : null}
                             {canDeleteCourses && onDeleteCourse ? (
-                              <Button size="xs" variant="outline" colorScheme="red" leftIcon={<FiTrash2 />} onClick={() => handleDeleteCourseRecord(course._id)}>
+                              <Button size="xs" variant="outline" colorScheme="red" leftIcon={<FiTrash2 />} onClick={() => handleDeleteCourseRecord(course)}>
                                 Delete
                               </Button>
                             ) : null}

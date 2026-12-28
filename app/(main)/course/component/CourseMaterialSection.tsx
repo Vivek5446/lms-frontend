@@ -3,6 +3,7 @@
 import {
   useProtectedCourseAssetUrl,
 } from "@/app/dashboard/course/scorm/sectionTracking";
+import CommonDrawer from "@/app/component/common/Drawer/CommonDrawer";
 import CourseAssetModal from "@/app/dashboard/course/scorm/CourseAssetModal";
 import {
   Archive,
@@ -220,7 +221,7 @@ function MaterialCard({
         </div>
       </div>
 
-      <div className="mt-2.5 grid grid-cols-2 gap-2 sm:ml-[3.5rem] sm:flex sm:justify-end">
+      <div className="mt-2.5 flex items-center justify-end gap-1.5 sm:ml-[3.5rem] sm:gap-2">
         {materialUrl ? (
           <>
             {isExternalUrl ? (
@@ -228,34 +229,40 @@ function MaterialCard({
                 href={materialUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-3 text-[11px] font-semibold text-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary sm:h-9 sm:flex-none sm:rounded-full sm:text-xs"
+                aria-label={`Open ${materialName}`}
+                title="Open"
+                className="inline-flex h-8 w-8 items-center justify-center gap-1.5 rounded-lg border border-border bg-background text-xs font-semibold text-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary sm:h-9 sm:w-auto sm:rounded-full sm:px-3"
               >
                 <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                <span>Open</span>
+                <span className="hidden sm:inline">Open</span>
               </a>
             ) : (
               <button
                 type="button"
+                aria-label={`Open ${materialName}`}
+                title="Open"
                 onClick={() => onOpenUploadedDocument({
                   assetPath: rawMaterialPath,
                   title: materialName,
                   moduleId,
                   sectionId,
                 })}
-                className="inline-flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-3 text-[11px] font-semibold text-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary sm:h-9 sm:flex-none sm:rounded-full sm:text-xs"
+                className="inline-flex h-8 w-8 items-center justify-center gap-1.5 rounded-lg border border-border bg-background text-xs font-semibold text-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary sm:h-9 sm:w-auto sm:rounded-full sm:px-3"
               >
                 <FileText className="h-3.5 w-3.5 shrink-0" />
-                <span>Open</span>
+                <span className="hidden sm:inline">Open</span>
               </button>
             )}
 
             <a
               href={materialUrl}
               download
-              className="inline-flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-[11px] font-semibold text-primary-foreground shadow-sm transition hover:opacity-90 sm:h-9 sm:flex-none sm:rounded-full sm:text-xs"
+              aria-label={`Download ${materialName}`}
+              title="Download"
+              className="inline-flex h-8 w-8 items-center justify-center gap-1.5 rounded-lg bg-primary text-xs font-semibold text-primary-foreground shadow-sm transition hover:opacity-90 sm:h-9 sm:w-auto sm:rounded-full sm:px-3"
             >
               <Download className="h-3.5 w-3.5 shrink-0" />
-              <span>Download</span>
+              <span className="hidden sm:inline">Download</span>
             </a>
           </>
         ) : isMaterialUrlLoading ? (
@@ -526,17 +533,29 @@ export default function CourseMaterialsSection({
         )}
       </div>
 
-      {openDocument ? (
-        <CourseAssetModal
-          assetUrl={openDocument.assetPath}
-          assetKind="document"
-          title={openDocument.title}
-          courseId={courseId || String(course?._id || course?.courseId || "")}
-          moduleId={openDocument.moduleId}
-          sectionId={openDocument.sectionId}
-          onBack={() => setOpenDocument(null)}
-        />
-      ) : null}
+      <CommonDrawer
+        isOpen={Boolean(openDocument)}
+        onClose={() => setOpenDocument(null)}
+        title={openDocument?.title || "Document Preview"}
+        size="xl"
+      >
+        {openDocument ? (
+          <div className="h-[78vh] w-full sm:h-[84vh]">
+            <CourseAssetModal
+              assetUrl={openDocument.assetPath}
+              assetKind="document"
+              title={openDocument.title}
+              courseId={courseId || String(course?._id || course?.courseId || "")}
+              moduleId={openDocument.moduleId}
+              sectionId={openDocument.sectionId}
+              displayMode="inline"
+              showHeader={false}
+              showCloseButton={false}
+              onBack={() => setOpenDocument(null)}
+            />
+          </div>
+        ) : null}
+      </CommonDrawer>
     </div>
   );
 }

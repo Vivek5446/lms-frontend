@@ -221,8 +221,12 @@ function CoursePage() {
     setDeleteCourseTarget({ course, onDeleted });
   };
 
-  const handleConfirmDeleteCourse = async (course: CourseListItem) => {
-    await courseStore.deleteCourse(course._id);
+  const handleConfirmDeleteCourse = async (course: CourseListItem | string) => {
+    const targetId = typeof course === "string" ? course : course?._id;
+    if (!targetId) {
+      throw new Error("Invalid course selected for deletion.");
+    }
+    await courseStore.deleteCourse(targetId);
     await deleteCourseTarget?.onDeleted?.();
   };
 

@@ -247,7 +247,7 @@ export default function Step2Structure({ value, onChange, onProgressChange }: St
       accentColor="hsl(var(--step-2))"
     >
       <div className="space-y-6">
-        <div className="bg-card rounded-2xl border border-border p-5 space-y-4">
+        <div className="bg-card rounded-2xl border border-border p-3.5 sm:p-5 space-y-4">
           <FormField label="Passing Percentage" required tooltip="Learners must meet or exceed this combined assessment percentage">
             <Input
               type="number"

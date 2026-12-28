@@ -21,18 +21,18 @@ export function StepWrapper({ children, stepKey, title, subtitle, icon, accentCo
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -16 }}
         transition={{ duration: 0.35, ease: "easeOut" }}
-        className="space-y-6"
+        className="space-y-4 sm:space-y-6"
       >
-        <div className="flex items-center gap-4 mb-2">
+        <div className="flex items-center gap-3 sm:gap-4 mb-1 sm:mb-2">
           <div
-            className="w-12 h-12 rounded-2xl flex items-center justify-center text-lg"
-            style={{ background: `${accentColor}20`, color: accentColor }}
+            className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center text-base sm:text-lg shrink-0"
+            style={{ background: "var(--chakra-colors-brand-50, #EFF6FF)", color: "var(--chakra-colors-brand-600, #2563EB)" }}
           >
             {icon}
           </div>
-          <div>
-            <h2 className="text-xl font-bold text-foreground">{title}</h2>
-            <p className="text-sm text-muted-foreground">{subtitle}</p>
+          <div className="min-w-0">
+            <h2 className="text-base sm:text-xl font-semibold text-foreground leading-tight">{title}</h2>
+            <p className="text-xs sm:text-sm text-muted-foreground">{subtitle}</p>
           </div>
         </div>
         {children}

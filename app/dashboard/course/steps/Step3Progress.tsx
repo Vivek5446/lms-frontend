@@ -39,7 +39,7 @@ export default function Step3Progress({ value, onChange, onProgressChange }: Ste
       accentColor="hsl(var(--step-3))"
     >
       <div className="grid gap-6">
-        <div className="bg-card rounded-2xl border border-border p-6 space-y-5">
+        <div className="bg-card rounded-2xl border border-border p-3.5 sm:p-6 space-y-4 sm:space-y-5">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-step-3/15 flex items-center justify-center">
               <Clock className="w-5 h-5 text-step-3" />

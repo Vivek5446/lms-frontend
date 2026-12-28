@@ -4,7 +4,18 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { observer } from "mobx-react-lite";
-import { useBreakpointValue } from "@chakra-ui/react";
+import {
+  Box,
+  Button,
+  Flex,
+  Heading,
+  HStack,
+  IconButton,
+  Progress,
+  Text,
+  useColorModeValue,
+} from "@chakra-ui/react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { CourseStepper } from "./CourseStepper";
 import Step1BasicInfo from "./steps/Step1BasicInfo";
 import Step2Structure from "./steps/Step2Structure";
@@ -28,7 +39,11 @@ interface CourseListProps {
 }
 
 function CourseList({ mode = "create", courseId, initialCourse, initialFolderId, onSuccess, onCancel }: CourseListProps) {
-  const isCompact = useBreakpointValue({ base: true, md: false }) ?? false;
+  const cardBg = useColorModeValue("white", "gray.800");
+  const borderColor = useColorModeValue("gray.200", "gray.700");
+  const pageBg = useColorModeValue("gray.50", "gray.900");
+  const mutedText = useColorModeValue("gray.500", "gray.400");
+  const titleText = useColorModeValue("gray.800", "white");
   const [currentStep, setCurrentStep] = useState(0);
   const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set());
   const [stepProgress, setStepProgress] = useState<Record<number, number>>({});
@@ -283,168 +298,127 @@ function CourseList({ mode = "create", courseId, initialCourse, initialFolderId,
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: "#F9FAFB" }}>
+    <Box minH="100vh" bg={pageBg}>
       {courseStore.isSubmitting && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 1000,
-            background: "rgba(17, 24, 39, 0.48)",
-            backdropFilter: "blur(8px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: 24,
-          }}
+        <Flex
+          position="fixed"
+          inset={0}
+          zIndex={1000}
+          bg="blackAlpha.600"
+          backdropFilter="blur(8px)"
+          align="center"
+          justify="center"
+          p={{ base: 4, md: 6 }}
         >
-          <div
-            style={{
-              width: "min(520px, 100%)",
-              borderRadius: 28,
-              background: "linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%)",
-              boxShadow: "0 28px 90px rgba(15, 23, 42, 0.22)",
-              padding: 28,
-              border: "1px solid rgba(226, 232, 240, 0.9)",
-            }}
+          <Box
+            w="min(520px, 100%)"
+            borderRadius="2xl"
+            bg={cardBg}
+            boxShadow="2xl"
+            p={{ base: 5, md: 7 }}
+            border="1px solid"
+            borderColor={borderColor}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 18 }}>
-              <div
-                style={{
-                  width: 52,
-                  height: 52,
-                  borderRadius: 18,
-                  background: "linear-gradient(135deg, #4F46E5 0%, #0EA5E9 100%)",
-                  display: "grid",
-                  placeItems: "center",
-                  boxShadow: "0 12px 30px rgba(79, 70, 229, 0.28)",
-                }}
+            <Flex align="center" gap={4} mb={4}>
+              <Flex
+                w="48px"
+                h="48px"
+                borderRadius="xl"
+                bg="brand.500"
+                align="center"
+                justify="center"
+                flexShrink={0}
+                boxShadow="md"
               >
-                <div
-                  style={{
-                    width: 22,
-                    height: 22,
-                    borderRadius: "50%",
-                    border: "2.5px solid rgba(255,255,255,0.35)",
-                    borderTopColor: "#FFFFFF",
-                    animation: "course-submit-spin 0.9s linear infinite",
-                  }}
+                <Box
+                  w="20px"
+                  h="20px"
+                  borderRadius="full"
+                  border="2.5px solid rgba(255,255,255,0.35)"
+                  borderTopColor="white"
+                  sx={{ animation: "course-submit-spin 0.9s linear infinite" }}
                 />
-              </div>
-              <div>
-                <h3 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: "#0F172A" }}>
+              </Flex>
+              <Box>
+                <Heading size="sm" fontWeight="600" color={titleText}>
                   {courseStore.submissionStage || (isEditMode ? "Updating course" : "Submitting course")}
-                </h3>
-                <p style={{ margin: "6px 0 0", fontSize: 14, color: "#475569", lineHeight: 1.5 }}>
+                </Heading>
+                <Text mt={1} fontSize="sm" color={mutedText} lineHeight="1.5">
                   {courseStore.submissionDetail || "Please keep this tab open while we finish preparing the course."}
-                </p>
-              </div>
-            </div>
+                </Text>
+              </Box>
+            </Flex>
 
-            <div
-              style={{
-                width: "100%",
-                height: 12,
-                borderRadius: 999,
-                background: "#E2E8F0",
-                overflow: "hidden",
-                marginBottom: 12,
-              }}
-            >
-              <div
-                style={{
-                  width: `${Math.max(courseStore.submissionProgress, 8)}%`,
-                  height: "100%",
-                  borderRadius: 999,
-                  background: "linear-gradient(90deg, #4F46E5 0%, #0EA5E9 100%)",
-                  transition: "width 220ms ease",
-                }}
-              />
-            </div>
+            <Progress
+              value={Math.max(courseStore.submissionProgress, 8)}
+              size="sm"
+              colorScheme="brand"
+              borderRadius="full"
+              mb={3}
+            />
 
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 16, fontSize: 13, color: "#64748B" }}>
-              <span>{Math.max(courseStore.submissionProgress, 8)}% complete</span>
-              <span>SCORM, MP4, and PDF files upload in smaller parts before the course is created.</span>
-            </div>
-          </div>
+            <Flex justify="space-between" gap={4} fontSize="xs" color={mutedText}>
+              <Text>{Math.max(courseStore.submissionProgress, 8)}% complete</Text>
+              <Text textAlign="right">SCORM, MP4, and PDF files upload in parts before creation.</Text>
+            </Flex>
+          </Box>
           <style>{`@keyframes course-submit-spin { to { transform: rotate(360deg); } }`}</style>
-        </div>
+        </Flex>
       )}
-      <div
-        style={{
-          background: "#FFFFFF",
-          borderBottom: "1px solid #E5E7EB",
-        }}
-      >
-        <div
-          style={{
-            padding: isCompact ? "12px 14px" : "14px 24px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 12,
-            flexWrap: "wrap",
-          }}
+
+      <Box px={{ base: 2, md: 6 }} pt={{ base: 2.5, md: 5 }} pb={{ base: 6, md: 8 }} maxW="1200px" mx="auto">
+        <Flex
+          bg={cardBg}
+          border="1px solid"
+          borderColor={borderColor}
+          borderRadius={{ base: "xl", md: "2xl" }}
+          px={{ base: 2.5, md: 4 }}
+          py={{ base: 2, md: 3 }}
+          mb={{ base: 3, md: 5 }}
+          align="center"
+          justify="space-between"
+          gap={3}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <button
+          <HStack spacing={{ base: 2.5, md: 3 }} minW={0}>
+            <IconButton
+              aria-label="Back"
+              icon={<ChevronLeft size={18} />}
+              size="sm"
+              variant="outline"
+              borderRadius="lg"
               onClick={() => (onCancel ? onCancel() : router.push("/dashboard"))}
-              style={{
-                width: isCompact ? 34 : 36,
-                height: isCompact ? 34 : 36,
-                borderRadius: 10,
-                border: "1px solid #E5E7EB",
-                background: "#FFFFFF",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-                flexShrink: 0,
-              }}
-              onMouseEnter={(event) => (event.currentTarget.style.background = "#F3F4F6")}
-              onMouseLeave={(event) => (event.currentTarget.style.background = "#FFFFFF")}
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#374151" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="15 18 9 12 15 6" />
-              </svg>
-            </button>
-
-            <div>
-              <h1
-                style={{
-                  margin: 0,
-                  fontSize: isCompact ? 16 : 17,
-                  fontWeight: 700,
-                  color: "#111827",
-                  lineHeight: 1.2,
-                }}
-                >
+            />
+            <Box minW={0}>
+              <Heading
+                size={{ base: "sm", md: "md" }}
+                fontWeight="600"
+                color={titleText}
+                lineHeight="1.2"
+                noOfLines={1}
+              >
                 {isEditMode ? "Edit Course" : "Create New Course"}
-              </h1>
-              <p style={{ margin: 0, fontSize: 12, color: "#9CA3AF", marginTop: 2 }}>
+              </Heading>
+              <Text fontSize="xs" color={mutedText} mt={0.5}>
                 Step {currentStep + 1} of {TOTAL_STEPS}
-              </p>
-            </div>
-          </div>
+              </Text>
+            </Box>
+          </HStack>
 
-          <div style={{ display: "flex", alignItems: "center", gap: 10, width: isCompact ? "100%" : "auto" }}>
-            <span style={{ fontSize: 13, color: "#64748B", display: isCompact ? "none" : "inline" }}>
-              {currentStep === TOTAL_STEPS - 1
-                ? isEditMode
-                  ? "Choose draft or publish once and submit from the final review."
-                  : "New courses are created as drafts first. Publish them from the course list after modules are ready."
-                : "Complete the course setup to unlock the final submit action."}
-            </span>
-          </div>
-        </div>
-      </div>
+          <Text
+            display={{ base: "none", lg: "block" }}
+            fontSize="xs"
+            color={mutedText}
+            textAlign="right"
+            maxW="420px"
+          >
+            {currentStep === TOTAL_STEPS - 1
+              ? isEditMode
+                ? "Choose draft or publish once and submit from the final review."
+                : "New courses are created as drafts first. Publish them from the course list after modules are ready."
+              : "Complete the course setup to unlock the final submit action."}
+          </Text>
+        </Flex>
 
-      <div
-        style={{
-          padding: isCompact ? "20px 12px 28px" : "32px 24px",
-          boxSizing: "border-box",
-        }}
-      >
         <CourseStepper
           currentStep={currentStep}
           onStepClick={setCurrentStep}
@@ -453,21 +427,20 @@ function CourseList({ mode = "create", courseId, initialCourse, initialFolderId,
         />
 
         {courseStore.error && !courseStore.isSubmitting && (
-          <div
-            style={{
-              marginTop: 20,
-              marginBottom: 20,
-              padding: "14px 16px",
-              borderRadius: 16,
-              border: "1px solid #FECACA",
-              background: "#FEF2F2",
-              color: "#991B1B",
-              fontSize: 14,
-              lineHeight: 1.5,
-            }}
+          <Box
+            my={4}
+            px={4}
+            py={3}
+            borderRadius="xl"
+            border="1px solid"
+            borderColor="red.200"
+            bg="red.50"
+            color="red.800"
+            fontSize="sm"
+            lineHeight="1.5"
           >
             {courseStore.error}
-          </div>
+          </Box>
         )}
 
         {renderCurrentStep()}
@@ -477,81 +450,47 @@ function CourseList({ mode = "create", courseId, initialCourse, initialFolderId,
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.15 }}
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: isCompact ? "stretch" : "center",
-              flexDirection: isCompact ? "column-reverse" : "row",
-              marginTop: 32,
-              paddingTop: 24,
-              gap: 12,
-              borderTop: "1px solid #E5E7EB",
-            }}
           >
-            <button
-              onClick={goBack}
-              disabled={currentStep === 0 || courseStore.isSubmitting}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                padding: isCompact ? "10px 16px" : "10px 20px",
-                borderRadius: 10,
-                border: "1.5px solid #D1D5DB",
-                background: "#FFFFFF",
-                fontSize: 14,
-                fontWeight: 600,
-                color: currentStep === 0 || courseStore.isSubmitting ? "#D1D5DB" : "#374151",
-                cursor: currentStep === 0 || courseStore.isSubmitting ? "not-allowed" : "pointer",
-                fontFamily: "inherit",
-                width: isCompact ? "100%" : "auto",
-                justifyContent: "center",
-              }}
+            <Flex
+              justify="space-between"
+              align={{ base: "stretch", sm: "center" }}
+              direction={{ base: "column-reverse", sm: "row" }}
+              mt={{ base: 5, md: 8 }}
+              pt={{ base: 4, md: 6 }}
+              gap={3}
+              borderTop="1px solid"
+              borderColor={borderColor}
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="15 18 9 12 15 6" />
-              </svg>
-              Back
-            </button>
+              <Button
+                onClick={goBack}
+                isDisabled={currentStep === 0 || courseStore.isSubmitting}
+                variant="outline"
+                borderRadius="xl"
+                leftIcon={<ChevronLeft size={16} />}
+                w={{ base: "full", sm: "auto" }}
+                fontWeight="600"
+                size={{ base: "md", md: "md" }}
+              >
+                Back
+              </Button>
 
-            <button
-              onClick={goNext}
-              disabled={courseStore.isSubmitting}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                padding: isCompact ? "10px 18px" : "10px 24px",
-                borderRadius: 10,
-                border: "none",
-                background: "#4F46E5",
-                fontSize: 14,
-                fontWeight: 600,
-                color: "#FFFFFF",
-                cursor: courseStore.isSubmitting ? "not-allowed" : "pointer",
-                fontFamily: "inherit",
-                opacity: courseStore.isSubmitting ? 0.6 : 1,
-                width: isCompact ? "100%" : "auto",
-                justifyContent: "center",
-              }}
-              onMouseEnter={(event) => {
-                if (!courseStore.isSubmitting) {
-                  event.currentTarget.style.background = "#4338CA";
-                }
-              }}
-              onMouseLeave={(event) => {
-                event.currentTarget.style.background = "#4F46E5";
-              }}
-            >
-              Next
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="9 18 15 12 9 6" />
-              </svg>
-            </button>
+              <Button
+                onClick={goNext}
+                isDisabled={courseStore.isSubmitting}
+                colorScheme="brand"
+                borderRadius="xl"
+                rightIcon={<ChevronRight size={16} />}
+                w={{ base: "full", sm: "auto" }}
+                fontWeight="600"
+                size={{ base: "md", md: "md" }}
+              >
+                Next
+              </Button>
+            </Flex>
           </motion.div>
         )}
-      </div>
-    </div>
+      </Box>
+    </Box>
   );
 }
 

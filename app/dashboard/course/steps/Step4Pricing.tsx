@@ -38,7 +38,7 @@ export default function Step4Pricing({ value, onChange, onProgressChange }: Step
       accentColor="hsl(var(--step-4))"
     >
       <div className="grid gap-6">
-        <div className="bg-card rounded-2xl border border-border p-6">
+        <div className="bg-card rounded-2xl border border-border p-3.5 sm:p-6">
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-step-4/15 flex items-center justify-center">

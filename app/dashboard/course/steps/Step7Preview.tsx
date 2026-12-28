@@ -66,7 +66,7 @@ export default function Step7Preview({ courseForm, onProgressChange }: Step7Prev
               </div>
             </div>
           )}
-          <div className="p-6 space-y-4">
+          <div className="p-3.5 sm:p-6 space-y-4">
             <div>
               <h3 className="text-xl font-bold text-foreground">{courseForm.basicInfo.courseName || "Untitled Course"}</h3>
               <p className="text-sm text-muted-foreground mt-2">
@@ -150,7 +150,7 @@ export default function Step7Preview({ courseForm, onProgressChange }: Step7Prev
           </div>
         </div>
 
-        <div className="bg-card rounded-2xl border border-border p-6 space-y-3">
+        <div className="bg-card rounded-2xl border border-border p-3.5 sm:p-6 space-y-3">
           <h4 className="font-semibold text-foreground flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-step-7" /> Course Modules
           </h4>

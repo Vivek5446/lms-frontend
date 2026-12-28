@@ -1424,7 +1424,7 @@ export default function CourseDetails({
       data-theme={colorMode}
       style={courseThemeStyle}
     >
-      <main className="w-full px-1.5 pt-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-4 sm:pb-20 sm:pt-2 lg:px-6">
+      <main className="w-full px-1.5 pt-3 pb-4 sm:px-4 sm:pb-10 sm:pt-2 lg:px-6">
         {/* Top Action Bar */}
         <div className="mb-3 flex items-center justify-between gap-2 sm:mb-4">
           <BackButton onBack={onBack} />

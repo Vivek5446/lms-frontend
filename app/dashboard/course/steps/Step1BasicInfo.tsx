@@ -1,6 +1,7 @@
 "use client";
 
 import stores from "@/app/store/stores";
+import CustomInput from "@/app/component/config/component/customInput/CustomInput";
 import { ChevronDown, FileText, ImagePlus, Images, Plus, Sparkles, Trash2, UserRound, X } from "lucide-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";
@@ -124,15 +125,6 @@ export default function Step1BasicInfo({
     maxFiles: 1,
   });
 
-  const card: React.CSSProperties = {
-    background: "#FFFFFF",
-    borderRadius: 16,
-    padding: "32px 36px",
-    boxShadow: "0 1px 4px rgba(0,0,0,0.07)",
-    boxSizing: "border-box",
-    width: "100%",
-  };
-
   const labelStyle: React.CSSProperties = {
     display: "block",
     fontSize: 13,
@@ -164,80 +156,52 @@ export default function Step1BasicInfo({
       stepKey={0}
       title="Basic Course Info"
       subtitle={
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+        <span className="inline-flex items-center gap-1.5">
           Let&apos;s start with the essentials
           <Sparkles className="h-4 w-4" />
         </span>
       }
-      icon={<FileText className="w-6 h-6" />}
-      accentColor="hsl(var(--step-1))"
+      icon={<FileText className="w-5 h-5 sm:w-6 sm:h-6" />}
+      accentColor="var(--chakra-colors-brand-500, #3B82F6)"
     >
-      <div style={card}>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: 24,
-            marginBottom: 24,
-          }}
-        >
+      <div className="bg-white rounded-2xl border border-gray-200 p-3.5 sm:p-6 md:p-8 shadow-xs w-full box-border">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mb-5 sm:mb-6">
           <div>
-            <label
-              style={{
-                ...labelStyle,
-                display: "flex",
-                alignItems: "center",
-                gap: 4,
-              }}
-            >
-              Course Name <span style={{ color: "#EF4444" }}>*</span>
-            </label>
-            <input
-              type="text"
+            <CustomInput
+              name="courseName"
+              label="Course Name"
+              required
               placeholder="e.g., Introduction to React"
               value={value.courseName}
-              onChange={(event) =>
+              onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
                 updateBasicInfo({
                   courseName: event.target.value,
                   slug: createCourseSlug(event.target.value),
                 })
               }
-              style={inputStyle}
-              onFocus={(event) => (event.currentTarget.style.borderColor = "#6B21A8")}
-              onBlur={(event) => (event.currentTarget.style.borderColor = "#E5E7EB")}
             />
           </div>
           <div>
-            <label style={labelStyle}>Course ID</label>
-            <input
-              type="text"
+            <CustomInput
+              name="courseCode"
+              label="Course ID"
               value={value.courseCode || "Generating..."}
               readOnly
-              style={{
-                ...inputStyle,
-                background: "#F3F4F6",
-                color: "#6B7280",
-                cursor: "default",
-              }}
+              disabled
             />
-            <p style={{ margin: "5px 0 0 2px", fontSize: 12, color: "#9CA3AF" }}>
+            <p className="mt-1 ml-0.5 text-xs text-gray-400">
               Auto-generated unique course ID
             </p>
           </div>
-          <div>
-            <label style={labelStyle}>Pretty URL Slug</label>
-            <input
-              type="text"
+          <div className="md:col-span-2">
+            <CustomInput
+              name="slug"
+              label="Pretty URL Slug"
               value={value.slug || "course-url-slug"}
               readOnly
-              style={{
-                ...inputStyle,
-                background: "#F3F4F6",
-                color: "#6B7280",
-                cursor: "default",
-              }}
+              disabled
             />
-            <p style={{ margin: "5px 0 0 2px", fontSize: 12, color: "#9CA3AF" }}>
+            <p className="mt-1 ml-0.5 text-xs text-gray-400">
               Auto-generated from course name
             </p>
           </div>
@@ -282,11 +246,11 @@ export default function Step1BasicInfo({
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 6,
-                padding: "9px 14px",
+                padding: "8px 14px",
                 borderRadius: 999,
-                border: "1px solid #DBEAFE",
-                background: "#EFF6FF",
-                color: "#1D4ED8",
+                border: "1px solid var(--chakra-colors-brand-200, #BFDBFE)",
+                background: "var(--chakra-colors-brand-50, #EFF6FF)",
+                color: "var(--chakra-colors-brand-600, #1D4ED8)",
                 fontSize: 13,
                 fontWeight: 600,
                 cursor: "pointer",
@@ -297,32 +261,24 @@ export default function Step1BasicInfo({
             </button>
           </div>
 
-          <div style={{ display: "grid", gap: 10 }}>
+          <div className="grid gap-2.5">
             {value.learningOutcomes.map((item, index) => (
               <div
                 key={`learning-outcome-${index}`}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 12,
-                  padding: "12px 14px",
-                  borderRadius: 14,
-                  border: "1.5px solid #E5E7EB",
-                  background: "#FAFAFA",
-                }}
+                className="flex items-center gap-2.5 p-2.5 sm:px-3.5 sm:py-3 rounded-xl border border-gray-200 bg-gray-50/70"
               >
                 <div
                   style={{
-                    width: 28,
-                    height: 28,
+                    width: 26,
+                    height: 26,
                     borderRadius: "50%",
-                    background: "#DBEAFE",
-                    color: "#1D4ED8",
+                    background: "var(--chakra-colors-brand-100, #DBEAFE)",
+                    color: "var(--chakra-colors-brand-700, #1D4ED8)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                     fontSize: 12,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     flexShrink: 0,
                   }}
                 >
@@ -330,19 +286,19 @@ export default function Step1BasicInfo({
                 </div>
                 <input
                   type="text"
-                  placeholder="e.g., Build production-ready dashboards with confidence"
+                  placeholder="e.g., Build production-ready dashboards"
                   value={item}
                   onChange={(event) => updateLearningOutcome(index, event.target.value)}
                   style={inputStyle}
-                  onFocus={(event) => (event.currentTarget.style.borderColor = "#2563EB")}
+                  onFocus={(event) => (event.currentTarget.style.borderColor = "var(--chakra-colors-brand-500, #2563EB)")}
                   onBlur={(event) => (event.currentTarget.style.borderColor = "#E5E7EB")}
                 />
                 <button
                   type="button"
                   onClick={() => removeLearningOutcome(index)}
                   style={{
-                    width: 34,
-                    height: 34,
+                    width: 32,
+                    height: 32,
                     borderRadius: "50%",
                     border: "none",
                     background: "#FEE2E2",
@@ -355,67 +311,55 @@ export default function Step1BasicInfo({
                   }}
                   aria-label={`Remove learning outcome ${index + 1}`}
                 >
-                  <Trash2 size={15} />
+                  <Trash2 size={14} />
                 </button>
               </div>
             ))}
           </div>
         </div>
 
-        <div style={{ marginBottom: 24 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
-            <UserRound className="h-4 w-4" color="#2563EB" />
+        <div className="mb-5 sm:mb-6">
+          <div className="flex items-center gap-2 mb-3">
+            <UserRound className="h-4 w-4" style={{ color: "var(--chakra-colors-brand-600, #2563EB)" }} />
             <label style={{ ...labelStyle, marginBottom: 0 }}>Teacher Details</label>
           </div>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: 24,
-            }}
-          >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
             <div>
-              <label style={labelStyle}>Teacher Name</label>
-              <input
-                type="text"
+              <CustomInput
+                name="instructorName"
+                label="Teacher Name"
                 placeholder="e.g., Maya Okafor"
                 value={value.instructorName}
-                onChange={(event) => updateBasicInfo({ instructorName: event.target.value })}
-                style={inputStyle}
-                onFocus={(event) => (event.currentTarget.style.borderColor = "#2563EB")}
-                onBlur={(event) => (event.currentTarget.style.borderColor = "#E5E7EB")}
+                onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
+                  updateBasicInfo({ instructorName: event.target.value })
+                }
               />
             </div>
             <div>
-              <label style={labelStyle}>Designation</label>
-              <input
-                type="text"
+              <CustomInput
+                name="instructorDesignation"
+                label="Designation"
                 placeholder="e.g., Staff Engineer"
                 value={value.instructorDesignation}
-                onChange={(event) => updateBasicInfo({ instructorDesignation: event.target.value })}
-                style={inputStyle}
-                onFocus={(event) => (event.currentTarget.style.borderColor = "#2563EB")}
-                onBlur={(event) => (event.currentTarget.style.borderColor = "#E5E7EB")}
+                onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
+                  updateBasicInfo({ instructorDesignation: event.target.value })
+                }
               />
             </div>
           </div>
         </div>
 
-        <div style={{ marginBottom: 24 }}>
+        <div className="mb-5 sm:mb-6">
           <label style={labelStyle}>Thumbnail</label>
-          <p style={{ margin: "-4px 0 8px", fontSize: 12, color: "#9CA3AF" }}>
+          <p className="-mt-1 mb-2 text-xs text-gray-400">
             Recommended: 1280x720px, JPG or PNG
           </p>
           <div
             {...getRootProps()}
+            className="rounded-2xl p-5 sm:p-8 text-center cursor-pointer transition-all"
             style={{
-              border: `2px dashed ${isDragActive ? "#6B21A8" : "#E5E7EB"}`,
-              borderRadius: 16,
-              padding: 32,
-              textAlign: "center",
-              cursor: "pointer",
-              background: isDragActive ? "#F5F3FF" : "#FAFAFA",
-              transition: "all 0.2s",
+              border: `2px dashed ${isDragActive ? "var(--chakra-colors-brand-500, #3B82F6)" : "#E5E7EB"}`,
+              background: isDragActive ? "var(--chakra-colors-brand-50, #EFF6FF)" : "#FAFAFA",
             }}
           >
             <input {...getInputProps()} />
@@ -513,14 +457,7 @@ export default function Step1BasicInfo({
           </div>
         </div>
 
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: 24,
-            marginBottom: 24,
-          }}
-        >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mb-5 sm:mb-6">
           <div>
             <label style={labelStyle}>Languages</label>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -531,6 +468,7 @@ export default function Step1BasicInfo({
                 return (
                   <button
                     key={language}
+                    type="button"
                     onClick={() =>
                       updateBasicInfo({
                         languages: active
@@ -539,13 +477,13 @@ export default function Step1BasicInfo({
                       })
                     }
                     style={{
-                      padding: "5px 14px",
+                      padding: "6px 14px",
                       borderRadius: 999,
                       fontSize: 12,
                       fontWeight: 500,
                       cursor: "pointer",
-                      border: active ? "none" : "1.5px solid #E5E7EB",
-                      background: active ? "#6B21A8" : "#FFFFFF",
+                      border: active ? "1px solid transparent" : "1px solid #E5E7EB",
+                      background: active ? "var(--chakra-colors-brand-500, #3B82F6)" : "#FFFFFF",
                       color: active ? "#FFFFFF" : "#6B7280",
                       fontFamily: "inherit",
                       transition: "all 0.15s",
@@ -708,13 +646,7 @@ export default function Step1BasicInfo({
           >
             Course Level <span style={{ color: "#EF4444" }}>*</span>
           </label>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(4, 1fr)",
-              gap: 12,
-            }}
-          >
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
             {LEVELS.map((level) => {
               const levelValue = normalizeTaxonomyValue(level);
               const active = normalizeTaxonomyValue(value.level) === levelValue;
@@ -722,16 +654,19 @@ export default function Step1BasicInfo({
               return (
                 <button
                   key={level}
+                  type="button"
                   onClick={() => updateBasicInfo({ level: levelValue })}
                   style={{
-                    padding: "12px",
+                    padding: "10px 12px",
                     borderRadius: 12,
                     fontSize: 13,
                     fontWeight: 600,
                     cursor: "pointer",
-                    border: active ? "2px solid #6B21A8" : "2px solid #E5E7EB",
-                    background: active ? "#F5F3FF" : "#FFFFFF",
-                    color: active ? "#6B21A8" : "#6B7280",
+                    border: active
+                      ? "2px solid var(--chakra-colors-brand-500, #3B82F6)"
+                      : "1.5px solid #E5E7EB",
+                    background: active ? "var(--chakra-colors-brand-50, #EFF6FF)" : "#FFFFFF",
+                    color: active ? "var(--chakra-colors-brand-600, #2563EB)" : "#6B7280",
                     fontFamily: "inherit",
                     transition: "all 0.15s",
                   }}
@@ -743,45 +678,34 @@ export default function Step1BasicInfo({
           </div>
         </div>
 
-        <div style={{ marginTop: 24 }}>
-          <label style={labelStyle}>
-            Course Company{value.visibilityType === "public" ? " *" : ""}
-          </label>
-          <select
+        <div className="mt-5 sm:mt-6">
+          <CustomInput
+            type="select"
+            name="companyId"
+            label={`Course Company${value.visibilityType === "public" ? " *" : ""}`}
+            placeholder="Select company"
             value={value.companyId}
-            onChange={(event) => updateBasicInfo({ companyId: event.target.value })}
             disabled={isCompanySelectionDisabled}
-            style={{
-              ...inputStyle,
-              cursor: isCompanySelectionDisabled ? "not-allowed" : "pointer",
-              background: isCompanySelectionDisabled ? "#F3F4F6" : "#FFFFFF",
-            }}
-          >
-            <option value="">Select company</option>
-            {companies.map((company) => (
-              <option key={company._id} value={company._id}>
-                {company.company_name}
-              </option>
-            ))}
-          </select>
+            onChange={(selected: any) =>
+              updateBasicInfo({ companyId: typeof selected === "string" ? selected : selected?.value || "" })
+            }
+            options={companies.map((company) => ({
+              label: company.company_name,
+              value: company._id,
+            }))}
+          />
         </div>
 
-        <div style={{ marginTop: 24 }}>
-          <label style={{ ...labelStyle, marginBottom: 12 }}>Course Visibility Type</label>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-              gap: 14,
-            }}
-          >
+        <div className="mt-5 sm:mt-6">
+          <label style={{ ...labelStyle, marginBottom: 10 }}>Course Visibility Type</label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             {[
               {
                 key: "private",
                 title: "Private Course",
                 description: "Only users assigned by the Super Admin can access this course.",
-                accent: "#2563EB",
-                bg: "#EFF6FF",
+                accent: "var(--chakra-colors-brand-500, #2563EB)",
+                bg: "var(--chakra-colors-brand-50, #EFF6FF)",
               },
               {
                 key: "public",
@@ -800,8 +724,8 @@ export default function Step1BasicInfo({
                   onClick={() => updateBasicInfo({ visibilityType: option.key as CourseBasicInfo["visibilityType"] })}
                   style={{
                     textAlign: "left",
-                    padding: "18px 18px 16px",
-                    borderRadius: 16,
+                    padding: "14px 16px",
+                    borderRadius: 14,
                     border: active ? `2px solid ${option.accent}` : "1.5px solid #E5E7EB",
                     background: active ? option.bg : "#FFFFFF",
                     cursor: "pointer",
@@ -818,15 +742,15 @@ export default function Step1BasicInfo({
                       borderRadius: "50%",
                       background: active ? option.accent : "#F3F4F6",
                       color: active ? "#FFFFFF" : "#6B7280",
-                      fontSize: 12,
+                      fontSize: 11,
                       fontWeight: 700,
-                      marginBottom: 12,
+                      marginBottom: 8,
                     }}
                   >
                     {active ? "ON" : "OFF"}
                   </div>
-                  <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#111827" }}>{option.title}</p>
-                  <p style={{ margin: "8px 0 0", fontSize: 13, lineHeight: 1.5, color: "#6B7280" }}>
+                  <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: "#111827" }}>{option.title}</p>
+                  <p style={{ margin: "4px 0 0", fontSize: 12.5, lineHeight: 1.45, color: "#6B7280" }}>
                     {option.description}
                   </p>
                 </button>
