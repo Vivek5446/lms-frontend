@@ -144,8 +144,25 @@ const RootLayout = observer(({ children }: { children: React.ReactNode }) => {
 
 import { Box } from '@chakra-ui/react';
 
+const AUTH_STATUS_BAR_HIDDEN_PATHS = [
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+  "/set-password",
+];
+
 const MobileStatusBar = () => {
   const { colorMode } = useColorMode();
+  const pathname = usePathname();
+  const isAuthPath = AUTH_STATUS_BAR_HIDDEN_PATHS.some((prefix) =>
+    pathname?.startsWith(prefix)
+  );
+
+  if (isAuthPath) {
+    return null;
+  }
+
   return (
     <Box
       display={{ base: 'block', md: 'none' }}

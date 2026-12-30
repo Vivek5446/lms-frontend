@@ -1,9 +1,9 @@
 "use client";
 
 import { Geolocation } from '@capacitor/geolocation';
-import { Autocomplete, GoogleMap, MarkerF, useLoadScript } from "@react-google-maps/api";
+import { useLoadScript } from "@react-google-maps/api";
 import { Form, Formik, getIn } from "formik";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,23 +11,19 @@ import {
   CheckCircle2,
   GraduationCap,
   Loader2,
-  LocateFixed,
   Mail,
   MapPin,
-  Phone,
-  Search,
-  Sparkles,
-  User,
+  User
 } from "lucide-react";
 import { observer } from "mobx-react-lite";
 import NextLink from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as Yup from "yup";
 import { AuthLayout } from "../../../components/auth/AuthLayout";
 import { StepDots } from "../../../components/auth/StepDots";
-import { getDefaultAuthenticatedRoute } from "../../config/utils/roleAccess";
 import { isValidPhoneNumber, normalizePhoneNumber } from "../../config/utils/phone";
+import { getDefaultAuthenticatedRoute } from "../../config/utils/roleAccess";
 import stores from "../../store/stores";
 
 function cn(...classes: (string | undefined | null | false)[]) {

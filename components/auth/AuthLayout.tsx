@@ -56,8 +56,8 @@ export function AuthLayout({
         ))}
       </div>
 
-      {/* ── Fixed top bar ── */}
-      <div className="fixed left-0 w-full flex justify-between items-center px-6 z-[120] pointer-events-none top-[calc(40px+1.5rem)] sm:top-6">
+      {/* ── Fixed top bar (desktop) ── */}
+      <div className="hidden sm:flex fixed left-0 top-6 w-full justify-between items-center px-6 z-[120] pointer-events-none">
         <span className="text-[9px] font-bold uppercase tracking-[0.4em] text-black/40 dark:text-white/30 transition-colors">ACADEMY</span>
         <div className="flex items-center gap-2">
           <span className="text-[8px] font-bold tracking-[0.3em] uppercase text-black/30 dark:text-white/20 transition-colors">Learner Access</span>
@@ -66,22 +66,33 @@ export function AuthLayout({
       </div>
 
       {/* ── MOBILE layout (< sm) ── */}
-      {/* Logo top | Content flex-1 | Button pinned bottom */}
+      {/* Top bar | Logo | Content flex-1 | Button pinned bottom */}
       <div className="sm:hidden relative min-h-[100dvh] w-full flex flex-col z-10">
+
+        {/* Top bar — in normal flow so it never overlaps logo */}
+        <div
+          className="flex justify-between items-center px-5 pb-3"
+          style={{ paddingTop: 'calc(var(--safe-area-top, env(safe-area-inset-top, 0px)) + 1rem)' }}
+        >
+          <span className="text-[10px] font-semibold uppercase tracking-[0.3em] text-black/45 dark:text-white/35 transition-colors">ACADEMY</span>
+          <div className="flex items-center gap-2">
+            <span className="text-[9px] font-semibold tracking-[0.22em] uppercase text-black/35 dark:text-white/25 transition-colors">Learner Access</span>
+            <div className="w-1.5 h-1.5 rounded-full shadow-[0_0_10px] bg-primary shadow-primary/50 animate-pulse" />
+          </div>
+        </div>
 
         {/* Logo — top */}
         {!hideBrand && !hideMobileBrand && (
           <motion.div
-            initial={{ opacity: 0, y: -16 }}
+            initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-            className="pb-8 px-7 flex flex-col items-center"
-            style={{ paddingTop: 'calc(var(--safe-area-top, env(safe-area-inset-top, 0px)) + 4.5rem)' }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            className="pt-2 pb-6 px-5 flex flex-col items-center"
           >
-            <h1 className="text-[2rem] font-[900] leading-tight text-transparent bg-clip-text bg-gradient-to-br from-primary via-[#8b5cf6] to-[#F7B733] drop-shadow-[0_10px_20px_rgba(var(--primary),0.2)] tracking-tighter uppercase whitespace-nowrap">
+            <h1 className="text-[1.9rem] font-[900] leading-tight text-transparent bg-clip-text bg-gradient-to-br from-primary via-[#8b5cf6] to-[#F7B733] drop-shadow-[0_10px_20px_rgba(var(--primary),0.2)] tracking-tighter uppercase whitespace-nowrap">
               LUMA LMS
             </h1>
-            <p className="text-[9px] font-bold tracking-[0.35em] uppercase text-black/30 dark:text-white/25 mt-1">
+            <p className="text-[10px] font-semibold tracking-[0.3em] uppercase text-black/35 dark:text-white/30 mt-1.5">
               Your learning journey
             </p>
           </motion.div>
@@ -92,14 +103,17 @@ export function AuthLayout({
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.1 }}
-          className="flex-1 px-7 pt-2 pb-28"
+          className="flex-1 px-5 pt-2 pb-8"
         >
           {children}
         </motion.div>
 
         {/* Sticky footer — button + link */}
         {(mobileAction || mobileFooter) && (
-          <div className="sticky bottom-0 z-20 px-6 pt-6 flex flex-col gap-4" style={{ paddingBottom: '80px' }}>
+          <div
+            className="sticky bottom-0 z-20 px-5 pt-4 flex flex-col gap-3.5"
+            style={{ paddingBottom: 'calc(var(--safe-area-bottom, env(safe-area-inset-bottom, 0px)) + 1.5rem)' }}
+          >
             {mobileAction}
             {mobileFooter}
           </div>
