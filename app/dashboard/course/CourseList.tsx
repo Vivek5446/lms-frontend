@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { observer } from "mobx-react-lite";
@@ -54,6 +54,19 @@ function CourseList({ mode = "create", courseId, initialCourse, initialFolderId,
     return initialCourseFormState;
   });
   const [finalAction, setFinalAction] = useState<"draft" | "publish">(mode === "create" ? "draft" : "publish");
+  const topRef = useRef<HTMLDivElement>(null);
+  const hasMountedStepRef = useRef(false);
+
+  useEffect(() => {
+    if (!hasMountedStepRef.current) {
+      hasMountedStepRef.current = true;
+      return;
+    }
+    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [currentStep]);
   const router = useRouter();
   const isEditMode = mode === "edit";
   const role = String(stores.auth.userType || stores.auth.user?.role || "").toLowerCase();
@@ -298,7 +311,7 @@ function CourseList({ mode = "create", courseId, initialCourse, initialFolderId,
   };
 
   return (
-    <Box minH="100vh" bg={pageBg}>
+    <Box ref={topRef} minH="100vh" bg={pageBg}>
       {courseStore.isSubmitting && (
         <Flex
           position="fixed"
@@ -453,23 +466,33 @@ function CourseList({ mode = "create", courseId, initialCourse, initialFolderId,
           >
             <Flex
               justify="space-between"
-              align={{ base: "stretch", sm: "center" }}
-              direction={{ base: "column-reverse", sm: "row" }}
+              align="center"
+              direction="row"
               mt={{ base: 5, md: 8 }}
-              pt={{ base: 4, md: 6 }}
+              pt={{ base: 3.5, md: 6 }}
               gap={3}
               borderTop="1px solid"
               borderColor={borderColor}
             >
+              <IconButton
+                aria-label="Previous step"
+                icon={<ChevronLeft size={18} />}
+                onClick={goBack}
+                isDisabled={currentStep === 0 || courseStore.isSubmitting}
+                variant="outline"
+                borderRadius="xl"
+                size="sm"
+                display={{ base: "inline-flex", sm: "none" }}
+              />
               <Button
                 onClick={goBack}
                 isDisabled={currentStep === 0 || courseStore.isSubmitting}
                 variant="outline"
                 borderRadius="xl"
                 leftIcon={<ChevronLeft size={16} />}
-                w={{ base: "full", sm: "auto" }}
                 fontWeight="600"
-                size={{ base: "md", md: "md" }}
+                size="md"
+                display={{ base: "none", sm: "inline-flex" }}
               >
                 Back
               </Button>
@@ -480,9 +503,9 @@ function CourseList({ mode = "create", courseId, initialCourse, initialFolderId,
                 colorScheme="brand"
                 borderRadius="xl"
                 rightIcon={<ChevronRight size={16} />}
-                w={{ base: "full", sm: "auto" }}
+                px={{ base: 5, sm: 6 }}
                 fontWeight="600"
-                size={{ base: "md", md: "md" }}
+                size={{ base: "sm", sm: "md" }}
               >
                 Next
               </Button>
