@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, renameSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -74,9 +74,20 @@ function getMobileBackendUrl() {
 const mobileBackendUrl = getMobileBackendUrl();
 
 if (process.platform === 'win32') {
-  process.env.JAVA_HOME = 'f:\\personal\\dental\\jdk21\\jdk-21.0.6+7';
-  process.env.PATH = `f:\\personal\\dental\\jdk21\\jdk-21.0.6+7\\bin;${process.env.PATH}`;
-  process.env.ANDROID_HOME = 'F:\\AndroidSDK';
+  const jdk21Candidates = [
+    'C:\\Program Files\\Android\\Android Studio\\jbr',
+    'f:\\personal\\dental\\jdk21\\jdk-21.0.6+7',
+  ];
+  const jdk21Home = jdk21Candidates.find((dir) => existsSync(dir));
+  if (jdk21Home) {
+    process.env.JAVA_HOME = jdk21Home;
+    process.env.PATH = `${jdk21Home}\\bin;${process.env.PATH}`;
+  }
+
+  const fallbackAndroid = 'F:\\AndroidSDK';
+  if (!process.env.ANDROID_HOME && existsSync(fallbackAndroid)) {
+    process.env.ANDROID_HOME = fallbackAndroid;
+  }
 }
 
 
@@ -139,3 +150,10 @@ run(bin('npx'), ['cap', 'sync', 'android']);
 run(process.platform === 'win32' ? 'gradlew.bat' : './gradlew', ['assembleDebug'], {
   cwd: resolve(rootDir, 'android'),
 });
+
+const builtApk = resolve(rootDir, 'android/app/build/outputs/apk/debug/app-debug.apk');
+const outputApk = resolve(rootDir, 'lms-debug.apk');
+if (existsSync(builtApk)) {
+  copyFileSync(builtApk, outputApk);
+  console.log(`\nDebug APK ready: ${outputApk}`);
+}

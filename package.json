@@ -6,6 +6,7 @@
     "dev": "rimraf .next && next dev",
     "build": "next build",
     "build:mobile": "node scripts/build-mobile.mjs",
+    "build:apk": "node scripts/build-mobile.mjs",
     "start": "next start",
     "lint": "next lint",
     "cap:sync:android": "cap sync android",
