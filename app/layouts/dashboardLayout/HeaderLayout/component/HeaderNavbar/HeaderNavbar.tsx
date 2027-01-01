@@ -1,21 +1,23 @@
-"use client"; // Add this for client-side component in Next.js
+"use client";
 
-import { Flex, IconButton, useColorModeValue, useMediaQuery } from "@chakra-ui/react";
+import { Box, Flex, IconButton, useColorModeValue, useMediaQuery } from "@chakra-ui/react";
 import { observer } from "mobx-react-lite";
 import { FaBars } from "react-icons/fa";
 import HeaderNotification from "./HeaderNotification/HeaderNotification";
 import HeaderProfile from "./HeaderProfile/HeaderProfile";
 import HeaderThemeSwitch from "./HeaderThemeSwitch/HeaderThemeSwitch";
-// import HeaderChatMessage from "./HeaderChatMessage/HeaderChatMessage";
-// import CartContainer from "./CartContainer/CartContainer";
 import stores from "../../../../../store/stores";
-import { IoOptions } from "react-icons/io5";
 
 const HeaderNavbar = observer(() => {
   const {
     layout: { setOpenMobileSideDrawer },
   } = stores;
-  const [isLargerThan1020] = useMediaQuery("(min-width: 1280px)");
+  const [isLargerThan1024] = useMediaQuery("(min-width: 1024px)");
+
+  const iconBtnBg = useColorModeValue("blackAlpha.50", "whiteAlpha.100");
+  const iconBtnHoverBg = useColorModeValue("blackAlpha.100", "whiteAlpha.200");
+  const iconBtnColor = useColorModeValue("gray.700", "gray.200");
+  const iconBtnBorder = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.08)");
 
   return (
     <Flex
@@ -26,31 +28,34 @@ const HeaderNavbar = observer(() => {
       gap={{ base: 2, md: 3 }}
       flexShrink={0}
     >
-      {isLargerThan1020 ? (
-        <>
-          {/* <HeaderLanguageSwitch /> */}
-          <HeaderThemeSwitch />
-          {/* <HeaderChatMessage />
-          <HeaderNotification />
-          <CartContainer /> */}
-          <HeaderNotification />
-          <HeaderProfile />
-        </>
-      ) : (
-        <>
-          <HeaderNotification />
-          <IconButton
-            aria-label="Open more options"
-            fontSize="lg"
-            colorScheme="blue"
-            size="sm"
-            _hover={{ color: useColorModeValue("brand.500", "brand.200"), bg: useColorModeValue("brand.50", "gray.700") }}
-            _active={{ bg: useColorModeValue("brand.100", "gray.800") }}
-            onClick={() => setOpenMobileSideDrawer(true)}
-            borderRadius="xl"
-            icon={<IoOptions />}
-          />
-        </>
+      <Box display={{ base: "none", md: "block" }}>
+        <HeaderThemeSwitch />
+      </Box>
+      <HeaderNotification />
+      <HeaderProfile />
+
+      {!isLargerThan1024 && (
+        <IconButton
+          aria-label="Open navigation"
+          fontSize="md"
+          w="38px"
+          h="38px"
+          minW="38px"
+          isRound
+          bg={iconBtnBg}
+          color={iconBtnColor}
+          border="1px solid"
+          borderColor={iconBtnBorder}
+          _hover={{
+            bg: iconBtnHoverBg,
+            color: "brand.500",
+            transform: "scale(1.05)",
+          }}
+          _active={{ bg: iconBtnHoverBg, transform: "scale(0.96)" }}
+          onClick={() => setOpenMobileSideDrawer(true)}
+          icon={<FaBars />}
+          transition="all 0.2s ease"
+        />
       )}
     </Flex>
   );

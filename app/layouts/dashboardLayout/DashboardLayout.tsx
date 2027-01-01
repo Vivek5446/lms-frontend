@@ -139,12 +139,12 @@ const ContentContainer = styled.div<{ $isMobile: boolean }>`
     $isMobile ? `${contentSmallBodyPadding}` : `${contentLargeBodyPadding}`};
   padding-bottom: ${({ $isMobile }) =>
     $isMobile
-      ? 'calc(76px + var(--safe-area-bottom, env(safe-area-inset-bottom, 0px)))'
+      ? 'calc(84px + var(--safe-area-bottom, env(safe-area-inset-bottom, 0px)))'
       : `${contentLargeBodyPadding}`};
   width: ${({ $isMobile }) =>
     $isMobile ? '100vw' : `calc(100vw - ${mediumSidebarWidth})`};
   overflow-x: hidden;
-  height: ${({ $isMobile }) =>
+  min-height: ${({ $isMobile }) =>
     $isMobile
       ? `calc(100vh - ${headerHeight} - var(--safe-area-top, env(safe-area-inset-top, 0px)))`
       : `calc(100vh - ${headerHeight})`};

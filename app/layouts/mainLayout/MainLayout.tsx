@@ -44,17 +44,48 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
     );
   }
 
+  const isHomePage = pathname === "/" || pathname === "/home";
+  const isChatPage = pathname.startsWith("/chat");
+  const hideFooter =
+    isChatPage ||
+    pathname.startsWith("/quiz") ||
+    pathname.startsWith("/user-profile");
+
   return (
-    <Box minH="100vh" bg={shellBg} overflowX="hidden" pb={{ base: pathname.startsWith("/chat") ? 0 : "92px", md: 0 }}>
-      <Box display={{ base: pathname.startsWith("/chat") ? "none" : "block", md: "block" }}>
+    <Box
+      minH="100dvh"
+      display="flex"
+      flexDirection="column"
+      position="relative"
+      bg={shellBg}
+      overflowX="hidden"
+      pl="var(--safe-area-left, env(safe-area-inset-left, 0px))"
+      pr="var(--safe-area-right, env(safe-area-inset-right, 0px))"
+      transition="background-color 0.2s ease, color 0.2s ease"
+    >
+      <Box display={{ base: isChatPage ? "none" : "block", md: "block" }}>
         <Header />
       </Box>
 
-      <Box as="main" pt={{ base: pathname.startsWith("/chat") ? "var(--safe-area-top, env(safe-area-inset-top, 0px))" : "calc(var(--safe-area-top, env(safe-area-inset-top, 0px)) + 48px)", md: pathname.startsWith("/chat") ? 0 : "calc(var(--safe-area-top, env(safe-area-inset-top, 0px)) + 64px)" }}>
+      <Box
+        as="main"
+        flex="1"
+        w="full"
+        pt={{
+          base: isChatPage ? "var(--safe-area-top, env(safe-area-inset-top, 0px))" : 0,
+          md: 0,
+        }}
+        pb={{ base: isChatPage ? 0 : "64px", md: 0 }}
+      >
         {children}
       </Box>
 
-      {!pathname.startsWith("/chat") && !pathname.startsWith("/quiz") && !pathname.startsWith("/user-profile") && <Footer />}
+      {/* On mobile devices, footer is only shown on the home page; on desktop, shown on standard pages */}
+      {!hideFooter && (
+        <Box display={{ base: isHomePage ? "block" : "none", md: "block" }}>
+          <Footer />
+        </Box>
+      )}
     </Box>
   );
 };
