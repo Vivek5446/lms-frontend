@@ -4,6 +4,7 @@ import { observer } from "mobx-react-lite";
 import styled, { keyframes } from "styled-components";
 import { Avatar, useTheme } from "@chakra-ui/react";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import stores from "../../../../store/stores";
 import { dashboard } from "../../../../config/utils/routes";
 import { headerHeight } from "../../../../component/config/utils/variable";
@@ -30,7 +31,26 @@ const SidebarLogo: React.FC<SidebarLogoProps> = observer(({ showBrand = false })
   const accentScale = (theme.colors?.purple || {}) as Record<number, string>;
   const companyName = user?.companyDetails?.company_name ?? "Dashboard";
   const logoUrl = user?.companyDetails?.logo?.url;
-  const userThemeColor = user?.companyOrg?.primaryThemeColor || user?.companyDetails?.primaryThemeColor;
+  const [activeThemeColor, setActiveThemeColor] = useState<string | null>(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("lms_primary_theme_color");
+    }
+    return null;
+  });
+
+  useEffect(() => {
+    const handleColorChange = () => {
+      if (typeof window !== "undefined") {
+        setActiveThemeColor(localStorage.getItem("lms_primary_theme_color"));
+      }
+    };
+    window.addEventListener("lms_theme_color_changed", handleColorChange);
+    return () => {
+      window.removeEventListener("lms_theme_color_changed", handleColorChange);
+    };
+  }, []);
+
+  const userThemeColor = activeThemeColor || user?.companyOrg?.primaryThemeColor || user?.companyDetails?.primaryThemeColor;
 
   const ringBackground = userThemeColor
     ? `linear-gradient(135deg, ${userThemeColor} 0%, rgba(255,255,255,0.2) 100%)`

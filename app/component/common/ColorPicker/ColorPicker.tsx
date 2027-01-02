@@ -1,22 +1,35 @@
-'use client';
-import { useState } from "react";
-import { ChromePicker, ColorResult } from "react-color";
-import { Button, useDisclosure, Box } from "@chakra-ui/react";
+"use client";
+
+import { Box, Button, useDisclosure } from "@chakra-ui/react";
 import { observer } from "mobx-react-lite";
+import { useEffect, useState } from "react";
+import { ChromePicker, ColorResult } from "react-color";
 import stores from "../../../store/stores";
 import theme from "../../../theme/theme";
 
-const ColorPickerComponent = observer(() => {
+interface ColorPickerComponentProps {
+  currentColor?: string;
+  onColorChange?: (hex: string) => void;
+}
+
+const ColorPickerComponent = observer(({ currentColor, onColorChange }: ColorPickerComponentProps) => {
   const {
     themeStore: { setThemeConfig },
   } = stores;
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const [color, setColor] = useState("#000000");
+  const [color, setColor] = useState(currentColor || "#7c3aed");
+
+  useEffect(() => {
+    if (currentColor) {
+      setColor(currentColor);
+    }
+  }, [currentColor]);
 
   const handleColorChange = (newColor: ColorResult) => {
     setColor(newColor.hex);
     theme.colors.custom.light.primary = newColor.hex;
     setThemeConfig("colors.custom.light.primary", newColor.hex);
+    onColorChange?.(newColor.hex);
   };
 
   const pickerStyles = {
@@ -37,12 +50,13 @@ const ColorPickerComponent = observer(() => {
         onClick={isOpen ? onClose : onOpen}
         colorScheme="teal"
         size="sm"
-        fontWeight="normal"
+        borderRadius="10px"
+        fontWeight="600"
       >
         Custom Color
       </Button>
       {isOpen && (
-        <Box position="absolute" zIndex={999}>
+        <Box position="absolute" zIndex={999} mt={2}>
           <ChromePicker
             color={color}
             onChange={handleColorChange}

@@ -1,5 +1,6 @@
 "use client";
 
+import { dashboardPalette } from "@/app/layouts/dashboardLayout/dashboardPalette";
 import {
   Badge,
   Box,
@@ -53,8 +54,8 @@ export function DailyRegistrationChart({
 }: DailyRegistrationChartProps) {
   const themeColor = primaryThemeColor || "#6269FF";
   // Theme colors
-  const cardBg = useColorModeValue("white", "gray.800");
-  const borderColor = useColorModeValue("gray.200", "gray.700");
+  const cardBg = useColorModeValue("white", dashboardPalette.shell);
+  const borderColor = useColorModeValue("gray.200", dashboardPalette.border);
   const textColor = useColorModeValue("#475569", "#CBD5E1");
   const titleColor = useColorModeValue("gray.900", "white");
   const subtitleColor = useColorModeValue("gray.500", "gray.400");
@@ -178,11 +179,11 @@ export function DailyRegistrationChart({
       bg={cardBg}
       borderWidth="1px"
       borderColor={borderColor}
-      borderRadius={{ base: "xl", md: "2xl" }}
-      p={{ base: 3, md: 6 }}
+      borderRadius={{ base: "20px", md: "24px" }}
+      p={{ base: 4, md: 6 }}
       boxShadow={useColorModeValue(
-        "0 4px 20px rgba(99, 102, 241, 0.05)",
-        "0 4px 20px rgba(0, 0, 0, 0.2)"
+        "0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.04)",
+        "0 20px 48px rgba(0, 0, 0, 0.26)"
       )}
       transition="all 0.25s ease"
       _hover={{

@@ -25,7 +25,7 @@ const HeaderNavbar = observer(() => {
       justifyContent="flex-end"
       alignItems="center"
       width="auto"
-      gap={{ base: 2, md: 3 }}
+      gap={{ base: 1.5, md: 3 }}
       flexShrink={0}
     >
       <Box display={{ base: "none", md: "block" }}>
@@ -38,9 +38,9 @@ const HeaderNavbar = observer(() => {
         <IconButton
           aria-label="Open navigation"
           fontSize="md"
-          w="38px"
-          h="38px"
-          minW="38px"
+          w={{ base: "34px", md: "38px" }}
+          h={{ base: "34px", md: "38px" }}
+          minW={{ base: "34px", md: "38px" }}
           isRound
           bg={iconBtnBg}
           color={iconBtnColor}
@@ -48,11 +48,14 @@ const HeaderNavbar = observer(() => {
           borderColor={iconBtnBorder}
           _hover={{
             bg: iconBtnHoverBg,
-            color: "brand.500",
+            color: "var(--color-primary, #5B21B6)",
             transform: "scale(1.05)",
           }}
           _active={{ bg: iconBtnHoverBg, transform: "scale(0.96)" }}
-          onClick={() => setOpenMobileSideDrawer(true)}
+          onClick={(e) => {
+            e.stopPropagation();
+            setOpenMobileSideDrawer(true);
+          }}
           icon={<FaBars />}
           transition="all 0.2s ease"
         />

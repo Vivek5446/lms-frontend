@@ -35,8 +35,8 @@ const components = {
   Drawer: {
     baseStyle: {
       dialog: {
-        paddingTop: { base: '40px', md: '0' },
-        paddingBottom: { base: '64px', md: '0' },
+        paddingTop: "0",
+        paddingBottom: "0",
       },
     },
   },

@@ -872,7 +872,7 @@ const CompanyAdminWorkspace = ({
               <TabList borderBottom="1px solid" borderColor={borderColor} mb={{ base: 2.5, md: 4 }} gap={1} overflowX="auto">
                 {isSuperadmin && (
                   <Tab
-                    _selected={{ color: "blue.500", borderBottom: "2px solid", borderBottomColor: "blue.500", fontWeight: "700" }}
+                    _selected={{ color: "brand.500", borderBottom: "2px solid", borderBottomColor: "brand.500", fontWeight: "700" }}
                     fontSize={{ base: "xs", md: "sm" }}
                     px={{ base: 3, md: 4 }}
                     py={{ base: 2, md: 2.5 }}
@@ -884,7 +884,7 @@ const CompanyAdminWorkspace = ({
                 )}
                 {!isDepartmentHead && (
                   <Tab
-                    _selected={{ color: "blue.500", borderBottom: "2px solid", borderBottomColor: "blue.500", fontWeight: "700" }}
+                    _selected={{ color: "brand.500", borderBottom: "2px solid", borderBottomColor: "brand.500", fontWeight: "700" }}
                     fontSize={{ base: "xs", md: "sm" }}
                     px={{ base: 3, md: 4 }}
                     py={{ base: 2, md: 2.5 }}
@@ -895,7 +895,7 @@ const CompanyAdminWorkspace = ({
                   </Tab>
                 )}
                 <Tab
-                  _selected={{ color: "blue.500", borderBottom: "2px solid", borderBottomColor: "blue.500", fontWeight: "700" }}
+                  _selected={{ color: "brand.500", borderBottom: "2px solid", borderBottomColor: "brand.500", fontWeight: "700" }}
                   fontSize={{ base: "xs", md: "sm" }}
                   px={{ base: 3, md: 4 }}
                   py={{ base: 2, md: 2.5 }}

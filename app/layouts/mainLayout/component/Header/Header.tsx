@@ -3,7 +3,7 @@
 import { PERMISSION_KEYS, hasAnyCourseViewPermission, hasPermission } from '@/app/config/utils/permissions';
 import { isLearnerRole, isManagerRole } from '@/app/config/utils/roleAccess';
 import stores from '@/app/store/stores';
-import { MoonIcon, SunIcon } from '@chakra-ui/icons';
+import dynamic from 'next/dynamic';
 import {
   Avatar,
   Box,
@@ -33,7 +33,20 @@ import { observer } from 'mobx-react-lite';
 import NextLink from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { FiBookOpen, FiGrid, FiHome, FiMenu, FiUser, FiBell, FiMessageCircle, FiLogOut } from 'react-icons/fi';
+import { FiBookOpen, FiGrid, FiHome, FiUser, FiMessageCircle } from 'react-icons/fi';
+
+const HeaderThemeSwitch = dynamic(
+  () => import('../../../dashboardLayout/HeaderLayout/component/HeaderNavbar/HeaderThemeSwitch/HeaderThemeSwitch'),
+  { ssr: false }
+);
+const HeaderNotification = dynamic(
+  () => import('../../../dashboardLayout/HeaderLayout/component/HeaderNavbar/HeaderNotification/HeaderNotification'),
+  { ssr: false }
+);
+const HeaderProfile = dynamic(
+  () => import('../../../dashboardLayout/HeaderLayout/component/HeaderNavbar/HeaderProfile/HeaderProfile'),
+  { ssr: false }
+);
 import UserProfileDrawer from './UserProfileDrawer';
 import { MobileFooterNav } from './component/MobileFooterNav';
 import { MobileMenuDrawer } from './component/MobileMoreMenu';
@@ -241,27 +254,10 @@ const Header: React.FC = observer(() => {
 
             {/* Right Section (Icons & Profile) */}
             <Flex flex={{ base: 1, md: 1 }} justify="flex-end">
-              <HStack gap={3}>
-              <IconButton
-                aria-label={colorMode === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
-                icon={colorMode === 'light' ? <MoonIcon /> : <SunIcon />}
-                onClick={toggleColorMode}
-                variant="ghost"
-                size="md"
-                color={colorMode === 'light' ? 'gray.700' : 'gray.200'}
-                bg={{ base: 'transparent', md: colorMode === 'light' ? 'gray.50' : 'rgba(255, 255, 255, 0.05)' }}
-                border={{ base: 'none', md: '1px solid' }}
-                borderColor={{ base: 'transparent', md: colorMode === 'light' ? 'gray.200' : 'rgba(255, 255, 255, 0.08)' }}
-                _hover={{
-                  bg: colorMode === 'light' ? 'gray.100' : 'rgba(255, 255, 255, 0.12)',
-                  color: colorMode === 'light' ? 'brand.600' : 'white',
-                  transform: 'translateY(-1px)',
-                }}
-                _active={{ transform: 'scale(0.95)' }}
-                transition="all 0.3s cubic-bezier(0.4, 0, 0.2, 1)"
-                display={{ base: 'none', sm: 'flex' }}
-                borderRadius="full"
-              />
+              <HStack gap={{ base: 2, md: 2.5 }}>
+              <Box display={{ base: 'none', md: 'block' }}>
+                <HeaderThemeSwitch />
+              </Box>
 
               {isLoggedIn ? (
                 <>
@@ -284,117 +280,8 @@ const Header: React.FC = observer(() => {
                     </Button>
                   ) : null}
 
-                  {/* Notification Icon */}
-                  <IconButton
-                    aria-label="Notifications"
-                    icon={
-                      <Box position="relative" display="flex" alignItems="center" justifyContent="center">
-                        <Icon as={FiBell} boxSize="20px" />
-                        <Box
-                          position="absolute"
-                          top="0px"
-                          right="2px"
-                          w="7px"
-                          h="7px"
-                          bg="red.500"
-                          borderRadius="full"
-                          boxShadow="0 0 0 1px rgba(0,0,0,0.1)"
-                        />
-                      </Box>
-                    }
-                    variant="ghost"
-                    size="md"
-                    color={colorMode === 'light' ? 'gray.700' : 'gray.200'}
-                    bg={{ base: 'transparent', md: colorMode === 'light' ? 'gray.50' : 'rgba(255, 255, 255, 0.05)' }}
-                    border={{ base: 'none', md: '1px solid' }}
-                    borderColor={{ base: 'transparent', md: colorMode === 'light' ? 'gray.200' : 'rgba(255, 255, 255, 0.08)' }}
-                    _hover={{
-                      bg: colorMode === 'light' ? 'gray.100' : 'rgba(255, 255, 255, 0.12)',
-                      color: colorMode === 'light' ? 'brand.600' : 'white',
-                      transform: 'translateY(-1px)',
-                    }}
-                    _active={{ transform: 'scale(0.95)' }}
-                    transition="all 0.3s cubic-bezier(0.4, 0, 0.2, 1)"
-                    borderRadius="full"
-                    display={{ base: 'flex', md: 'flex' }}
-                  />
-
-                  {/* Desktop Dropdown Menu */}
-                  <Box display={{ base: 'none', md: 'inline-flex' }}>
-                    <Menu>
-                      <MenuButton
-                        as={Button}
-                        variant="ghost"
-                        p={1}
-                        h="auto"
-                        borderRadius="full"
-                        _hover={{ bg: colorMode === 'light' ? 'brand.50' : 'gray.800' }}
-                      >
-                        <HStack spacing={3}>
-                          <Avatar
-                            size="sm"
-                            name={displayName}
-                            src={user?.pic?.url || ''}
-                            bg="brand.600"
-                            color="white"
-                          />
-                        </HStack>
-                      </MenuButton>
-                      <MenuList borderRadius="2xl" p={0} overflow="hidden" border="1px solid" borderColor={colorMode === 'light' ? 'gray.100' : 'whiteAlpha.100'} boxShadow={colorMode === 'light' ? '0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.01)' : '0 10px 25px -5px rgba(0,0,0,0.5)'} bg={colorMode === 'light' ? 'white' : 'gray.900'}>
-                        <Box px={4} py={3.5} borderBottom="1px solid" borderColor={colorMode === 'light' ? 'gray.100' : 'whiteAlpha.100'} bg={colorMode === 'light' ? 'gray.50' : 'whiteAlpha.50'}>
-                          <Text fontWeight="800" fontSize="15px" color={colorMode === 'light' ? 'gray.900' : 'white'} noOfLines={1}>{displayName}</Text>
-                          <Text fontSize="13px" fontWeight="500" color={colorMode === 'light' ? 'gray.500' : 'gray.400'} noOfLines={1}>{user?.username || ''}</Text>
-                        </Box>
-                        <Box p={2}>
-                          <MenuItem bg="transparent" _focus={{ bg: colorMode === 'light' ? 'gray.100' : 'whiteAlpha.100' }} borderRadius="xl" px={3} py={2} mb={1} onClick={() => router.push('/user-profile')} _hover={{ bg: colorMode === 'light' ? 'gray.100' : 'whiteAlpha.100' }} transition="all 0.2s">
-                            <Flex align="center" gap={3}>
-                              <Flex align="center" justify="center" w={8} h={8} borderRadius="md" bg={colorMode === 'light' ? 'blue.50' : 'rgba(59, 130, 246, 0.15)'} color={colorMode === 'light' ? 'blue.500' : 'blue.300'}>
-                                <Icon as={FiUser} boxSize={4} />
-                              </Flex>
-                              <Text fontWeight="600" fontSize="14px">View profile</Text>
-                            </Flex>
-                          </MenuItem>
-                          
-                          <MenuItem bg="transparent" _focus={{ bg: colorMode === 'light' ? 'gray.100' : 'whiteAlpha.100' }} borderRadius="xl" px={3} py={2} mb={1} as={NextLink} href={appHref} _hover={{ bg: colorMode === 'light' ? 'gray.100' : 'whiteAlpha.100' }} transition="all 0.2s">
-                            <Flex align="center" gap={3}>
-                              <Flex align="center" justify="center" w={8} h={8} borderRadius="md" bg={colorMode === 'light' ? 'purple.50' : 'rgba(168, 85, 247, 0.15)'} color={colorMode === 'light' ? 'purple.500' : 'purple.300'}>
-                                <Icon as={FiGrid} boxSize={4} />
-                              </Flex>
-                              <Text fontWeight="600" fontSize="14px">{isLearner ? 'Go to learning' : 'Open dashboard'}</Text>
-                            </Flex>
-                          </MenuItem>
-                          
-                          <MenuItem bg="transparent" _focus={{ bg: colorMode === 'light' ? 'red.50' : 'rgba(239, 68, 68, 0.15)' }} borderRadius="xl" px={3} py={2} onClick={handleLogout} _hover={{ bg: colorMode === 'light' ? 'red.50' : 'rgba(239, 68, 68, 0.15)' }} transition="all 0.2s">
-                            <Flex align="center" gap={3}>
-                              <Flex align="center" justify="center" w={8} h={8} borderRadius="md" bg={colorMode === 'light' ? 'red.50' : 'transparent'} color={colorMode === 'light' ? 'red.500' : 'red.400'}>
-                                <Icon as={FiLogOut} boxSize={4} />
-                              </Flex>
-                              <Text fontWeight="600" fontSize="14px" color={colorMode === 'light' ? 'red.600' : 'red.400'}>Logout</Text>
-                            </Flex>
-                          </MenuItem>
-                        </Box>
-                      </MenuList>
-                    </Menu>
-                  </Box>
-
-                  {/* Mobile Profile Avatar Action */}
-                  <IconButton
-                    aria-label="Profile"
-                    icon={
-                      <Avatar
-                        size="xs"
-                        name={displayName}
-                        src={user?.pic?.url || ''}
-                        bg="brand.600"
-                        color="white"
-                      />
-                    }
-                    variant="ghost"
-                    size="sm"
-                    borderRadius="full"
-                    display={{ base: 'flex', md: 'none' }}
-                    onClick={() => router.push('/user-profile')}
-                  />
+                  <HeaderNotification />
+                  <HeaderProfile />
                 </>
               ) : (
                 <ChakraLink

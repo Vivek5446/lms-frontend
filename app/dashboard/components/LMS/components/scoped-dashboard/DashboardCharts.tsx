@@ -22,6 +22,7 @@ import {
   Tooltip,
 } from "chart.js";
 import { Bar, Doughnut, Line } from "react-chartjs-2";
+import { dashboardPalette } from "@/app/layouts/dashboardLayout/dashboardPalette";
 import { FiBarChart2 } from "react-icons/fi";
 import { DashboardChartEntry, ScopedDashboardSummary } from "./types";
 
@@ -50,17 +51,21 @@ function ChartCard({
   themeColor?: string;
   children: React.ReactNode;
 }) {
-  const bg = useColorModeValue("white", "gray.800");
-  const borderColor = useColorModeValue("gray.200", "gray.700");
+  const bg = useColorModeValue("white", dashboardPalette.shell);
+  const borderColor = useColorModeValue("gray.200", dashboardPalette.border);
+  const boxShadow = useColorModeValue(
+    "0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.04)",
+    "0 20px 48px rgba(0, 0, 0, 0.26)"
+  );
 
   return (
     <Box
       bg={bg}
       borderWidth="1px"
       borderColor={borderColor}
-      borderRadius="xl"
-      p={{ base: 3, md: 5 }}
-      boxShadow="sm"
+      borderRadius={{ base: "20px", md: "24px" }}
+      p={{ base: 4, md: 6 }}
+      boxShadow={boxShadow}
       minW={0}
     >
       <HStack align="flex-start" mb={{ base: 2.5, md: 4 }}>
@@ -155,7 +160,7 @@ export function DashboardCharts({
   };
 
   return (
-    <Grid templateColumns={{ base: "1fr", xl: "repeat(2, minmax(0, 1fr))" }} gap={{ base: 2.5, md: 4 }}>
+    <Grid templateColumns={{ base: "1fr", xl: "repeat(2, minmax(0, 1fr))" }} gap={{ base: 4, md: 6 }}>
       <ChartCard
         title="Course completion"
         subtitle="Completed, in-progress, and not-started enrollments"

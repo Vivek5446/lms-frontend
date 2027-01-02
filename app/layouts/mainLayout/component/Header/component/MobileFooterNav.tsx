@@ -62,9 +62,9 @@ export const MobileFooterNav = observer(
       'rgba(226, 232, 240, 0.9)',
       'rgba(255, 255, 255, 0.1)'
     );
-    const activeColor = useColorModeValue('brand.600', 'brand.300');
-    const inactiveColor = useColorModeValue('gray.500', 'gray.400');
-    const centerRingBg = useColorModeValue('white', 'gray.900');
+    const activeColor = 'var(--color-primary, #5B21B6)';
+    const inactiveColor = 'var(--color-text-muted, #64748B)';
+    const centerRingBg = 'var(--color-surface, #FFFFFF)';
 
     // Ordered with HOME in the exact center (index 2)
     const navItems: BottomNavLink[] = React.useMemo(
@@ -119,7 +119,7 @@ export const MobileFooterNav = observer(
         bottom={0}
         left={0}
         right={0}
-        zIndex={1000}
+        zIndex={1200}
         display={{ base: 'block', md: 'none' }}
         bg={dockBg}
         backdropFilter="blur(16px)"

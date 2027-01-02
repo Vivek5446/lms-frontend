@@ -32,6 +32,7 @@ import {
   useColorModeValue,
   Icon,
 } from "@chakra-ui/react";
+import { DashboardPageHeader } from "@/app/dashboard/components/common/lmsDashboardUI";
 import { observer } from "mobx-react-lite";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -222,55 +223,46 @@ const AssignedCoursesPage = observer(() => {
       description="This account does not currently have access to assigned course visibility."
       fallbackHref="/dashboard/profile"
     >
-      <Box minH="100vh" bg="transparent" p={{ base: 3, md: 0 }} transition="all 0.3s ease">
-        <Stack spacing={4}>
-          {/* Header Card */}
-          <Box bg={useColorModeValue("white", "gray.800")} borderWidth="1px" borderColor={useColorModeValue("gray.200", "gray.700")} rounded={{ base: "xl", md: "2xl" }} px={{ base: 4, md: 6 }} py={{ base: 4, md: 5 }} shadow="sm">
-            <Flex direction={{ base: "column", md: "row" }} justify="space-between" align={{ base: "flex-start", md: "center" }} gap={4}>
-              <HStack spacing={{ base: 3, md: 4 }} align="center">
-                <Box 
-                  as="button"
-                  onClick={() => window.history.back()}
-                  color={useColorModeValue("gray.500", "gray.400")}
-                  bg={useColorModeValue("gray.100", "whiteAlpha.100")}
-                  w={{ base: "36px", md: "40px" }} h={{ base: "36px", md: "40px" }}
-                  rounded="full"
-                  flexShrink={0}
-                  display="flex"
-                  alignItems="center"
-                  justifyContent="center"
-                  _hover={{ bg: useColorModeValue("gray.200", "whiteAlpha.200"), color: useColorModeValue("#6269FF", "#9F7AEA"), transform: "translateX(-3px)" }}
-                  transition="all 0.2s"
-                >
-                  <FiArrowLeft size={18} />
-                </Box>
-                <Box display={{ base: "none", md: "flex" }} p={{ base: 2.5, md: 3 }} bgGradient={useColorModeValue("linear(to-br, #6269FF, #8A2BE2)", "linear(to-br, #805AD5, #D53F8C)")} rounded="full" alignItems="center" justifyContent="center" boxShadow="0 4px 15px rgba(98,105,255,0.4)" border="1px solid" borderColor="rgba(255,255,255,0.2)">
-                  <Icon as={FiBookOpen} boxSize={{ base: 4, md: 5 }} color="white" />
-                </Box>
-                <Box>
-                  <Heading size={{ base: "sm", md: "lg" }} fontWeight="900" letterSpacing="tight" lineHeight="1.2" textTransform="uppercase">
-                    <Box as="span" color={useColorModeValue("gray.900", "white")}>ASSIGNED </Box>
-                    <Box as="span" bgGradient={useColorModeValue("linear(to-r, purple.500, purple.700)", "linear(to-r, purple.300, purple.500)")} bgClip="text">
-                      COURSES
-                    </Box>
-                  </Heading>
-                  <Text mt={1} fontSize={{ base: "2xs", md: "xs" }} fontWeight="700" color={useColorModeValue("gray.500", "gray.400")} letterSpacing="0.1em" textTransform="uppercase" noOfLines={1}>
-                    Review what is already assigned to {activeCompany?.company_name || "the selected company"} and assign new courses from the scoped library without leaving this workspace.
-                  </Text>
-                </Box>
-              </HStack>
+      <Box minH="100vh" bg="transparent" transition="all 0.3s ease">
+        <Stack spacing={{ base: 3, md: 4 }}>
+          <DashboardPageHeader
+            icon={FiBookOpen}
+            title="Assigned Courses"
+            description={`Review what is already assigned to ${activeCompany?.company_name || "the selected company"} and assign new courses.`}
+            actions={
               <Button
                 leftIcon={<Icon as={FiPlus} />}
-                colorScheme="blue"
-                size={{ base: "sm", md: "md" }}
-                borderRadius="full"
+                colorScheme="brand"
+                size="sm"
+                h="38px"
+                px={4}
+                borderRadius="12px"
+                fontSize="xs"
+                fontWeight="600"
                 onClick={() => openAssignModal()}
                 isDisabled={!canAssignCourses || (!companyId && isSuperadmin)}
               >
                 Assign New Course
               </Button>
-            </Flex>
-          </Box>
+            }
+            mobileActions={
+              <Button
+                leftIcon={<Icon as={FiPlus} />}
+                colorScheme="brand"
+                size="sm"
+                h="34px"
+                px={3}
+                borderRadius="full"
+                fontSize="xs"
+                fontWeight="600"
+                onClick={() => openAssignModal()}
+                isDisabled={!canAssignCourses || (!companyId && isSuperadmin)}
+              >
+                Assign
+              </Button>
+            }
+            mb={0}
+          />
 
           {!companyId && isSuperadmin ? (
             <Alert status="info" borderRadius="xl">
@@ -283,20 +275,37 @@ const AssignedCoursesPage = observer(() => {
               </Box>
             </Alert>
           ) : (
-            <Tabs colorScheme="blue" variant="soft-rounded">
-              <TabList>
-                <Tab>
+            <Tabs colorScheme="brand" variant="soft-rounded">
+              <TabList
+                bg={cardBg}
+                p={1}
+                borderRadius="14px"
+                borderWidth="1px"
+                gap={1.5}
+                display="inline-flex"
+              >
+                <Tab
+                  borderRadius="10px"
+                  fontSize="xs"
+                  fontWeight="600"
+                  _selected={{ bg: "brand.500", color: "white", boxShadow: "sm" }}
+                >
                   <HStack spacing={2}>
                     <Icon as={FiGrid} />
                     <Text>Assigned</Text>
                     {filteredRows.length > 0 && (
-                      <Badge ml={1} colorScheme="blue" borderRadius="full">
+                      <Badge ml={1} colorScheme="brand" borderRadius="full">
                         {filteredRows.length}
                       </Badge>
                     )}
                   </HStack>
                 </Tab>
-                <Tab>
+                <Tab
+                  borderRadius="10px"
+                  fontSize="xs"
+                  fontWeight="600"
+                  _selected={{ bg: "brand.500", color: "white", boxShadow: "sm" }}
+                >
                   <HStack spacing={2}>
                     <Icon as={FiSearch} />
                     <Text>All Courses</Text>

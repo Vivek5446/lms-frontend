@@ -23,6 +23,7 @@ import {
 } from "@chakra-ui/react";
 import Link from "next/link";
 import { FiActivity, FiAlertTriangle, FiAward, FiCalendar, FiUsers } from "react-icons/fi";
+import { dashboardPalette } from "@/app/layouts/dashboardLayout/dashboardPalette";
 import { ScopedDashboardSummary } from "./types";
 
 function formatDate(value?: string | null) {
@@ -49,17 +50,21 @@ function Panel({
   href?: string;
   primaryThemeColor?: string;
 }) {
-  const bg = useColorModeValue("white", "gray.800");
-  const borderColor = useColorModeValue("gray.200", "gray.700");
+  const bg = useColorModeValue("white", dashboardPalette.shell);
+  const borderColor = useColorModeValue("gray.200", dashboardPalette.border);
+  const boxShadow = useColorModeValue(
+    "0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.04)",
+    "0 20px 48px rgba(0, 0, 0, 0.26)"
+  );
 
   return (
     <Box
       bg={bg}
       borderWidth="1px"
       borderColor={borderColor}
-      borderRadius="xl"
-      p={{ base: 3, md: 5 }}
-      boxShadow="sm"
+      borderRadius={{ base: "20px", md: "24px" }}
+      p={{ base: 4, md: 6 }}
+      boxShadow={boxShadow}
       minW={0}
     >
       <Flex mb={{ base: 2.5, md: 4 }} justify="space-between" align="center" gap={2}>

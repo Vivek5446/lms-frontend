@@ -37,6 +37,13 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import StatCard from "../../../../../component/common/StatCard/StatCard";
+import {
+  DashboardPageHeader,
+  DashboardPageShell,
+  DashboardPanel,
+  dashboardGhostButtonProps,
+} from "../../../common/lmsDashboardUI";
+import { dashboardPalette } from "../../../../../layouts/dashboardLayout/dashboardPalette";
 import { AnalyticsCharts } from "./AnalyticsCharts";
 import { DashboardFilters } from "./DashboardFilters";
 import { DashboardInsights } from "./DashboardInsights";
@@ -83,13 +90,13 @@ export function SuperadminDashboard({
   error,
   onRefresh,
 }: SuperadminDashboardProps) {
-  const panelBg = useColorModeValue("white", "gray.800");
-  const borderColor = useColorModeValue("gray.200", "gray.700");
-  const headingColor = useColorModeValue("gray.800", "gray.100");
-  const subTextColor = useColorModeValue("gray.500", "gray.400");
+  const panelBg = useColorModeValue("white", dashboardPalette.shell);
+  const borderColor = useColorModeValue("gray.200", dashboardPalette.border);
+  const headingColor = useColorModeValue("#0F172A", "#F8FAFC");
+  const subTextColor = useColorModeValue("#64748B", "#94A3B8");
   const rowTextColor = useColorModeValue("gray.700", "gray.200");
-  const softBg = useColorModeValue("gray.50", "whiteAlpha.50");
-  const softBorder = useColorModeValue("gray.100", "whiteAlpha.100");
+  const softBg = useColorModeValue("gray.50", dashboardPalette.surfaceAlt);
+  const softBorder = useColorModeValue("gray.100", dashboardPalette.border);
   const tealBg = useColorModeValue("teal.50", "teal.900");
   const tealColor = useColorModeValue("teal.600", "teal.300");
   const orangeBg = useColorModeValue("orange.50", "rgba(221, 107, 32, 0.1)");
@@ -128,31 +135,61 @@ export function SuperadminDashboard({
 
   if (error && !summary.stats) {
     return (
-      <Box minH="100vh" p={{ base: 1, md: 4 }}>
-        <Alert status="error" borderRadius="2xl">
-          <AlertIcon />
-          <Box>
-            <AlertTitle>Unable to load Superadmin analytics</AlertTitle>
-            <AlertDescription>{error}</AlertDescription>
-            <Button
-              mt={3}
-              size="sm"
-              leftIcon={<RefreshCw size={15} />}
-              onClick={() => void onRefresh({})}
-            >
-              Try again
-            </Button>
-          </Box>
-        </Alert>
-      </Box>
+      <DashboardPageShell>
+        <DashboardPanel>
+          <Alert status="error" borderRadius="16px">
+            <AlertIcon />
+            <Box>
+              <AlertTitle>Unable to load Superadmin analytics</AlertTitle>
+              <AlertDescription>{error}</AlertDescription>
+              <Button
+                mt={3}
+                size="sm"
+                leftIcon={<RefreshCw size={15} />}
+                onClick={() => void onRefresh({})}
+              >
+                Try again
+              </Button>
+            </Box>
+          </Alert>
+        </DashboardPanel>
+      </DashboardPageShell>
     );
   }
 
   return (
-    <Box minH="100vh" p={0} bg="transparent">
-      <Stack spacing={{ base: 3, md: 4 }}>
-        <Flex justify="flex-end" align="center" w="100%" gap={2}>
+    <DashboardPageShell>
+      <DashboardPageHeader
+        icon={Building2}
+        title="Platform Overview"
+        description="Monitor organizations, learners, courses, and engagement across the platform."
+        actions={
           <HStack spacing={2}>
+            <DashboardFilters
+              value={filters}
+              companies={options.companies || []}
+              roles={options.roles || []}
+              courses={options.courses || []}
+              isLoading={isLoading}
+              onChange={setFilters}
+              onApply={applyFilters}
+              onReset={resetFilters}
+            />
+
+            <Button
+              size="sm"
+              h="38px"
+              leftIcon={<RefreshCw size={14} />}
+              isLoading={isLoading}
+              onClick={applyFilters}
+              {...dashboardGhostButtonProps}
+            >
+              Refresh
+            </Button>
+          </HStack>
+        }
+        mobileActions={
+          <HStack spacing={1.5}>
             <DashboardFilters
               value={filters}
               companies={options.companies || []}
@@ -168,28 +205,19 @@ export function SuperadminDashboard({
               aria-label="Refresh dashboard"
               icon={<RefreshCw size={15} />}
               size="sm"
-              h={{ base: "34px", md: "36px" }}
-              w={{ base: "34px", md: "auto" }}
-              variant="outline"
-              color={refreshColor}
-              borderColor={refreshBorder}
-              bg={panelBg}
-              _hover={{ bg: refreshHoverBg }}
+              h="34px"
+              w="34px"
               isLoading={isLoading}
               onClick={applyFilters}
-              borderRadius={{ base: "lg", md: "xl" }}
-              px={{ base: 0, md: 4 }}
-              fontSize="xs"
-              fontWeight="500"
-              {...({})}
-            >
-              <Box display={{ base: "none", md: "block" }}>Refresh</Box>
-            </IconButton>
+              {...dashboardGhostButtonProps}
+            />
           </HStack>
-        </Flex>
+        }
+      />
 
+      <Stack spacing={{ base: 4, md: 6 }}>
         {error ? (
-          <Alert status="warning" borderRadius="xl">
+          <Alert status="warning" borderRadius="16px">
             <AlertIcon />
             <AlertDescription>
               The last refresh failed. Showing the most recently loaded dashboard data.
@@ -198,7 +226,7 @@ export function SuperadminDashboard({
         ) : null}
 
         <Box>
-          <SimpleGrid columns={{ base: 2, sm: 2, lg: 5 }} spacing={2}>
+          <SimpleGrid columns={{ base: 2, lg: 4 }} spacing={{ base: 3, md: 4 }}>
             {statDefinitions.map((definition, index) => {
               const value = asNumber(stats[definition.key]);
               const detailValue = asNumber(stats[definition.detailKey]);
@@ -207,7 +235,7 @@ export function SuperadminDashboard({
                 <Skeleton
                   isLoaded={!isLoading}
                   key={definition.key}
-                  borderRadius={{ base: "xl", md: "2xl" }}
+                  borderRadius="16px"
                   display={hiddenOnMobile ? { base: "none", md: "block" } : "block"}
                 >
                   <StatCard
@@ -217,19 +245,20 @@ export function SuperadminDashboard({
                     icon={definition.icon}
                     colorScheme={definition.color}
                     href={definition.href}
-                    animationDelay={index * 0.035}
+                    variant={index >= 4 ? "compact" : "panel"}
+                    animationDelay={index * 0.05}
                   />
                 </Skeleton>
               );
             })}
           </SimpleGrid>
 
-          <Flex justify="center" mt={2} display={{ base: "flex", md: "none" }}>
+          <Flex justify="center" mt={2.5} display={{ base: "flex", md: "none" }}>
             <Button
               size="xs"
               variant="ghost"
               color={subTextColor}
-              fontWeight="500"
+              fontWeight="600"
               rightIcon={showAllStats ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
               onClick={() => setShowAllStats((prev) => !prev)}
             >
@@ -240,36 +269,27 @@ export function SuperadminDashboard({
           </Flex>
         </Box>
 
-        <Grid templateColumns={{ base: "1fr", lg: "1.25fr 0.75fr" }} gap={{ base: 2.5, md: 4 }}>
-          <Box
-            bg={panelBg}
-            borderWidth="1px"
-            borderColor={borderColor}
-            borderRadius={{ base: "xl", md: "2xl" }}
-            p={{ base: 3.5, md: 6 }}
-            boxShadow="sm"
-            transition="all 0.2s"
-            _hover={{ boxShadow: "md" }}
-          >
+        <Grid templateColumns={{ base: "1fr", lg: "1.25fr 0.75fr" }} gap={{ base: 4, md: 6 }}>
+          <DashboardPanel>
             <Flex justify="space-between" align="center" mb={{ base: 3, md: 5 }}>
               <HStack spacing={{ base: 2.5, md: 3 }}>
-                <Flex p={{ base: 2, md: 2.5 }} bg={tealBg} color={tealColor} borderRadius="xl" flexShrink={0}>
+                <Flex p={{ base: 2, md: 2.5 }} bg={tealBg} color={tealColor} borderRadius="12px" flexShrink={0}>
                   <Icon as={Activity} boxSize={{ base: 4, md: 5 }} />
                 </Flex>
                 <Box minW={0}>
-                  <Heading fontSize={{ base: "sm", md: "md" }} fontWeight="600" color={headingColor} letterSpacing="-0.01em">
+                  <Heading fontSize={{ base: "15px", md: "17px" }} fontWeight="800" color={headingColor} letterSpacing="-0.015em">
                     Learner progress
                   </Heading>
-                  <Text fontSize="xs" fontWeight="400" color={subTextColor} mt={0.5} noOfLines={1}>
+                  <Text fontSize="xs" fontWeight="500" color={subTextColor} mt={0.5} noOfLines={1}>
                     Measured from enrollment and course progress records
                   </Text>
                 </Box>
               </HStack>
             </Flex>
-            <Grid templateColumns={{ base: "repeat(2, 1fr)", md: "repeat(3, 1fr)" }} gap={{ base: 2, md: 4 }}>
-              <Box p={{ base: 3, md: 4 }} bg={softBg} borderRadius="xl" borderWidth="1px" borderColor={softBorder}>
-                <Text fontSize="xs" fontWeight="500" color={subTextColor}>Average progress</Text>
-                <Text fontSize={{ base: "xl", md: "2xl" }} fontWeight="600" color={headingColor} mt={1} sx={{ fontVariantNumeric: "tabular-nums" }}>
+            <Grid templateColumns={{ base: "repeat(2, 1fr)", md: "repeat(3, 1fr)" }} gap={{ base: 3, md: 4 }}>
+              <Box p={{ base: 3, md: 4 }} bg={softBg} borderRadius="16px" borderWidth="1px" borderColor={softBorder}>
+                <Text fontSize="xs" fontWeight="600" color={subTextColor}>Average progress</Text>
+                <Text fontSize={{ base: "xl", md: "2xl" }} fontWeight="800" color={headingColor} mt={1} sx={{ fontVariantNumeric: "tabular-nums" }}>
                   {asNumber(stats.averageProgress) === null ? "N/A" : `${stats.averageProgress}%`}
                 </Text>
                 <Progress
@@ -280,78 +300,69 @@ export function SuperadminDashboard({
                   mt={{ base: 2, md: 3 }}
                 />
               </Box>
-              <Box p={{ base: 3, md: 4 }} bg={softBg} borderRadius="xl" borderWidth="1px" borderColor={softBorder}>
-                <Text fontSize="xs" fontWeight="500" color={subTextColor}>Completion</Text>
-                <Text fontSize={{ base: "xl", md: "2xl" }} fontWeight="600" color={headingColor} mt={1} sx={{ fontVariantNumeric: "tabular-nums" }}>
+              <Box p={{ base: 3, md: 4 }} bg={softBg} borderRadius="16px" borderWidth="1px" borderColor={softBorder}>
+                <Text fontSize="xs" fontWeight="600" color={subTextColor}>Completion</Text>
+                <Text fontSize={{ base: "xl", md: "2xl" }} fontWeight="800" color={headingColor} mt={1} sx={{ fontVariantNumeric: "tabular-nums" }}>
                   {asNumber(stats.completionRate) === null ? "N/A" : `${stats.completionRate}%`}
                 </Text>
-                <Text fontSize={{ base: "11px", md: "xs" }} fontWeight="400" color={subTextColor} mt={{ base: 1, md: 2 }}>
+                <Text fontSize={{ base: "11px", md: "xs" }} fontWeight="500" color={subTextColor} mt={{ base: 1, md: 2 }}>
                   {asNumber(stats.completedEnrollments) || 0} of {asNumber(stats.totalEnrollments) || 0} completed
                 </Text>
               </Box>
-              <Box gridColumn={{ base: "span 2", md: "auto" }} p={{ base: 3, md: 4 }} bg={orangeBg} borderRadius="xl" borderWidth="1px" borderColor={orangeBorder}>
-                <Text fontSize="xs" fontWeight="500" color={orangeText}>Low engagement</Text>
-                <Text fontSize={{ base: "xl", md: "2xl" }} fontWeight="600" color={orangeValue} mt={1} sx={{ fontVariantNumeric: "tabular-nums" }}>
+              <Box gridColumn={{ base: "span 2", md: "auto" }} p={{ base: 3, md: 4 }} bg={orangeBg} borderRadius="16px" borderWidth="1px" borderColor={orangeBorder}>
+                <Text fontSize="xs" fontWeight="600" color={orangeText}>Low engagement</Text>
+                <Text fontSize={{ base: "xl", md: "2xl" }} fontWeight="800" color={orangeValue} mt={1} sx={{ fontVariantNumeric: "tabular-nums" }}>
                   {asNumber(stats.lowEngagementUsers) || 0}
                 </Text>
-                <Text fontSize={{ base: "11px", md: "xs" }} fontWeight="400" color={orangeText} mt={{ base: 1, md: 2 }} lineHeight="1.4">
+                <Text fontSize={{ base: "11px", md: "xs" }} fontWeight="500" color={orangeText} mt={{ base: 1, md: 2 }} lineHeight="1.4">
                   Enrolled learners without progress activity in 30 days
                 </Text>
               </Box>
             </Grid>
-          </Box>
+          </DashboardPanel>
 
-          <Box
-            bg={panelBg}
-            borderWidth="1px"
-            borderColor={borderColor}
-            borderRadius={{ base: "xl", md: "2xl" }}
-            p={{ base: 3.5, md: 6 }}
-            boxShadow="sm"
-            transition="all 0.2s"
-            _hover={{ boxShadow: "md" }}
-          >
+          <DashboardPanel>
             <Flex justify="space-between" align="center" mb={{ base: 3, md: 5 }}>
               <HStack spacing={{ base: 2.5, md: 3 }}>
-                <Flex p={{ base: 2, md: 2.5 }} bg={orangeIconBg} color={orangeIconColor} borderRadius="xl" flexShrink={0}>
+                <Flex p={{ base: 2, md: 2.5 }} bg={orangeIconBg} color={orangeIconColor} borderRadius="12px" flexShrink={0}>
                   <Icon as={AlertCircle} boxSize={{ base: 4, md: 5 }} />
                 </Flex>
                 <Box minW={0}>
-                  <Heading fontSize={{ base: "sm", md: "md" }} fontWeight="600" color={headingColor} letterSpacing="-0.01em">
+                  <Heading fontSize={{ base: "15px", md: "17px" }} fontWeight="800" color={headingColor} letterSpacing="-0.015em">
                     Operational attention
                   </Heading>
-                  <Text fontSize="xs" fontWeight="400" color={subTextColor} mt={0.5} noOfLines={1}>
+                  <Text fontSize="xs" fontWeight="500" color={subTextColor} mt={0.5} noOfLines={1}>
                     Items that may need Superadmin follow-up
                   </Text>
                 </Box>
               </HStack>
             </Flex>
-            <Stack spacing={{ base: 2, md: 3 }}>
-              <Flex justify="space-between" align="center" p={{ base: 2.5, md: 3 }} px={{ base: 3, md: 4 }} bg={softBg} borderRadius="xl" borderWidth="1px" borderColor={softBorder}>
-                <Text fontSize={{ base: "xs", md: "sm" }} fontWeight="500" color={rowTextColor}>Pending assessment reviews</Text>
-                <Badge variant="subtle" colorScheme={stats.pendingReviews ? "orange" : "gray"} borderRadius="md" px={2} py={0.5} fontWeight="500">
+            <Stack spacing={{ base: 2.5, md: 3 }}>
+              <Flex justify="space-between" align="center" p={{ base: 3, md: 3.5 }} px={{ base: 3.5, md: 4 }} bg={softBg} borderRadius="16px" borderWidth="1px" borderColor={softBorder}>
+                <Text fontSize={{ base: "xs", md: "sm" }} fontWeight="600" color={rowTextColor}>Pending assessment reviews</Text>
+                <Badge variant="subtle" colorScheme={stats.pendingReviews ? "orange" : "gray"} borderRadius="full" px={2.5} py={0.5} fontWeight="700">
                   {asNumber(stats.pendingReviews) ?? "N/A"}
                 </Badge>
               </Flex>
-              <Flex justify="space-between" align="center" p={{ base: 2.5, md: 3 }} px={{ base: 3, md: 4 }} bg={softBg} borderRadius="xl" borderWidth="1px" borderColor={softBorder}>
-                <Text fontSize={{ base: "xs", md: "sm" }} fontWeight="500" color={rowTextColor}>Expiring within 30 days</Text>
-                <Badge variant="subtle" colorScheme={stats.expiringItems ? "yellow" : "gray"} borderRadius="md" px={2} py={0.5} fontWeight="500">
+              <Flex justify="space-between" align="center" p={{ base: 3, md: 3.5 }} px={{ base: 3.5, md: 4 }} bg={softBg} borderRadius="16px" borderWidth="1px" borderColor={softBorder}>
+                <Text fontSize={{ base: "xs", md: "sm" }} fontWeight="600" color={rowTextColor}>Expiring within 30 days</Text>
+                <Badge variant="subtle" colorScheme={stats.expiringItems ? "yellow" : "gray"} borderRadius="full" px={2.5} py={0.5} fontWeight="700">
                   {asNumber(stats.expiringItems) || 0}
                 </Badge>
               </Flex>
-              <Flex justify="space-between" align="center" p={{ base: 2.5, md: 3 }} px={{ base: 3, md: 4 }} bg={softBg} borderRadius="xl" borderWidth="1px" borderColor={softBorder}>
-                <Text fontSize={{ base: "xs", md: "sm" }} fontWeight="500" color={rowTextColor}>Inactive companies</Text>
-                <Badge variant="subtle" colorScheme={stats.inactiveCompanies ? "purple" : "gray"} borderRadius="md" px={2} py={0.5} fontWeight="500">
+              <Flex justify="space-between" align="center" p={{ base: 3, md: 3.5 }} px={{ base: 3.5, md: 4 }} bg={softBg} borderRadius="16px" borderWidth="1px" borderColor={softBorder}>
+                <Text fontSize={{ base: "xs", md: "sm" }} fontWeight="600" color={rowTextColor}>Inactive companies</Text>
+                <Badge variant="subtle" colorScheme={stats.inactiveCompanies ? "purple" : "gray"} borderRadius="full" px={2.5} py={0.5} fontWeight="700">
                   {asNumber(stats.inactiveCompanies) || 0}
                 </Badge>
               </Flex>
             </Stack>
-          </Box>
+          </DashboardPanel>
         </Grid>
 
         <AnalyticsCharts charts={charts} availability={availability} />
         <DashboardInsights highlights={highlights} />
       </Stack>
-    </Box>
+    </DashboardPageShell>
   );
 }

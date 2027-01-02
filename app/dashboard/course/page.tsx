@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useBreakpointValue, useColorModeValue, useToast, Box, Flex, HStack, Heading, Text, Icon, Button, IconButton, SimpleGrid, Stack, Tooltip } from "@chakra-ui/react";
 import StatCard from "@/app/component/common/StatCard/StatCard";
+import { DashboardPageHeader } from "@/app/dashboard/components/common/lmsDashboardUI";
 import {
   FiBookOpen,
   FiChevronLeft,
@@ -1023,99 +1024,22 @@ function CoursePage() {
     >
       <Box minH="100vh" bg="transparent" minW={0}>
         <Stack spacing={{ base: 3, md: 4 }} maxW="1600px" mx="auto">
-          {/* Header (matches Dashboard, Users, Quizzes, Batches, Departments) */}
-          <Box
-            bg={cardBg}
-            borderWidth="1px"
-            borderColor={borderColor}
-            borderRadius={{ base: "xl", md: "2xl" }}
-            px={{ base: 2.5, md: 4 }}
-            py={{ base: 2, md: 3 }}
-            boxShadow="xs"
-          >
-            <Flex
-              direction="row"
-              justify="space-between"
-              align="center"
-              gap={{ base: 2, sm: 4 }}
-            >
-              <HStack spacing={{ base: 2.5, md: 3 }} align="center" minW={0}>
-                <IconButton
-                  aria-label="Go back"
-                  icon={<FiArrowLeft size={16} />}
-                  onClick={() => window.history.back()}
-                  size="sm"
-                  w={{ base: "32px", md: "36px" }}
-                  h={{ base: "32px", md: "36px" }}
-                  borderRadius="lg"
-                  bg={backBg}
-                  color={backColor}
-                  borderWidth="1px"
-                  borderColor={borderColor}
-                  _hover={{ bg: backHoverBg }}
-                  flexShrink={0}
-                />
-                <Box minW={0}>
-                  <Heading
-                    as="h1"
-                    fontSize={{ base: "md", md: "xl" }}
-                    fontWeight="600"
-                    color={titleColor}
-                    letterSpacing="-0.01em"
-                    lineHeight="1.2"
-                    noOfLines={1}
-                  >
-                    Courses
-                  </Heading>
-                  <Text
-                    display={{ base: "none", sm: "block" }}
-                    fontSize="13px"
-                    fontWeight="400"
-                    color={mutedTextColor}
-                    mt={0.5}
-                    noOfLines={1}
-                  >
-                    {scopeBadgeLabel} · Search, filter, and manage courses
-                  </Text>
-                </Box>
-              </HStack>
-
-              <HStack spacing={2} flexShrink={0}>
-                <Tooltip
-                  label={role === "superadmin" ? "Assigned courses" : "Assign courses"}
-                  hasArrow
-                >
-                  <IconButton
-                    display={{ base: "inline-flex", sm: "none" }}
-                    aria-label={role === "superadmin" ? "Assigned courses" : "Assign courses"}
-                    icon={<Icon as={FiUsers} boxSize={4} />}
-                    variant="outline"
-                    borderColor={borderColor}
-                    color={titleColor}
-                    size="sm"
-                    w="34px"
-                    h="34px"
-                    borderRadius="lg"
-                    onClick={() =>
-                      router.push(
-                        role === "superadmin"
-                          ? "/dashboard/course/assigned"
-                          : "/dashboard/course/access-management"
-                      )
-                    }
-                  />
-                </Tooltip>
+          <DashboardPageHeader
+            icon={FiBookOpen}
+            title="Courses"
+            description={`${scopeBadgeLabel} · Search, filter, and manage courses`}
+            actions={
+              <HStack spacing={2}>
                 <Button
-                  display={{ base: "none", sm: "inline-flex" }}
                   leftIcon={<Icon as={FiUsers} boxSize={3.5} />}
                   colorScheme="brand"
                   variant="outline"
                   size="sm"
-                  h="36px"
+                  h="38px"
                   px={4}
-                  borderRadius="xl"
+                  borderRadius="12px"
                   fontSize="xs"
-                  fontWeight="500"
+                  fontWeight="600"
                   onClick={() =>
                     router.push(
                       role === "superadmin"
@@ -1128,39 +1052,66 @@ function CoursePage() {
                 </Button>
 
                 {canCreateCourses && !isFolderExplorerUser ? (
-                  <>
-                    <Tooltip label="Add course" hasArrow>
-                      <IconButton
-                        display={{ base: "inline-flex", sm: "none" }}
-                        aria-label="Add course"
-                        icon={<Icon as={FiPlus} boxSize={4} />}
-                        colorScheme="brand"
-                        size="sm"
-                        w="34px"
-                        h="34px"
-                        borderRadius="lg"
-                        onClick={() => handleOpenCreate()}
-                      />
-                    </Tooltip>
-                    <Button
-                      display={{ base: "none", sm: "inline-flex" }}
-                      leftIcon={<Icon as={FiPlus} boxSize={4} />}
-                      colorScheme="brand"
-                      size="sm"
-                      h="36px"
-                      px={4}
-                      borderRadius="xl"
-                      fontSize="xs"
-                      fontWeight="500"
-                      onClick={() => handleOpenCreate()}
-                    >
-                      Add course
-                    </Button>
-                  </>
+                  <Button
+                    leftIcon={<Icon as={FiPlus} boxSize={4} />}
+                    colorScheme="brand"
+                    size="sm"
+                    h="38px"
+                    px={4}
+                    borderRadius="12px"
+                    fontSize="xs"
+                    fontWeight="600"
+                    onClick={() => handleOpenCreate()}
+                  >
+                    Add course
+                  </Button>
                 ) : null}
               </HStack>
-            </Flex>
-          </Box>
+            }
+            mobileActions={
+              <HStack spacing={1.5}>
+                <Tooltip
+                  label={role === "superadmin" ? "Assigned courses" : "Assign courses"}
+                  hasArrow
+                >
+                  <IconButton
+                    aria-label={role === "superadmin" ? "Assigned courses" : "Assign courses"}
+                    icon={<Icon as={FiUsers} boxSize={4} />}
+                    variant="outline"
+                    borderColor={borderColor}
+                    color={titleColor}
+                    size="sm"
+                    w="34px"
+                    h="34px"
+                    borderRadius="full"
+                    onClick={() =>
+                      router.push(
+                        role === "superadmin"
+                          ? "/dashboard/course/assigned"
+                          : "/dashboard/course/access-management"
+                      )
+                    }
+                  />
+                </Tooltip>
+
+                {canCreateCourses && !isFolderExplorerUser ? (
+                  <Tooltip label="Add course" hasArrow>
+                    <IconButton
+                      aria-label="Add course"
+                      icon={<Icon as={FiPlus} boxSize={4} />}
+                      colorScheme="brand"
+                      size="sm"
+                      w="34px"
+                      h="34px"
+                      borderRadius="full"
+                      onClick={() => handleOpenCreate()}
+                    />
+                  </Tooltip>
+                ) : null}
+              </HStack>
+            }
+            mb={0}
+          />
 
           <SimpleGrid
             columns={{ base: 2, md: 3, xl: 5 }}

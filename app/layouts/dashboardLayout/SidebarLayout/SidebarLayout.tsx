@@ -22,7 +22,7 @@ import {
   DrawerCloseButton,
   DrawerContent,
   DrawerOverlay,
-  useBreakpointValue,
+  useMediaQuery,
   Tooltip,
   useTheme,
 } from "@chakra-ui/react";
@@ -383,7 +383,8 @@ const SidebarAccordion = observer(
                     borderLeft={
                       itemIsActive ? "3px solid" : "3px solid transparent"
                     }
-                    borderColor={itemIsActive ? primaryColor : "transparent"}
+                    borderColor={itemIsActive ? "white" : "transparent"}
+                    boxShadow={itemIsActive ? "0 4px 14px rgba(0,0,0,0.2)" : "none"}
                     borderRightRadius="8px"
                     borderLeftRadius={itemIsActive ? "0" : "8px"}
                     onClick={(e) => {
@@ -453,11 +454,31 @@ const SidebarLayout: React.FC<SidebarProps> = observer(
     } = stores;
     const router = useRouter();
     const pathname = usePathname();
-    const isMobile = useBreakpointValue({ base: true, xl: false }) ?? false;
+    const [isDesktopViewport] = useMediaQuery("(min-width: 1020px)", { ssr: true, fallback: false });
+    const isMobile = !isDesktopViewport;
     const theme = useTheme();
     const brandScale = (theme.colors?.brand || {}) as Record<number, string>;
     const accentScale = (theme.colors?.purple || {}) as Record<number, string>;
-    const userThemeColor = user?.companyOrg?.primaryThemeColor || user?.companyDetails?.primaryThemeColor;
+    const [activeThemeColor, setActiveThemeColor] = useState<string | null>(() => {
+      if (typeof window !== "undefined") {
+        return localStorage.getItem("lms_primary_theme_color");
+      }
+      return null;
+    });
+
+    useEffect(() => {
+      const handleColorChange = () => {
+        if (typeof window !== "undefined") {
+          setActiveThemeColor(localStorage.getItem("lms_primary_theme_color"));
+        }
+      };
+      window.addEventListener("lms_theme_color_changed", handleColorChange);
+      return () => {
+        window.removeEventListener("lms_theme_color_changed", handleColorChange);
+      };
+    }, []);
+
+    const userThemeColor = activeThemeColor || user?.companyOrg?.primaryThemeColor || user?.companyDetails?.primaryThemeColor;
 
     const sidebarGradient = userThemeColor
       ? `linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.4) 100%)`
@@ -544,8 +565,8 @@ const SidebarLayout: React.FC<SidebarProps> = observer(
     };
 
     useEffect(() => {
-      if (!isMobile) setOpenMobileSideDrawer(false);
-    }, [isMobile, setOpenMobileSideDrawer]);
+      if (isDesktopViewport) setOpenMobileSideDrawer(false);
+    }, [isDesktopViewport, setOpenMobileSideDrawer]);
 
     const expandedPath =
       activeItemId !== null
@@ -592,7 +613,7 @@ const SidebarLayout: React.FC<SidebarProps> = observer(
               overflowY="auto"
               overflowX="hidden"
               className="customScrollBar"
-              height="calc(100vh - 165px)"
+              height={footerItems.length > 0 ? "calc(100vh - 145px)" : "calc(100vh - 76px)"}
               pt={2}
             >
               {isCollapsed ? (
@@ -620,43 +641,45 @@ const SidebarLayout: React.FC<SidebarProps> = observer(
               )}
             </Box>
 
-            <Box
-              position="fixed"
-              bottom={0}
-              left={0}
-              width={isCollapsed ? mediumSidebarWidth : sidebarWidth}
-              transition="width 0.3s ease"
-              py={3}
-              zIndex={11}
-              overflowX="hidden"
-              bg="transparent"
-              borderTop="1px solid"
-              borderTopColor={BORDER_COLOR}
-            >
-              {isCollapsed ? (
-                <VStack align="start" spacing={0.5} px={1}>
-                  {footerItems.map((item) => (
-                    <SidebarPopover
-                      key={item.id}
-                      item={item}
-                      depth={0}
-                      onClick={onItemClick}
-                      onLeafClick={handleLeafItemClick}
-                      isCollapsed={isCollapsed}
-                      activeItemId={activeItemId}
-                    />
-                  ))}
-                </VStack>
-              ) : (
-                <SidebarAccordion
-                  items={footerItems}
-                  onClick={onItemClick}
-                  onLeafClick={handleLeafItemClick}
-                  activeItemId={activeItemId}
-                  expandedPath={expandedPath}
-                />
-              )}
-            </Box>
+            {footerItems.length > 0 && (
+              <Box
+                position="fixed"
+                bottom={0}
+                left={0}
+                width={isCollapsed ? mediumSidebarWidth : sidebarWidth}
+                transition="width 0.3s ease"
+                py={3}
+                zIndex={11}
+                overflowX="hidden"
+                bg="transparent"
+                borderTop="1px solid"
+                borderTopColor={BORDER_COLOR}
+              >
+                {isCollapsed ? (
+                  <VStack align="start" spacing={0.5} px={1}>
+                    {footerItems.map((item) => (
+                      <SidebarPopover
+                        key={item.id}
+                        item={item}
+                        depth={0}
+                        onClick={onItemClick}
+                        onLeafClick={handleLeafItemClick}
+                        isCollapsed={isCollapsed}
+                        activeItemId={activeItemId}
+                      />
+                    ))}
+                  </VStack>
+                ) : (
+                  <SidebarAccordion
+                    items={footerItems}
+                    onClick={onItemClick}
+                    onLeafClick={handleLeafItemClick}
+                    activeItemId={activeItemId}
+                    expandedPath={expandedPath}
+                  />
+                )}
+              </Box>
+            )}
           </Box>
         )}
       </>

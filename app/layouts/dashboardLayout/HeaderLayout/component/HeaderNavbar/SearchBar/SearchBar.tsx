@@ -19,6 +19,7 @@ import Link from "next/link";
 import { sidebarDatas } from "../../../../SidebarLayout/utils/SidebarItems";
 import stores from "@/app/store/stores";
 import { hasPermission } from "@/app/config/utils/permissions";
+import { dashboardPalette } from "../../../../dashboardPalette";
 
 const SearchBar = () => {
   const isCompact = useBreakpointValue({ base: true, md: false }) ?? false;
@@ -78,25 +79,37 @@ const SearchBar = () => {
   };
 
 
+  const cSurface = useColorModeValue("white", dashboardPalette.surface);
+  const cSurfaceAlt = useColorModeValue("gray.50", dashboardPalette.surfaceAlt);
+  const cBorder = useColorModeValue("blue.100", dashboardPalette.border);
+  const cBorderStrong = useColorModeValue("gray.300", dashboardPalette.borderStrong);
+  const cText = useColorModeValue("gray.800", dashboardPalette.text);
+  const cTextMuted = useColorModeValue("gray.500", dashboardPalette.textMuted);
+  const cAccent = useColorModeValue("blue.600", dashboardPalette.accent);
+  const cAccentGlow = useColorModeValue("rgba(37, 99, 235, 0.1)", dashboardPalette.accentGlow);
+
   return (
-    <Box position="relative" width="100%" maxW={{ base: "full", md: "320px", xl: "360px" }} ref={dropdownRef}>
-      <InputGroup>
-        <InputLeftElement h={{ base: "36px", md: "44px" }}>
-          <Icon as={FaSearch} color={useColorModeValue("gray.400", "gray.500")} boxSize={isCompact ? 3.5 : 4} />
+    <Box position="relative" width={{ base: "full", md: "320px" }} display="block" ref={dropdownRef}>
+      <InputGroup size={{ base: "sm", md: "md" }}>
+        <InputLeftElement pointerEvents="none" h="full" px={{ base: 3, md: 4 }}>
+          <Icon as={FaSearch} color={cTextMuted} boxSize={3.5} />
         </InputLeftElement>
         <Input
           placeholder={isCompact ? "Search..." : "Search dashboard..."}
-          bg={useColorModeValue("blackAlpha.100", "whiteAlpha.50")}
-          border="1px solid transparent"
+          bg={cSurfaceAlt}
+          border="1px solid"
+          borderColor={cBorder}
+          color={cText}
+          _placeholder={{ color: cTextMuted, fontSize: { base: "xs", md: "sm" } }}
           _focus={{
-            bg: useColorModeValue("blackAlpha.200", "whiteAlpha.100"),
-            borderColor: "transparent",
-            boxShadow: "none"
+            borderColor: cAccent,
+            boxShadow: `0 0 0 1px ${cAccent}, 0 4px 20px ${cAccentGlow}`,
+            bg: cSurface,
           }}
-          _hover={{ bg: useColorModeValue("blackAlpha.200", "whiteAlpha.100") }}
-          borderRadius="12px"
+          _hover={{ borderColor: cBorderStrong }}
+          borderRadius="full"
           h={{ base: "36px", md: "44px" }}
-          pl={{ base: 10, md: 12 }}
+          pl={{ base: 8, md: 10 }}
           pr={4}
           fontSize={{ base: "15px", md: "sm" }}
           fontWeight="500"

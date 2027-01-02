@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Bar, Doughnut, Line } from "react-chartjs-2";
+import { dashboardPalette } from "@/app/layouts/dashboardLayout/dashboardPalette";
 import { ChartEntry, SuperadminDashboardSummary } from "./types";
 
 ChartJS.register(
@@ -72,21 +73,25 @@ function ChartCard({
   icon: React.ElementType;
   children: React.ReactNode;
 }) {
-  const bg = useColorModeValue("white", "gray.800");
-  const borderColor = useColorModeValue("gray.200", "gray.700");
-  const headingColor = useColorModeValue("gray.800", "gray.100");
-  const subtitleColor = useColorModeValue("gray.500", "gray.400");
+  const bg = useColorModeValue("white", dashboardPalette.shell);
+  const borderColor = useColorModeValue("gray.200", dashboardPalette.border);
+  const headingColor = useColorModeValue("#0F172A", "#F8FAFC");
+  const subtitleColor = useColorModeValue("#64748B", "#94A3B8");
   const iconBg = useColorModeValue("purple.50", "purple.900");
   const iconColor = useColorModeValue("purple.600", "purple.300");
+  const boxShadow = useColorModeValue(
+    "0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.04)",
+    "0 20px 48px rgba(0, 0, 0, 0.26)"
+  );
 
   return (
     <Box
       bg={bg}
       borderWidth="1px"
       borderColor={borderColor}
-      borderRadius={{ base: "xl", md: "2xl" }}
-      p={{ base: 3.5, md: 6 }}
-      boxShadow="sm"
+      borderRadius={{ base: "20px", md: "24px" }}
+      p={{ base: 4, md: 6 }}
+      boxShadow={boxShadow}
       minW={0}
       transition="all 0.2s"
       _hover={{ boxShadow: "md" }}

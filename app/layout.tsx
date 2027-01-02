@@ -15,7 +15,7 @@ import DashboardLayout from "./layouts/dashboardLayout/DashboardLayout";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import stores from "./store/stores";
-import Notification from "./component/common/Notification/Notification";
+import Notification, { renderAppToast } from "./component/common/Notification/Notification";
 import { getMetadataForPath, PageMetadata } from "./metadata";
 
 const RootLayout = observer(({ children }: { children: React.ReactNode }) => {
@@ -79,16 +79,36 @@ const RootLayout = observer(({ children }: { children: React.ReactNode }) => {
     return MainLayout;
   };
 
+  const [selectedThemeColor, setSelectedThemeColor] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const syncColor = () => {
+      const stored = localStorage.getItem("lms_primary_theme_color");
+      setSelectedThemeColor(stored);
+      if (stored) {
+        document.documentElement.style.setProperty("--color-primary", stored);
+      }
+    };
+    syncColor();
+    window.addEventListener("lms_theme_color_changed", syncColor);
+    return () => {
+      window.removeEventListener("lms_theme_color_changed", syncColor);
+    };
+  }, []);
+
   const LayoutComponent = getLayout();
   const isDashboardPath = pathname?.startsWith("/dashboard");
   const isLearnerThemeEnabled = !isDashboardPath;
-  const isDashboardThemeEnabled = isDashboardPath && shouldUseCompanyDashboardBranding(user);
+  const isDashboardThemeEnabled =
+    isDashboardPath && (Boolean(selectedThemeColor) || shouldUseCompanyDashboardBranding(user));
   const themeConfigSnapshot = isLearnerThemeEnabled
     ? "{}"
     : JSON.stringify(themeConfig || {});
 
   const isCreatedByAdmin = Boolean(user?.createdBy);
   const activeDashboardPrimaryColor =
+    selectedThemeColor ||
     companyDetails?.primaryThemeColor ||
     user?.companyOrg?.primaryThemeColor ||
     user?.companyDetails?.primaryThemeColor;
@@ -130,7 +150,17 @@ const RootLayout = observer(({ children }: { children: React.ReactNode }) => {
         <ColorModeScript initialColorMode="light" />
       </head>
       <body className={`${learnerBodyFont.variable} ${learnerHeadingFont.variable} antialiased`}>
-        <ChakraProvider theme={activeTheme}>
+        <ChakraProvider
+          theme={activeTheme}
+          toastOptions={{
+            defaultOptions: {
+              position: "top",
+              duration: 3500,
+              isClosable: true,
+              render: renderAppToast,
+            },
+          }}
+        >
           <NavigationBarManager />
           <Notification />
           <Suspense fallback={null}>

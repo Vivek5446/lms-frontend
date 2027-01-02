@@ -1,6 +1,8 @@
 "use client";
 
 import StatCard from "@/app/component/common/StatCard/StatCard";
+import { DashboardPageHeader } from "@/app/dashboard/components/common/lmsDashboardUI";
+import { FiLayers } from "react-icons/fi";
 import CustomInput from "@/app/component/config/component/customInput/CustomInput";
 import { PERMISSION_KEYS, hasPermission } from "@/app/config/utils/permissions";
 import { isLearnerRole } from "@/app/config/utils/roleAccess";
@@ -303,103 +305,55 @@ const BatchesWorkspace = observer(
       <Box bg="transparent" minW={0} w="100%">
         <Stack spacing={{ base: 3, md: 4 }}>
           {/* Header (matches UsersHeader & Quizzes) */}
-          <Box
-            bg={cardBg}
-            borderWidth="1px"
-            borderColor={borderColor}
-            borderRadius={{ base: "xl", md: "2xl" }}
-            px={{ base: 2.5, md: 4 }}
-            py={{ base: 2, md: 3 }}
-            boxShadow="xs"
-          >
-            <Flex
-              direction="row"
-              justify="space-between"
-              align="center"
-              gap={{ base: 2, sm: 4 }}
-            >
-              <HStack spacing={{ base: 2.5, md: 3 }} align="center" minW={0}>
-                <IconButton
-                  aria-label="Go back"
-                  icon={<FiArrowLeft size={16} />}
-                  onClick={() => window.history.back()}
+          <DashboardPageHeader
+            icon={FiLayers}
+            title="Batches"
+            description={
+              isLearner
+                ? "Track assigned cohorts and schedules"
+                : `Manage learning cohorts for ${
+                    activeCompany?.company_name || "your organization"
+                  }`
+            }
+            actions={
+              canCreate && !isLearner ? (
+                <Button
+                  leftIcon={<Icon as={FiPlus} boxSize={4} />}
+                  onClick={creationDisclosure.onOpen}
+                  isDisabled={!companyId && isSuperadmin}
                   size="sm"
-                  w={{ base: "32px", md: "36px" }}
-                  h={{ base: "32px", md: "36px" }}
-                  borderRadius="lg"
-                  bg={backBg}
-                  color={backColor}
-                  borderWidth="1px"
-                  borderColor={borderColor}
-                  _hover={{ bg: backHoverBg }}
-                  flexShrink={0}
-                />
-                <Box minW={0}>
-                  <Heading
-                    as="h1"
-                    fontSize={{ base: "md", md: "xl" }}
-                    fontWeight="600"
-                    color={headingColor}
-                    letterSpacing="-0.01em"
-                    lineHeight="1.2"
-                    noOfLines={1}
-                  >
-                    Batches
-                  </Heading>
-                  <Text
-                    display={{ base: "none", sm: "block" }}
-                    fontSize="13px"
-                    fontWeight="400"
-                    color={textColor}
-                    mt={0.5}
-                    noOfLines={1}
-                  >
-                    {isLearner
-                      ? "Track assigned cohorts and schedules"
-                      : `Manage learning cohorts for ${
-                          activeCompany?.company_name || "your organization"
-                        }`}
-                  </Text>
-                </Box>
-              </HStack>
-
-              {canCreate && !isLearner && (
-                <Box flexShrink={0}>
-                  <Tooltip label="Create batch" hasArrow>
-                    <IconButton
-                      display={{ base: "inline-flex", sm: "none" }}
-                      aria-label="Create batch"
-                      icon={<Icon as={FiPlus} boxSize={4} />}
-                      onClick={creationDisclosure.onOpen}
-                      isDisabled={!companyId && isSuperadmin}
-                      size="sm"
-                      w="34px"
-                      h="34px"
-                      borderRadius="lg"
-                      colorScheme="brand"
-                      boxShadow="xs"
-                    />
-                  </Tooltip>
-                  <Button
-                    display={{ base: "none", sm: "inline-flex" }}
-                    leftIcon={<Icon as={FiPlus} boxSize={4} />}
+                  h="38px"
+                  px={4}
+                  borderRadius="12px"
+                  colorScheme="brand"
+                  fontWeight="600"
+                  fontSize="xs"
+                  boxShadow="xs"
+                >
+                  Create batch
+                </Button>
+              ) : undefined
+            }
+            mobileActions={
+              canCreate && !isLearner ? (
+                <Tooltip label="Create batch" hasArrow>
+                  <IconButton
+                    aria-label="Create batch"
+                    icon={<Icon as={FiPlus} boxSize={4} />}
                     onClick={creationDisclosure.onOpen}
                     isDisabled={!companyId && isSuperadmin}
                     size="sm"
-                    h="38px"
-                    px={4}
-                    borderRadius="xl"
+                    w="34px"
+                    h="34px"
+                    borderRadius="full"
                     colorScheme="brand"
-                    fontWeight="500"
-                    fontSize="sm"
                     boxShadow="xs"
-                  >
-                    Create batch
-                  </Button>
-                </Box>
-              )}
-            </Flex>
-          </Box>
+                  />
+                </Tooltip>
+              ) : undefined
+            }
+            mb={0}
+          />
 
           {/* Summary Stat Cards */}
           {!isLoading && items.length > 0 && (

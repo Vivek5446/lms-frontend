@@ -33,8 +33,10 @@ import {
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { DashboardPageHeader } from "../components/common/lmsDashboardUI";
 import {
   FiArrowLeft,
+  FiCheckSquare,
   FiClipboard,
   FiClock,
   FiEdit2,
@@ -211,95 +213,43 @@ export default function QuizDashboardPage() {
     <Box bg="transparent" minW={0}>
       <Stack spacing={{ base: 3, md: 4 }}>
         {/* Header (matches UsersHeader layout) */}
-        <Box
-          bg={cardBg}
-          borderWidth="1px"
-          borderColor={borderColor}
-          borderRadius={{ base: "xl", md: "2xl" }}
-          px={{ base: 2.5, md: 4 }}
-          py={2}
-          boxShadow="xs"
-        >
-          <Flex
-            direction="row"
-            justify="space-between"
-            align="center"
-            gap={{ base: 2, sm: 4 }}
-          >
-            <HStack spacing={{ base: 2.5, md: 3 }} align="center" minW={0}>
+        <DashboardPageHeader
+          icon={FiCheckSquare}
+          title="Quizzes"
+          description="Manage assessments, visibility, and status"
+          actions={
+            <Button
+              leftIcon={<Icon as={FiPlus} boxSize={4} />}
+              onClick={() => router.push("/dashboard/quiz/create")}
+              size="sm"
+              h="38px"
+              px={4}
+              borderRadius="12px"
+              colorScheme="brand"
+              fontWeight="600"
+              fontSize="xs"
+              boxShadow="xs"
+            >
+              Create quiz
+            </Button>
+          }
+          mobileActions={
+            <Tooltip label="Create quiz" hasArrow>
               <IconButton
-                aria-label="Go back"
-                icon={<FiArrowLeft size={16} />}
-                onClick={() => window.history.back()}
-                size="sm"
-                w={{ base: "32px", md: "36px" }}
-                h={{ base: "32px", md: "36px" }}
-                borderRadius="lg"
-                bg={backBg}
-                color={backColor}
-                borderWidth="1px"
-                borderColor={borderColor}
-                _hover={{ bg: backHoverBg }}
-                flexShrink={0}
-              />
-              <Box minW={0}>
-                <Heading
-                  as="h1"
-                  fontSize={{ base: "md", md: "xl" }}
-                  fontWeight="600"
-                  color={headingColor}
-                  letterSpacing="-0.01em"
-                  lineHeight="1.2"
-                  noOfLines={1}
-                >
-                  Quizzes
-                </Heading>
-                <Text
-                  display={{ base: "none", sm: "block" }}
-                  fontSize="13px"
-                  fontWeight="400"
-                  color={subColor}
-                  mt={0.5}
-                  noOfLines={1}
-                >
-                  Manage assessments, visibility, and status
-                </Text>
-              </Box>
-            </HStack>
-
-            <Box flexShrink={0}>
-              <Tooltip label="Create quiz" hasArrow>
-                <IconButton
-                  display={{ base: "inline-flex", sm: "none" }}
-                  aria-label="Create quiz"
-                  icon={<Icon as={FiPlus} boxSize={4} />}
-                  onClick={() => router.push("/dashboard/quiz/create")}
-                  size="sm"
-                  w="34px"
-                  h="34px"
-                  borderRadius="lg"
-                  colorScheme="brand"
-                  boxShadow="xs"
-                />
-              </Tooltip>
-              <Button
-                display={{ base: "none", sm: "inline-flex" }}
-                leftIcon={<Icon as={FiPlus} boxSize={4} />}
+                aria-label="Create quiz"
+                icon={<Icon as={FiPlus} boxSize={4} />}
                 onClick={() => router.push("/dashboard/quiz/create")}
                 size="sm"
-                h="38px"
-                px={4}
-                borderRadius="xl"
+                w="34px"
+                h="34px"
+                borderRadius="full"
                 colorScheme="brand"
-                fontWeight="500"
-                fontSize="sm"
                 boxShadow="xs"
-              >
-                Create quiz
-              </Button>
-            </Box>
-          </Flex>
-        </Box>
+              />
+            </Tooltip>
+          }
+          mb={0}
+        />
 
         {/* Search & status filter bar */}
         {!isFetching && quizzes.length > 0 && (

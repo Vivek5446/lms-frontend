@@ -1,6 +1,7 @@
 "use client";
 
 import PermissionGate from "@/app/component/common/PermissionGate";
+import { DashboardPageHeader } from "@/app/dashboard/components/common/lmsDashboardUI";
 import stores from "@/app/store/stores";
 import {
   Box,
@@ -672,52 +673,15 @@ const PermissionsPage = observer(() => {
       description="Only Super Admins can edit role defaults and user permission overrides."
       fallbackHref="/dashboard/profile"
     >
-      <Box minH="100dvh" bg={bgColor} p={{ base: 3, md: 0 }}>
+      <Box minH="100dvh" bg="transparent">
         <Box>
           <Stack spacing={{ base: 4, md: 6 }}>
-            <Box
-              rounded={{ base: "xl", md: "2xl" }}
-              bgGradient={headerBgGradient}
-              borderWidth="1px"
-              borderColor={headerBorderColor}
-              px={{ base: 4, md: 6 }}
-              py={{ base: 4, md: 5 }}
-              shadow="sm"
-            >
-              <HStack align="center" justify="space-between" spacing={3}>
-                <HStack spacing={2} align="center">
-                  <Box 
-                    as="button"
-                    onClick={() => window.history.back()}
-                    color={textSecondaryColor}
-                    bg={useColorModeValue("blackAlpha.50", "whiteAlpha.100")}
-                    w="36px" h="36px"
-                    rounded="full"
-                    flexShrink={0}
-                    display="flex"
-                    alignItems="center"
-                    justifyContent="center"
-                    _hover={{ bg: useColorModeValue("blackAlpha.100", "whiteAlpha.200"), color: "teal.500", transform: "translateX(-3px)" }}
-                    transition="all 0.2s"
-                  >
-                    <FiArrowLeft size={18} />
-                  </Box>
-                  <Box minW={0}>
-                    <Heading size={{ base: "sm", md: "lg" }} fontWeight="900" letterSpacing="tight" lineHeight="1.2">
-                      <Box as="span" color={useColorModeValue("gray.900", "white")}>ACCESS </Box>
-                      <Box as="span" bgGradient={useColorModeValue("linear(to-r, purple.500, purple.700)", "linear(to-r, purple.300, purple.500)")} bgClip="text">
-                        PERMISSIONS
-                      </Box>
-                    </Heading>
-
-                    <Text mt={1} fontSize={{ base: "2xs", md: "xs" }} fontWeight="700" color={textSecondaryColor} letterSpacing="0.1em" textTransform="uppercase" noOfLines={1}>
-                      Role defaults and user overrides
-                    </Text>
-                  </Box>
-                </HStack>
-
+            <DashboardPageHeader
+              icon={FiShield}
+              title="Access Permissions"
+              description="Role defaults and user overrides"
+              badges={
                 <HStack
-                  display={{ base: "none", md: "flex" }}
                   spacing={2}
                   rounded="full"
                   bg={cardBgColor}
@@ -726,13 +690,15 @@ const PermissionsPage = observer(() => {
                   fontSize="xs"
                   fontWeight="700"
                   color="teal.500"
-                  shadow="sm"
+                  borderWidth="1px"
+                  borderColor={borderColor}
                 >
                   <Box h="2" w="2" rounded="full" bg="teal.400" />
                   <Text>LIVE SYNC</Text>
                 </HStack>
-              </HStack>
-            </Box>
+              }
+              mb={0}
+            />
 
             <Box
               borderRadius={{ base: "2xl", md: "3xl" }}

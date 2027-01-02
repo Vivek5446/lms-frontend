@@ -1,6 +1,7 @@
 "use client";
 
 import PermissionGate from "@/app/component/common/PermissionGate";
+import { DashboardPageHeader } from "@/app/dashboard/components/common/lmsDashboardUI";
 import {
   Avatar,
   Badge,
@@ -223,90 +224,43 @@ const DirectoryPage = observer(() => {
       <Box minH="100vh" bg="transparent" p={0} transition="all 0.3s ease">
       <Stack spacing={{ base: 3, md: 4 }}>
         
-        {/* Compact Modern Header Section */}
-        <Box
-          bg={surfaceBg}
-          borderWidth="1px"
-          borderColor={borderColor}
-          borderRadius={{ base: "xl", md: "2xl" }}
-          px={{ base: 3, md: 5 }}
-          py={{ base: 2.5, md: 4 }}
-          boxShadow="xs"
-        >
-          <Flex direction="row" justify="space-between" align="center" gap={{ base: 2, sm: 4 }}>
-            <HStack spacing={{ base: 2.5, md: 3 }} align="center" minW={0}>
+        <DashboardPageHeader
+          icon={FiBriefcase}
+          title="Companies"
+          description="Manage and oversee all organizations in your ecosystem"
+          actions={
+            <Button
+              size="sm"
+              h="38px"
+              px={4}
+              borderRadius="12px"
+              colorScheme="brand"
+              fontWeight="600"
+              fontSize="xs"
+              leftIcon={<FiPlus size={15} />}
+              onClick={() => setIsCompanyDrawerOpen(true)}
+              boxShadow="xs"
+            >
+              New company
+            </Button>
+          }
+          mobileActions={
+            <Tooltip label="New company" hasArrow>
               <IconButton
-                aria-label="Go back"
-                icon={<FiArrowLeft size={16} />}
-                onClick={() => window.history.back()}
-                size="sm"
-                w={{ base: "32px", md: "36px" }}
-                h={{ base: "32px", md: "36px" }}
-                borderRadius="lg"
-                bg={useColorModeValue("gray.50", "whiteAlpha.100")}
-                color={useColorModeValue("gray.600", "gray.300")}
-                borderWidth="1px"
-                borderColor={borderColor}
-                _hover={{ bg: useColorModeValue("gray.100", "whiteAlpha.200") }}
-                flexShrink={0}
-              />
-              <Box minW={0}>
-                <Heading
-                  as="h1"
-                  fontSize={{ base: "md", md: "xl" }}
-                  fontWeight="600"
-                  color={headingText}
-                  letterSpacing="-0.01em"
-                  lineHeight="1.2"
-                  noOfLines={1}
-                >
-                  Companies
-                </Heading>
-                <Text
-                  display={{ base: "none", sm: "block" }}
-                  fontSize="13px"
-                  color={mutedText}
-                  mt={0.5}
-                  noOfLines={1}
-                >
-                  Manage and oversee all organizations in your ecosystem
-                </Text>
-              </Box>
-            </HStack>
-
-            <Box flexShrink={0}>
-              <Tooltip label="New company" hasArrow>
-                <IconButton
-                  display={{ base: "inline-flex", sm: "none" }}
-                  aria-label="New company"
-                  icon={<FiPlus size={16} />}
-                  onClick={() => setIsCompanyDrawerOpen(true)}
-                  size="sm"
-                  w="34px"
-                  h="34px"
-                  borderRadius="lg"
-                  colorScheme="brand"
-                  boxShadow="xs"
-                />
-              </Tooltip>
-              <Button
-                display={{ base: "none", sm: "inline-flex" }}
-                size="sm"
-                h="38px"
-                px={4}
-                borderRadius="xl"
-                colorScheme="brand"
-                fontWeight="500"
-                fontSize="sm"
-                leftIcon={<FiPlus size={15} />}
+                aria-label="New company"
+                icon={<FiPlus size={16} />}
                 onClick={() => setIsCompanyDrawerOpen(true)}
+                size="sm"
+                w="34px"
+                h="34px"
+                borderRadius="full"
+                colorScheme="brand"
                 boxShadow="xs"
-              >
-                New company
-              </Button>
-            </Box>
-          </Flex>
-        </Box>
+              />
+            </Tooltip>
+          }
+          mb={0}
+        />
 
         {/* Modern Glassmorphic Stat Cards */}
         <SimpleGrid columns={{ base: 2, md: 3 }} spacing={{ base: 2, md: 4 }}>
